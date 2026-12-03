@@ -1,17 +1,16 @@
 import { ArrowLeft, BookOpen, Gem, Skull, Users } from 'lucide-react'
+import { useBrand } from '../theme/useBrand'
 import { useState } from 'react'
 import { BASE_UPGRADES, getBaseUpgradeCost } from '../data/baseUpgrades'
 import { CATS, RARITY_TAG_CLASS } from '../data/cats'
 import { USER_RANK_THRESHOLDS } from '../data/userRankThresholds'
+import { upgradeCapOf, upgradeCost } from '../data/unitLevels'
 import { characterLevelOf, formatCatLevel, useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
 
 interface UpgradeScreenProps {
   onNavigate: (screen: Screen) => void
 }
-
-/** Costo de la siguiente mejora — debe coincidir con `upgradeCost` de `useMetaStore`. */
-const upgradeCost = (currentLevel: number) => currentLevel * 100
 
 /**
  * specs/019-rango-de-usuario (US1/US2). "Rango de Usuario" es el mismo valor que "Nivel de personaje" arriba
@@ -84,9 +83,11 @@ function BaseUpgradesSection() {
 }
 
 export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
+  const { brand, text, rarity } = useBrand()
   const currency = useMetaStore((state) => state.currency)
   const ownedCats = useMetaStore((state) => state.ownedCats)
   const upgradeCat = useMetaStore((state) => state.upgradeCat)
+  const cap = upgradeCapOf(useMetaStore((state) => state.grantedArcRewardIds))
   const [tab, setTab] = useState<'units' | 'base'>('units')
 
   const characterLevel = characterLevelOf(ownedCats)
@@ -98,7 +99,7 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
         <span className="hud-chip">Nivel de personaje: {characterLevel}</span>
         <span className="hud-chip">
           <Gem size={14} aria-hidden="true" color="var(--bc-purple)" />
-          Moneda: {currency}
+          {text(brand.currencies.coin)}: {currency}
         </span>
       </div>
       <div className="hud-bar">
@@ -118,16 +119,17 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
               {CATS.filter((cat) => cat.id in ownedCats).map((cat) => {
                 const owned = ownedCats[cat.id]
                 const cost = upgradeCost(owned.level)
-                const disabled = currency < cost
+                const atCap = owned.level >= cap
+                const disabled = atCap || currency < cost
                 return (
                   <li key={cat.id} className="list-card__row">
                     <div className="list-card__main">
                       <span className="list-card__title">
                         {cat.name} — Nivel {formatCatLevel(owned)}
                       </span>
-                      <span className="list-card__meta">siguiente mejora: {cost}</span>
+                      <span className="list-card__meta">{atCap ? `nivel máximo actual: ${cap}` : `siguiente mejora: ${cost}`}</span>
                     </div>
-                    {cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{cat.rarity}</span>}
+                    {cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{rarity(cat.rarity)}</span>}
                     <button className="btn btn-primary" disabled={disabled} onClick={() => upgradeCat(cat.id)}>
                       Mejorar
                     </button>

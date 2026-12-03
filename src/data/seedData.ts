@@ -43,6 +43,8 @@ export interface SeedUnit {
   rarity: SeedRarity
   stats: SeedUnitStats
   targetType: SeedTargetType
+  /** specs/051 (FR-009). */
+  evolutions?: Cat['evolutions']
   traits: SeedTrait[]
   proceduralDesign: ProceduralDesign
 }
@@ -56,7 +58,7 @@ export const SEED_UNITS: SeedUnit[] = [
     stats: { hp: 50, attackPower: 5, attackRange: 0, moveSpeed: 20, attackCooldown: 1.0, cost: 10, spawnCooldown: 2 },
     targetType: 'Single',
     traits: [],
-    proceduralDesign: { primaryColor: 0xf5a623, baseShape: 'circle', size: 23, distinctiveFeature: 'cat-ears' },
+    proceduralDesign: { primaryColor: 0xb5842a, baseShape: 'circle', size: 23, distinctiveFeature: 'cat-ears' },
   },
   {
     id: 'seed-cat-wall',
@@ -71,7 +73,7 @@ export const SEED_UNITS: SeedUnit[] = [
     id: 'seed-cat-ranged',
     name: 'Gato a Distancia (Semilla)',
     rarity: 'SuperRare',
-    stats: { hp: 35, attackPower: 12, attackRange: 250, moveSpeed: 14, attackCooldown: 1.8, cost: 6, spawnCooldown: 8 },
+    stats: { hp: 35, attackPower: 12, attackRange: 250, moveSpeed: 14, attackCooldown: 1.8, cost: 10, spawnCooldown: 8 },
     targetType: 'Single',
     traits: [],
     // specs/042-unidades-mundo-cartoon (FR-005): antes 0x22d3ee (= --bc-cyan, color de información) → tono apagado.
@@ -82,6 +84,7 @@ export const SEED_UNITS: SeedUnit[] = [
     name: 'Gato Titán (Semilla)',
     rarity: 'UberRare',
     stats: { hp: 350, attackPower: 90, attackRange: 0, moveSpeed: 10, attackCooldown: 4.0, cost: 77, spawnCooldown: 40 },
+    evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.25, damageMultiplier: 1.25 }, true: { requiredLevel: 30, hpMultiplier: 1.6, damageMultiplier: 1.6 } },
     targetType: 'Single',
     traits: [],
     // specs/042-unidades-mundo-cartoon (FR-005): antes 0xef4444 (= --bc-red, color de información) → tono apagado.
@@ -107,7 +110,7 @@ export const SEED_ENEMIES: SeedUnit[] = [
     stats: { hp: 45, attackPower: 8, attackRange: 0, moveSpeed: 35, attackCooldown: 0.9, cost: 0, spawnCooldown: 3 },
     targetType: 'Single',
     traits: ['Red'],
-    proceduralDesign: { primaryColor: 0xdc2626, baseShape: 'poly', size: 16, distinctiveFeature: 'fangs' },
+    proceduralDesign: { primaryColor: 0xb03024, baseShape: 'poly', size: 16, distinctiveFeature: 'fangs' },
   },
   {
     id: 'seed-enemy-floating-hippo',
@@ -116,7 +119,7 @@ export const SEED_ENEMIES: SeedUnit[] = [
     stats: { hp: 350, attackPower: 10, attackRange: 0, moveSpeed: 9, attackCooldown: 1.6, cost: 0, spawnCooldown: 6 },
     targetType: 'Single',
     traits: ['Floating'],
-    proceduralDesign: { primaryColor: 0x60a5fa, baseShape: 'rect', size: 38, distinctiveFeature: 'fin' },
+    proceduralDesign: { primaryColor: 0x4a80a8, baseShape: 'rect', size: 38, distinctiveFeature: 'fin' },
   },
 ]
 
@@ -148,6 +151,7 @@ export function seedUnitToCat(unit: SeedUnit): Cat {
     attackType: unit.targetType === 'Area' ? 'Area' : 'Single',
     attackRange: unit.stats.attackRange,
     areaRadius: unit.targetType === 'Area' ? unit.stats.attackRange : undefined,
+    ...(unit.evolutions && { evolutions: unit.evolutions }),
     classification: (unit.traits[0] as ClassificationType | undefined) ?? 'Traitless',
     rarity: SEED_RARITY_TO_RARITY_TYPE[unit.rarity],
   }

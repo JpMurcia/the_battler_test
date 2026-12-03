@@ -21,11 +21,11 @@ describe('HubScreen', () => {
     expect(screen.getByText(/Moneda: 500/)).toBeInTheDocument()
   })
 
-  it('el dock muestra controles reconocibles para Biblioteca, Cápsula de Gatos y Almacén', () => {
+  it('el dock muestra controles reconocibles para Personajes, Cápsula de Gatos y Almacén', () => {
     useMetaStore.setState(BASE_STATE)
     render(<HubScreen onNavigate={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: /Biblioteca/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Personajes/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Cápsula de Gatos/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Almacén/ })).toBeInTheDocument()
   })
@@ -150,10 +150,11 @@ describe('HubScreen — Gamatoto (specs/034-gamatoto)', () => {
 })
 
 describe('HubScreen — Cuerpo Ototo (specs/035-ototo-corps)', () => {
-  it('el botón Cuerpo Ototo abre su panel', () => {
+  it('el botón Cuerpo Ototo de Preparación abre su panel', () => {
     useMetaStore.setState({ ...BASE_STATE, ototoConstruction: null, ototoBuildings: {} })
     render(<HubScreen onNavigate={vi.fn()} />)
 
+    fireEvent.click(screen.getByRole('button', { name: 'Preparación' }))
     fireEvent.click(screen.getByRole('button', { name: /Cuerpo Ototo/ }))
 
     expect(screen.getByRole('heading', { name: 'Cuerpo Ototo' })).toBeInTheDocument()

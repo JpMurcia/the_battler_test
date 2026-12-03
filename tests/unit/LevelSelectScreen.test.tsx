@@ -105,7 +105,7 @@ beforeEach(() => {
 })
 
 describe('LevelSelectScreen — mapa de nodos (specs/023-mapa-de-etapas-visual US1)', () => {
-  it('refleja el estado correcto por nodo (bloqueado/disponible) y un nodo bloqueado no tiene efecto', () => {
+  it('refleja el estado correcto por nodo (bloqueado/disponible) y un nodo bloqueado explica por qué sin dejar entrar', () => {
     const onNavigate = vi.fn()
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
@@ -113,14 +113,18 @@ describe('LevelSelectScreen — mapa de nodos (specs/023-mapa-de-etapas-visual U
     const lockedNode = screen.getByRole('button', { name: 'Nivel 2' })
     expect(unlockedNode).not.toBeDisabled()
     expect(unlockedNode).toHaveClass('stage-node--unlocked')
-    expect(lockedNode).toBeDisabled()
     expect(lockedNode).toHaveClass('stage-node--locked')
 
     fireEvent.click(lockedNode)
 
-    expect(screen.queryByText('¡Atacar!')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '¡Atacar!' })).toBeDisabled()
+    expect(screen.getByText('Antes supera: Nivel 1')).toBeInTheDocument()
     expect(onNavigate).not.toHaveBeenCalled()
     expect(useGameStore.getState().levelId).toBeNull()
+
+    fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Escape' })
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(lockedNode).toHaveFocus()
   })
 
   it('un nodo completado refleja ese estado y desbloquea el siguiente', () => {
@@ -138,8 +142,8 @@ describe('LevelSelectScreen — mapa de nodos (specs/023-mapa-de-etapas-visual U
     fireEvent.click(screen.getByRole('button', { name: 'Nivel 1' }))
 
     expect(screen.getByText('Nivel 1', { selector: '.stage-detail-panel__title' })).toBeInTheDocument()
-    expect(screen.getByText('★ 1')).toBeInTheDocument()
-    expect(screen.getByText('⚡ 20')).toBeInTheDocument()
+    expect(screen.getByText('Dificultad:').parentElement).toHaveTextContent('1')
+    expect(screen.getByTestId('stage-energy-cost')).toHaveTextContent('20')
     expect(screen.getByRole('button', { name: '¡Atacar!' })).not.toBeDisabled()
   })
 
@@ -314,7 +318,6 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
     expect(screen.getByRole('button', { name: 'Nivel Capítulo 1' })).toHaveClass('stage-node--locked')
-    expect(screen.getByRole('button', { name: 'Nivel Capítulo 1' })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Imperio de los Gatos' }))
     // Mismo estado que antes de cambiar de pestaña — cambiar de pestaña es puramente presentación (FR-008).
@@ -322,14 +325,14 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
     expect(screen.getByRole('button', { name: 'Nivel 2' })).toHaveClass('stage-node--unlocked')
   })
 
-  it('Acceptance Scenario 4b: un nivel bloqueado en cualquier pestaña no tiene efecto al tocarlo', () => {
+  it('Acceptance Scenario 4b: un nivel bloqueado en cualquier pestaña no deja entrar', () => {
     const onNavigate = vi.fn()
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Nivel Capítulo 1' }))
 
-    expect(screen.queryByText('¡Atacar!')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '¡Atacar!' })).toBeDisabled()
     expect(onNavigate).not.toHaveBeenCalled()
   })
 

@@ -317,7 +317,7 @@ describe('useGameStore.deployUnit — Talentos y Orbes (specs/036-talentos-orbes
 describe('useGameStore.deployUnit — evolución (specs/010-evolucion-de-gatos)', () => {
   it('US1/FR-008: en evolutionStage Second aplica hpMultiplier/damageMultiplier a la unidad creada', () => {
     useMetaStore.setState({
-      ownedCats: { [evoCat.id]: { level: 5, experienceInvested: 0, evolutionStage: 'Second' } },
+      ownedCats: { [evoCat.id]: { level: 1, experienceInvested: 0, evolutionStage: 'Second' } },
     })
     useGameStore.setState({ energy: { current: 999, max: 999, regenPerSecond: 0 } })
 
@@ -336,7 +336,7 @@ describe('useGameStore.deployUnit — evolución (specs/010-evolucion-de-gatos)'
 
     useGameStore.getState().reset()
     useMetaStore.setState({
-      ownedCats: { [evoCat.id]: { level: 10, experienceInvested: 0, evolutionStage: 'True' } },
+      ownedCats: { [evoCat.id]: { level: 1, experienceInvested: 0, evolutionStage: 'True' } },
     })
     useGameStore.setState({ energy: { current: 999, max: 999, regenPerSecond: 0 } })
     useGameStore.getState().deployUnit(evoCat.id)

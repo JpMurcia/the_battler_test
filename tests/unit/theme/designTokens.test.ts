@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { themeVariables } from '../../../src/theme/applyTheme'
+import { DEFAULT_THEME } from '../../../src/theme/presets'
 import { definedTokens, lintCss, lintTsx, parseDeclarations, usedTokens, type RuleId, type Violation } from './tokenPolicy'
 
 /**
@@ -71,6 +73,14 @@ describe('política de tokens de diseño — código real', () => {
     const used = new Set<string>()
     for (const source of [...Object.values(cssFiles), ...Object.values(tsxFiles)]) usedTokens(source).forEach((t) => used.add(t))
     expect([...used].filter((t) => !defined.has(t)).sort()).toEqual([])
+  })
+
+  it('specs/046: toda var(--ui-*) usada existe en los temas, y no quedan Orbitron ni resplandores', () => {
+    const defined = new Set(Object.keys(themeVariables(DEFAULT_THEME)))
+    const used = [...Object.values(cssFiles), ...Object.values(tsxFiles)].flatMap((s) => [...s.matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((m) => m[1]))
+    expect(used.length).toBeGreaterThan(30)
+    expect(used.filter((t) => !defined.has(t))).toEqual([])
+    expect(cssFiles[THEME]).not.toMatch(/orbitron|--bc-glow/i)
   })
 
   it('theme.css solo define propiedades personalizadas con el prefijo --bc-', () => {

@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
+import { useBrand } from '../theme/useBrand'
 import { NEWS_ENTRIES } from '../data/news'
 import { useMetaStore } from '../state/useMetaStore'
 
 /** specs/026-navegacion-hub-mockup (FR-008/FR-009). Lista NEWS_ENTRIES (más reciente primero) y marca todas
  * como leídas al montar — `markNewsRead` ya es idempotente, sin necesidad de filtrar aquí. */
 export function NewsPanel() {
+  const { fill } = useBrand()
   const markNewsRead = useMetaStore((state) => state.markNewsRead)
 
   const sorted = [...NEWS_ENTRIES].sort((a, b) => (a.date < b.date ? 1 : -1))
@@ -24,10 +26,10 @@ export function NewsPanel() {
         {sorted.map((entry) => (
           <li key={entry.id} className="list-card__row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--bc-space-2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-              <span className="list-card__title">{entry.title}</span>
+              <span className="list-card__title">{fill(entry.title)}</span>
               <span className="list-card__meta">{entry.date}</span>
             </div>
-            <p style={{ margin: 0 }}>{entry.body}</p>
+            <p style={{ margin: 0 }}>{fill(entry.body)}</p>
           </li>
         ))}
       </ul>

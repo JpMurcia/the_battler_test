@@ -73,16 +73,6 @@ export function getAnimationState(unitState: BattleUnit['state']): AnimationStat
 }
 
 /**
- * specs/021-reskin-cyber-modern (data-model.md § AnimationState → carpeta de sprite). Aditivo — no
- * cambia getAnimationState/getAnimationPose. Decide qué arreglo de SpriteAnimationSet (src/game/spriteAssets.ts)
- * corresponde a cada AnimationState.
- */
-export const ANIMATION_STATE_TO_SPRITE_FOLDER: Record<AnimationState, 'idle' | 'attack'> = {
-  Idle: 'idle',
-  Attacking: 'attack',
-}
-
-/**
  * Pose de transform (nunca redibujado de Graphics) para el frame actual — specs/003-identidad-visual-animada/research.md Decisión 2.
  * `elapsedSeconds` es un reloj propio de la unidad (con offset por instancia para desincronizar el bob entre unidades).
  * `attackCooldownRemaining` viene directo de BattleUnit — el pulso de ataque se sincroniza con la cadencia real de daño.

@@ -1,234 +1,215 @@
-import { ArrowLeft, Gem, Zap } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { getLevelState, type LevelState } from '../data/levelState'
-import { EVENT_BANNERS, isEventActive } from '../data/events'
+import { ArrowLeft, Check, Flag, Gem, Lock, PartyPopper, Skull, Zap } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { EVENT_BANNERS, isEventActive, resolveLevel } from '../data/events'
 import { LEVELS } from '../data/levels'
-import { TREASURE_SETS } from '../data/treasureSets'
+import { getLevelState } from '../data/levelState'
+import { findArcByLevelId } from '../data/sagaArcs'
 import { TREASURE_FESTIVALS, getActiveTreasureFestival, getFestivalTimeRemainingMs } from '../data/treasureFestival'
-import { PanelOverlay } from './shared/PanelOverlay'
-import { TreasureMenuScreen } from './TreasureMenuScreen'
-import { useGameStore } from '../state/useGameStore'
+import { TREASURE_SETS } from '../data/treasureSets'
+import { prefersReducedMotion } from '../game/motionPreference'
+import { useTranslation } from '../i18n/useTranslation'
+import { enterStage } from '../state/stageEntry'
 import { useMetaStore } from '../state/useMetaStore'
+import { useBrand } from '../theme/useBrand'
 import type { Screen } from '../types/screen'
+import { regionLabel } from './lobby/sagas'
+import { getMapCanvasSize, regionBackdrop, toPath } from './map/mapModel'
+import { StageDetail } from './map/StageDetail'
+import { formatDuration } from './shared/formatDuration'
+import { PanelOverlay } from './shared/PanelOverlay'
+import { ThemedBackdrop } from './shared/ThemedBackdrop'
+import { useNow } from './shared/useNow'
+import { TreasureMenuScreen } from './TreasureMenuScreen'
+import './lobby/lobby.css'
+import './heroes/heroes.css'
+import './shared/overlays.css'
+import './map/map.css'
 
 interface LevelSelectScreenProps {
   onNavigate: (screen: Screen) => void
 }
 
-/** Mismo formateador que `formatCountdown` de `HubScreen.tsx` (specs/029) — duplicado deliberado, trivial
- * de mantener sincronizado, mismo criterio que los helpers triviales de color de `src/game/graphics/`. */
-function formatCountdown(totalSeconds: number): string {
-  const clamped = Math.max(0, Math.ceil(totalSeconds))
-  const minutes = Math.floor(clamped / 60)
-  const seconds = clamped % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-/** specs/032-festival-de-tesoros (US1). Mismo patrón que `EnergyRegenTimer` (specs/029): `setInterval`
- * local de 1s para recalcular el countdown, sin escribir a ningún store. */
+/** specs/032 (US1). Cuenta atrás local, sin escribir en ningún store. */
 function TreasureFestivalBanner() {
-  const [, setTick] = useState(0)
-
-  useEffect(() => {
-    const id = setInterval(() => setTick((value) => value + 1), 1000)
-    return () => clearInterval(id)
-  }, [])
-
-  const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, Date.now())
+  const { brand, text } = useBrand()
+  const now = useNow()
+  const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
   if (!festival) return null
-
-  const remainingSeconds = getFestivalTimeRemainingMs(festival, Date.now()) / 1000
-
   return (
-    <div className="glass-panel" data-testid="treasure-festival-banner" style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-4)', padding: 'var(--bc-space-4) var(--bc-space-6)' }}>
-      <Gem size={16} aria-hidden="true" color="var(--bc-gold)" />
+    <span className="hud-chip map-festival" data-testid="treasure-festival-banner">
+      <PartyPopper size={16} aria-hidden="true" />
       <strong>{festival.name}</strong>
-      <span>x{festival.currencyMultiplier} Moneda</span>
-      <span>⏱ {formatCountdown(remainingSeconds)}</span>
-    </div>
+      <span>
+        x{festival.currencyMultiplier} {text(brand.currencies.coin)}
+      </span>
+      <span>{formatDuration(getFestivalTimeRemainingMs(festival, now) / 1000)}</span>
+    </span>
   )
 }
 
-/**
- * specs/028-ajustes-combate-mapa-disenos (US2/FR-006). Etiqueta legible por región de `Level.region` — fallback
- * al valor crudo si una región nueva todavía no tiene entrada aquí (no bloquea, solo pierde formato bonito).
- */
-const REGION_LABELS: Record<string, string> = {
-  'imperio-de-los-gatos': 'Imperio de los Gatos',
-  'imperio-de-los-gatos-cap1': 'Capítulo 1',
-}
-
-/** specs/028-ajustes-combate-mapa-disenos (research.md Decisión 3). Mínimo visual + estimación por nodo, sin tocar `mapPosition`. */
-const MIN_STAGE_MAP_CANVAS_HEIGHT_PX = 320
-const STAGE_MAP_CANVAS_PX_PER_NODE = 70
-
-/** specs/023-mapa-de-etapas-visual (data-model.md § StageNode). Derivado en cada render — no persistido. */
-interface StageNode {
-  id: string
-  name: string
-  x: number
-  y: number
-  state: LevelState | 'event'
-  difficulty: number
-  energyCost: number
-}
+const REGIONS = () => [...new Set(LEVELS.map((level) => level.region))]
+const PARALLAX_PX = 26
 
 export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
-  const startLevel = useGameStore((state) => state.startLevel)
-  const highestUnlockedLevelIndex = useMetaStore((state) => state.highestUnlockedLevelIndex)
+  const { t } = useTranslation()
+  const highest = useMetaStore((state) => state.highestUnlockedLevelIndex)
   const completedLevelIds = useMetaStore((state) => state.completedLevelIds)
   const missionEnergy = useMetaStore((state) => state.missionEnergy)
-  const spendMissionEnergy = useMetaStore((state) => state.spendMissionEnergy)
-  const consumeSelectedBattleItems = useMetaStore((state) => state.consumeSelectedBattleItems)
   const obtainedTreasureIds = useMetaStore((state) => state.obtainedTreasureIds)
+  const now = useNow(15000)
 
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  // specs/028-ajustes-combate-mapa-disenos (US2/FR-006). Primera región de LEVELS (en su orden de arreglo) por
-  // defecto — puramente presentación/filtrado, no toca `getLevelState`/`highestUnlockedLevelIndex` (FR-008).
-  const [activeRegion, setActiveRegion] = useState<string>(LEVELS[0]?.region ?? '')
-  // specs/026-navegacion-hub-mockup (US5/FR-010). Stack propio, independiente del Hub (research.md Decisión 1)
-  // — el Mapa de Etapas es su propia vista base, no un panel del Hub.
-  const [showTreasureMenu, setShowTreasureMenu] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // specs/047 (US4): arranca en la saga elegida en el lobby, si sigue existiendo.
+  const [region, setRegion] = useState<string>(() => {
+    const chosen = useMetaStore.getState().settings.lobby?.regionId
+    return (LEVELS.find((level) => level.region === chosen) ?? LEVELS[0])?.region ?? ''
+  })
+  const [showTreasures, setShowTreasures] = useState(false)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
+  const enteringRef = useRef(false)
 
-  // Mismo cálculo (obtenido/total → %) que TreasureMenuScreen usa por set, agregado a todos los tesoros
-  // existentes: hoy no hay selector de "capítulo activo" en este mapa, así que el % es global.
-  const allTreasureIds = TREASURE_SETS.flatMap((set) => set.treasureIds)
-  const obtainedTreasureCount = allTreasureIds.filter((id) => obtainedTreasureIds.includes(id)).length
-  const treasurePct = allTreasureIds.length > 0 ? Math.round((obtainedTreasureCount / allTreasureIds.length) * 100) : 0
+  const treasureIds = TREASURE_SETS.flatMap((set) => set.treasureIds)
+  const treasurePct = treasureIds.length > 0 ? Math.round((treasureIds.filter((id) => obtainedTreasureIds.includes(id)).length / treasureIds.length) * 100) : 0
+  const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now))
+  const regions = REGIONS()
 
-  const activeBanners = EVENT_BANNERS.filter((banner) => isEventActive(banner, Date.now()))
+  // El índice de desbloqueo es el del arreglo completo, nunca el de la región (specs/028 FR-008).
+  const nodes = LEVELS.map((level, index) => ({ level, index, state: getLevelState(index, highest, completedLevelIds.includes(level.id)) })).filter(({ level }) => level.region === region)
+  const currentId = nodes.find(({ state }) => state === 'unlocked')?.level.id
+  const points = nodes.map(({ level }) => level.mapPosition)
+  const doneCount = nodes.findIndex(({ state }) => state === 'locked')
+  const openPoints = doneCount < 0 ? points : points.slice(0, doneCount)
+  const size = getMapCanvasSize(points)
+  const selected = selectedId ? resolveLevel(selectedId) : undefined
 
-  // specs/028-ajustes-combate-mapa-disenos (US2/FR-006). Pestañas derivadas de Level.region, en el orden en que
-  // aparecen por primera vez en LEVELS — sin nuevo campo de agrupación (research.md Decisión 3).
-  const regions = [...new Set(LEVELS.map((level) => level.region))]
+  // FR-011: al abrir una saga el mapa queda en su etapa actual; al abrir una etapa, el panel no la deja fuera de vista.
+  useEffect(() => {
+    const frame = frameRef.current
+    const target = frame?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? frame?.querySelector<HTMLElement>('[data-current]') ?? frame?.querySelector<HTMLElement>('.stage-node--completed:last-of-type')
+    if (!frame || !target) return
+    frame.scrollLeft = target.offsetLeft - frame.clientWidth / 2
+    frame.scrollTop = target.offsetTop - frame.clientHeight / 2
+  }, [region, selectedId])
 
-  // FR-002: líneas puramente derivadas de LEVELS en su orden de arreglo — la fase especial de un
-  // EventBanner activo no participa (FR-008). FR-006/FR-007: filtrado a la región activa — el índice
-  // usado por getLevelState sigue siendo el del arreglo COMPLETO, nunca el de la lista filtrada, para no
-  // alterar ningún cálculo de desbloqueo existente.
-  const activeRegionLevels = LEVELS.map((level, index) => ({ level, index })).filter(({ level }) => level.region === activeRegion)
-  const levelNodes: StageNode[] = activeRegionLevels.map(({ level, index }) => ({
-    id: level.id,
-    name: level.name,
-    x: level.mapPosition.x,
-    y: level.mapPosition.y,
-    state: getLevelState(index, highestUnlockedLevelIndex, completedLevelIds.includes(level.id)),
-    difficulty: level.difficulty,
-    energyCost: level.energyCost,
-  }))
-  const activeRegionLevelList = activeRegionLevels.map(({ level }) => level)
-  const stageMapCanvasHeightPx = Math.max(MIN_STAGE_MAP_CANVAS_HEIGHT_PX, levelNodes.length * STAGE_MAP_CANVAS_PX_PER_NODE)
-
-  const eventNodes: StageNode[] = activeBanners.map((banner) => ({
-    id: banner.specialStage.id,
-    name: banner.specialStage.name,
-    x: banner.specialStage.mapPosition.x,
-    y: banner.specialStage.mapPosition.y,
-    state: 'event',
-    difficulty: banner.specialStage.difficulty,
-    energyCost: banner.energyCost,
-  }))
-
-  const allNodes = [...levelNodes, ...eventNodes]
-  const selectedNode = allNodes.find((node) => node.id === selectedNodeId) ?? null
-  // Edge Cases (spec.md): reactivo a missionEnergy.current en cada render, sin necesidad de cerrar/reabrir el panel.
-  const lacksEnergy = selectedNode !== null && missionEnergy.current < selectedNode.energyCost
-
-  const handleSelectNode = (node: StageNode) => {
-    // FR-005: un nodo bloqueado no abre el panel ni tiene ningún efecto.
-    if (node.state === 'locked') return
-    setSelectedNodeId(node.id)
+  // Profundidad por refs: ni el puntero ni el desplazamiento provocan renders (Constitución § VI).
+  const shift = (x: number, y: number) => {
+    if (prefersReducedMotion()) return
+    backdropRef.current?.querySelectorAll<SVGElement>('svg').forEach((layer) => {
+      const depth = Number(layer.dataset.depth)
+      layer.style.transform = `translate(${-x * depth * PARALLAX_PX}px, ${-y * depth * PARALLAX_PX * 0.4}px)`
+    })
+  }
+  const onScroll = () => {
+    const frame = frameRef.current
+    if (!frame) return
+    const ratio = (pos: number, total: number) => (total > 0 ? pos / total - 0.5 : 0)
+    shift(ratio(frame.scrollLeft, frame.scrollWidth - frame.clientWidth), ratio(frame.scrollTop, frame.scrollHeight - frame.clientHeight))
   }
 
-  const handleAttack = (levelId: string) => {
-    // FR-006: mismo flujo exacto que antes usaba el botón "Jugar" — sin duplicar ni reimplementar.
-    if (!spendMissionEnergy(levelId)) return
-    const battleItemEffects = consumeSelectedBattleItems()
-    startLevel(levelId, false, battleItemEffects)
+  const select = (id: string, trigger: HTMLElement) => {
+    triggerRef.current = trigger
+    setSelectedId(id)
+  }
+  const closeDetail = () => {
+    setSelectedId(null)
+    triggerRef.current?.focus()
+  }
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && selectedId) closeDetail()
+  }
+  const attack = (levelId: string) => {
+    if (enteringRef.current || !enterStage(levelId)) return
+    enteringRef.current = true
     onNavigate('Battle')
   }
 
   return (
-    <main className="screen">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-4)' }}>
-        <button className="btn btn-ghost btn-icon" onClick={() => onNavigate('MainMenu')} aria-label="Volver">
-          <ArrowLeft size={16} aria-hidden="true" />
+    <main className="screen map-screen">
+      <header className="map-head">
+        <button className="btn btn-ghost btn-icon" onClick={() => onNavigate('MainMenu')} aria-label={t('ui.back')}>
+          <ArrowLeft size={18} aria-hidden="true" />
         </button>
-        <h1>Selección de Nivel</h1>
-        <button className="btn" style={{ marginLeft: 'auto' }} onClick={() => setShowTreasureMenu(true)}>
-          <Gem size={14} aria-hidden="true" color="var(--bc-gold)" />
-          Tesoros {treasurePct}%
+        <h1>{t('map.title')}</h1>
+        <span className="hud-chip" title={t('map.energy')}>
+          <Zap size={16} aria-hidden="true" color="var(--ui-accent-info)" />
+          <span className="sr-only">{t('map.energy')}: </span>
+          {Math.floor(missionEnergy.current)}/{missionEnergy.max}
+        </span>
+        <button className="btn" onClick={() => setShowTreasures(true)}>
+          <Gem size={16} aria-hidden="true" color="var(--ui-accent-gold)" />
+          {t('lobby.treasures')} {treasurePct}%
         </button>
-      </div>
-      <div className="hud-chip" style={{ alignSelf: 'flex-start' }}>
-        <Zap size={15} aria-hidden="true" color="var(--bc-cyan)" />
-        Energía de misión: {Math.floor(missionEnergy.current)}/{missionEnergy.max}
-      </div>
-      <TreasureFestivalBanner />
-      {regions.length > 1 && (
-        <div className="region-tabs">
-          {regions.map((region) => (
-            <button
-              key={region}
-              type="button"
-              className={`region-tab${region === activeRegion ? ' region-tab--active' : ''}`}
-              onClick={() => setActiveRegion(region)}
-            >
-              {REGION_LABELS[region] ?? region}
+        <TreasureFestivalBanner />
+      </header>
+      {(regions.length > 1 || events.length > 0) && (
+        <div className="region-tabs" role="group" aria-label={t('map.sagas')}>
+          {regions.length > 1 &&
+            regions.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`region-tab${id === region ? ' region-tab--active' : ''}`}
+                aria-pressed={id === region}
+                onClick={() => {
+                  setRegion(id)
+                  setSelectedId(null)
+                }}
+              >
+                {regionLabel(id)}
+              </button>
+            ))}
+          {events.map(({ specialStage }) => (
+            <button key={specialStage.id} type="button" className="region-tab stage-node--event" aria-label={specialStage.name} aria-description={t('map.state.event')} onClick={(event) => select(specialStage.id, event.currentTarget)}>
+              <PartyPopper size={18} aria-hidden="true" />
+              {specialStage.name}
             </button>
           ))}
         </div>
       )}
-      <div className="stage-map stage-map--scrollable">
-        <div className="stage-map__canvas" style={{ height: `${stageMapCanvasHeightPx}px` }}>
-          <svg className="stage-map__lines" viewBox="0 0 100 100" preserveAspectRatio="none">
-            {activeRegionLevelList.slice(0, -1).map((level, index) => {
-              const next = activeRegionLevelList[index + 1]
-              return (
-                <line
-                  key={`${level.id}-${next.id}`}
-                  x1={level.mapPosition.x}
-                  y1={level.mapPosition.y}
-                  x2={next.mapPosition.x}
-                  y2={next.mapPosition.y}
-                  className="stage-map__link"
-                  strokeWidth={0.6}
-                  strokeDasharray="2,2"
-                />
-              )
-            })}
-          </svg>
-          {allNodes.map((node) => (
-            <button
-              key={node.id}
-              type="button"
-              className={`stage-node stage-node--${node.state}`}
-              style={{ left: `${node.x}%`, top: `${node.y}%` }}
-              disabled={node.state === 'locked'}
-              aria-label={node.name}
-              onClick={() => handleSelectNode(node)}
-            >
-              ★{node.difficulty}
-            </button>
-          ))}
-        </div>
-        {selectedNode && (
-          <div className="stage-detail-panel">
-            <span className="stage-detail-panel__title">{selectedNode.name}</span>
-            <div className="stage-detail-panel__meta">
-              <span style={{ color: 'var(--bc-gold)' }}>★ {selectedNode.difficulty}</span>
-              <span style={{ color: 'var(--bc-cyan)' }}>⚡ {selectedNode.energyCost}</span>
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape cierra el panel desde cualquier nodo */}
+      <div className="map-body" onKeyDown={onKeyDown}>
+        <div className="stage-map" onPointerMove={(event) => event.pointerType === 'mouse' && shift(event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5)}>
+          <ThemedBackdrop id={regionBackdrop(region)} rootRef={backdropRef} />
+          <div className="stage-map__frame" ref={frameRef} onScroll={onScroll}>
+            <div className="stage-map__canvas" style={{ minWidth: `${size.width}px`, minHeight: `${size.height}px` }}>
+              <svg className="stage-map__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path className="stage-map__link stage-map__link--edge" d={toPath(points)} />
+                <path className="stage-map__link" d={toPath(points)} />
+                <path className="stage-map__link stage-map__link--open" d={toPath(openPoints)} />
+              </svg>
+              {nodes.map(({ level, state }, order) => {
+                const boss = findArcByLevelId(level.id)?.bossLevelId === level.id
+                const current = level.id === currentId
+                const Icon = boss ? Skull : state === 'locked' ? Lock : null
+                return (
+                  <button
+                    key={level.id}
+                    type="button"
+                    className={`stage-node stage-node--${state}${boss ? ' stage-node--boss' : ''}${current ? ' stage-node--current' : ''}`}
+                    style={{ left: `${level.mapPosition.x}%`, top: `${level.mapPosition.y}%` }}
+                    data-current={current || undefined}
+                    aria-label={level.name}
+                    aria-description={[t(current ? 'map.state.current' : `map.state.${state}`), boss ? t('map.boss') : ''].filter(Boolean).join(', ')}
+                    aria-pressed={level.id === selectedId}
+                    onClick={(event) => select(level.id, event.currentTarget)}
+                  >
+                    {Icon ? <Icon size={20} aria-hidden="true" /> : order + 1}
+                    {state === 'completed' && <Check className="stage-node__badge" size={16} aria-hidden="true" />}
+                    {current && <Flag className="stage-node__flag" size={22} aria-hidden="true" />}
+                  </button>
+                )
+              })}
             </div>
-            <button className="btn btn-primary" disabled={lacksEnergy} onClick={() => handleAttack(selectedNode.id)}>
-              ¡Atacar!
-            </button>
           </div>
-        )}
+        </div>
+        {selected && <StageDetail level={selected} onAttack={() => attack(selected.id)} onClose={closeDetail} />}
       </div>
 
-      {showTreasureMenu && (
-        <PanelOverlay labelledBy="Menú de Tesoros" onClose={() => setShowTreasureMenu(false)}>
-          <TreasureMenuScreen onNavigate={() => setShowTreasureMenu(false)} />
+      {showTreasures && (
+        <PanelOverlay labelledBy="Menú de Tesoros" onClose={() => setShowTreasures(false)}>
+          <TreasureMenuScreen onNavigate={() => setShowTreasures(false)} />
         </PanelOverlay>
       )}
     </main>

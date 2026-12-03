@@ -1,24 +1,25 @@
 import { extend, useApplication, useTick } from '@pixi/react'
-import { AnimatedSprite, Container, Graphics, Sprite, type Texture } from 'pixi.js'
+import { Container, Graphics, Sprite } from 'pixi.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CATS } from '../data/cats'
 import { resolveUnitDesign } from '../data/unitDesigns'
 import type { BattleUnit } from '../engine/types'
+import { getStrike } from './cats/catGestures'
+import { CatRig } from './cats/CatRig'
+import { getPlayerForm } from './cats/useCatForm'
+import { useCatFrames } from './cats/useCatFrames'
 import { getOrCreateUnitTexture } from './graphics/unitFactory'
 import { getHpFraction } from './graphics/baseTower'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { computeTeamRingGeometry, drawTeamRing } from './graphics/teamRing'
 import { drawUnitHpBar } from './graphics/unitHpBar'
 import { useGameStore } from '../state/useGameStore'
-import { ANIMATION_STATE_TO_SPRITE_FOLDER, getAnimationPose, getAnimationState, getVisualProfile } from './animation'
+import { getAnimationPose, getAnimationState, getVisualProfile } from './animation'
 import { createUnitEventState, getUnitEventPose, updateUnitEvents } from './eventAnimations'
 import { getHitFlashFilter } from './graphics/hitFlash'
 import { prefersReducedMotion } from './motionPreference'
-import { loadSpriteTextures, resolveSpriteAnimationSet } from './spriteAssets'
 
-extend({ Container, Graphics, AnimatedSprite, Sprite })
+extend({ Container, Graphics, Sprite })
 
-const SPRITE_ANIMATION_SPEED = 0.3
 /** specs/029-pulido-batalla-hud (US3). Mismo umbral que BaseTower.tsx — evita redibujar por ruido de punto flotante. */
 const HP_BAR_REDRAW_THRESHOLD = 0.004
 
@@ -31,11 +32,6 @@ interface UnitSpriteProps {
   team: BattleUnit['team']
 }
 
-interface LoadedTextures {
-  idle: Texture[]
-  attack: Texture[]
-}
-
 /**
  * Representación visual animada de una BattleUnit — el cuerpo se dibuja una sola vez (por
  * catId/team, que nunca cambian tras el spawn); la posición y la animación de idle/ataque se
@@ -43,9 +39,7 @@ interface LoadedTextures {
  * useGameStore, sin pasar por props/re-render de React (specs/003-identidad-visual-animada/research.md
  * Decisión 2/3). Cierra la excepción a Constitución § III declarada en specs/002-motor-de-combate/plan.md.
  *
- * specs/021-reskin-cyber-modern (US4): si `catId` tiene `spriteKey` y su carga de texturas resuelve,
- * el cuerpo es un `AnimatedSprite` real (reposo/ataque) — el intercambio de arreglo de texturas ocurre
- * dentro del mismo `useTick`, nunca por prop/re-render (research.md Decisión 2).
+ * specs/050: si la unidad tiene arte por piezas, el cuerpo es un `CatRig` que se mueve en el mismo `useTick`.
  *
  * specs/042-unidades-mundo-cartoon: sin sprite cargado (no tiene, aún carga o falló) el cuerpo es la
  * textura cartoon de su diseño (`resolveUnitDesign`); el cuerpo "cyber" genérico ya no existe (FR-002).
@@ -60,10 +54,10 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
   const { app } = useApplication()
   const containerRef = useRef<Container>(null)
   const ringRef = useRef<Graphics>(null)
-  const spriteRef = useRef<AnimatedSprite>(null)
+  const rigHostRef = useRef<Container>(null)
+  const rigRef = useRef<CatRig>(null)
   // Offset aleatorio por instancia para que el bob de idle de varias unidades no quede sincronizado.
   const clockRef = useRef(Math.random() * 10)
-  const activeFolderRef = useRef<'idle' | 'attack' | null>(null)
   // specs/044: rastreador de eventos (estado efímero de render, nunca en el store) y cuerpo que recibe el destello.
   const eventsRef = useRef(createUnitEventState())
   const bodySpriteRef = useRef<Sprite>(null)
@@ -85,46 +79,36 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
     })
   }, [instanceId])
 
-  const animationSet = useMemo(() => {
-    const cat = CATS.find((candidate) => candidate.id === catId)
-    return resolveSpriteAnimationSet(cat?.spriteKey)
-  }, [catId])
-
-  const [textures, setTextures] = useState<LoadedTextures | null>(null)
+  // La forma se fija al desplegar, como las estadísticas.
+  const [form] = useState(() => (team === 'Player' ? getPlayerForm(catId) : 'Base'))
+  const frames = useCatFrames(catId, form)
 
   // specs/042 (research.md Decisión 1): un único resolvedor para catálogo semilla, Capítulo 1 y el registro
   // de las 28 unidades que antes no tenían diseño (incluidos los respaldos de las 12 con sprite).
   const proceduralDesign = useMemo(() => resolveUnitDesign(catId), [catId])
 
   const proceduralTexture = useMemo(() => {
-    if (textures || !proceduralDesign || !app?.renderer) return null
+    if (frames || !proceduralDesign || !app?.renderer) return null
     return getOrCreateUnitTexture(app.renderer, catId, proceduralDesign, team === 'Player' ? 'ally' : 'enemy')
-  }, [textures, proceduralDesign, app, catId, team])
+  }, [frames, proceduralDesign, app, catId, team])
 
   useEffect(() => {
-    if (animationSet || proceduralDesign || reportedMissingDesigns.has(catId)) return
+    if (proceduralDesign || reportedMissingDesigns.has(catId)) return
     reportedMissingDesigns.add(catId)
-    console.error(`[specs/042] La unidad "${catId}" no tiene sprite ni diseño: se dibuja sin cuerpo (revisa src/data/unitDesigns.ts).`)
-  }, [animationSet, proceduralDesign, catId])
+    console.error(`[specs/042] La unidad "${catId}" no tiene diseño: se dibuja sin cuerpo (revisa src/data/unitDesigns.ts).`)
+  }, [proceduralDesign, catId])
 
   useEffect(() => {
-    if (!animationSet) {
-      setTextures(null)
-      return
-    }
-    let cancelled = false
-    Promise.all([loadSpriteTextures(animationSet.idle), loadSpriteTextures(animationSet.attack)])
-      .then(([idle, attack]) => {
-        if (!cancelled) setTextures({ idle, attack })
-      })
-      .catch(() => {
-        // Edge case de spec.md: carga fallida en runtime degrada al diseño cartoon de respaldo (specs/042 FR-004).
-        if (!cancelled) setTextures(null)
-      })
+    const host = rigHostRef.current
+    if (!host || !frames) return
+    const rig = new CatRig(catId, frames)
+    host.addChild(rig.view)
+    rigRef.current = rig
     return () => {
-      cancelled = true
+      rigRef.current = null
+      rig.destroy()
     }
-  }, [animationSet])
+  }, [catId, frames])
 
   // specs/029-pulido-batalla-hud (US3): barra de HP redibujada imperativamente, solo cuando la
   // fracción cambia más allá de HP_BAR_REDRAW_THRESHOLD (mismo patrón que BaseTower.tsx).
@@ -144,7 +128,9 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
     [profile, team],
   )
 
-  useTick(({ deltaMS }) => {
+  useTick((ticker) => {
+    // specs/049 (FR-019): en pausa el tiempo no corre, pero la escena sigue ajustándose al tamaño.
+    const deltaMS = useGameStore.getState().paused ? 0 : ticker.deltaMS
     const container = containerRef.current
     if (!profile || !container) return
 
@@ -194,21 +180,17 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
     }
 
     // specs/044 (US1): el filtro compartido solo se asigna o se quita al empezar o terminar el destello.
-    const body = spriteRef.current ?? bodySpriteRef.current
+    const body = rigHostRef.current ?? bodySpriteRef.current
     if (body && pose.flash !== flashingRef.current) {
       flashingRef.current = pose.flash
       body.filters = pose.flash ? [getHitFlashFilter()] : null
     }
 
-    // specs/021-reskin-cyber-modern (US4): intercambio de arreglo de texturas por mutación directa,
-    // solo en las transiciones de estado — nunca redisparado por prop/re-render (research.md Decisión 2).
-    if (textures && spriteRef.current) {
-      const folder = ANIMATION_STATE_TO_SPRITE_FOLDER[animationState]
-      if (activeFolderRef.current !== folder) {
-        activeFolderRef.current = folder
-        spriteRef.current.textures = textures[folder]
-        spriteRef.current.play()
-      }
+    // specs/050: un gato congelado conserva su postura.
+    const rig = rigRef.current
+    if (rig && !store.paused && (unit.freezeRemainingSeconds ?? 0) <= 0) {
+      const strike = animationState === 'Attacking' ? getStrike(unit.attackCooldownRemaining, unit.attackIntervalSeconds, unit.attackType, unit.hitsPerSequence) : 0
+      rig.pose(clockRef.current, animationState === 'Idle', strike, reduced, unit.attackType)
     }
 
     // specs/029-pulido-batalla-hud (US3): HP individual, redibujado solo cuando cambia perceptiblemente.
@@ -227,19 +209,13 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
     <>
       <pixiGraphics ref={ringRef} draw={drawRing} />
       <pixiContainer ref={containerRef} pivot={{ x: 0, y: profile.bodyHeight }}>
-        {textures ? (
-          <pixiAnimatedSprite
-            ref={spriteRef}
-            textures={textures.idle}
-            width={profile.bodyWidth}
-            height={profile.bodyHeight}
-            anchor={{ x: team === 'Enemy' ? 1 : 0, y: 0 }}
-            // specs/021-reskin-cyber-modern (FR-010): la unidad enemiga se dibuja en espejo — flip
-            // local al sprite, sin tocar el transform del Container (bob/squash ya aplicado arriba).
-            scale={{ x: team === 'Enemy' ? -1 : 1, y: 1 }}
-            animationSpeed={SPRITE_ANIMATION_SPEED}
-            loop
-            autoPlay
+        {frames ? (
+          // Escala uniforme con los pies al centro del cuerpo; el enemigo se dibuja en espejo.
+          <pixiContainer
+            ref={rigHostRef}
+            x={profile.bodyWidth / 2}
+            y={profile.bodyHeight}
+            scale={{ x: team === 'Enemy' ? -profile.bodyHeight : profile.bodyHeight, y: profile.bodyHeight }}
           />
         ) : proceduralTexture ? (
           // specs/022 (US2) / specs/042: textura cartoon cacheada del diseño — misma convención de anchor/scale

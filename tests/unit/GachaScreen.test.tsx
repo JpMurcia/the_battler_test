@@ -30,10 +30,13 @@ describe('GachaScreen — Tirar', () => {
   it('US2: cambiar de banner actualiza el desglose de tasas mostrado', () => {
     render(<GachaScreen onNavigate={noop} />)
 
+    fireEvent.click(screen.getByRole('button', { name: 'Ver tasas' }))
     // El banner activo por defecto es GACHA_BANNERS[0] (uberfest) — muestra Legendario 0.3%.
     expect(screen.getByText('0.3%')).toBeInTheDocument()
 
+    fireEvent.click(screen.getByRole('button', { name: /^Cerrar/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Banner Estándar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver tasas' }))
 
     // El banner estandar no ofrece Legendario en absoluto.
     expect(screen.queryByText('Legendario')).not.toBeInTheDocument()
@@ -87,7 +90,9 @@ describe('GachaScreen — Tirar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Tirada x11/ }))
 
-    await screen.findByRole('button', { name: 'Continuar' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Saltar' }))
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(11)
     expect(useMetaStore.getState().gachaStorage).toHaveLength(11)
     expect(useMetaStore.getState().gachaCurrency).toBe(0)
   })
@@ -103,15 +108,16 @@ describe('GachaScreen — Tirar', () => {
 
 // specs/024-sistema-gacha US3/US6 — pestaña "Almacén".
 describe('GachaScreen — Almacén', () => {
-  it('US3: lista las cápsulas pendientes y activar la de un gato no poseído lo retira de la lista', () => {
+  it('US3: lista las cápsulas pendientes y activar la de un gato no poseído lo retira de la lista', async () => {
     useMetaStore.setState({ gachaStorage: [{ id: 1, catId: 'tank-cat', rarity: 'Raro' }] })
     render(<GachaScreen onNavigate={noop} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Almacén/ }))
-    expect(screen.getByText('Gato Tanque')).toBeInTheDocument()
+    expect(screen.getAllByText('Gato Tanque').length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: 'Activar' }))
 
+    await screen.findByText('Sin cápsulas pendientes.')
     expect(useMetaStore.getState().gachaStorage).toHaveLength(0)
     expect(useMetaStore.getState().ownedCats['tank-cat']).toBeDefined()
   })
@@ -127,16 +133,23 @@ describe('GachaScreen — Almacén', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Almacén/ }))
 
-    expect(screen.getAllByRole('button', { name: 'Intercambiar por XP' })).toHaveLength(2)
-    expect(screen.getAllByRole('button', { name: 'Intercambiar por NP' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /Intercambiar por XP/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Intercambiar por NP/ })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole('listitem')[1].querySelector('button')!)
+    expect(screen.getByRole('button', { name: /Intercambiar por XP/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Intercambiar por NP/ })).toBeInTheDocument()
   })
 
-  it('US6: intercambiar por XP retira la cápsula y suma a currency', () => {
+  it('US6: intercambiar por XP retira la cápsula y suma a currency, con aviso si el gato es nuevo', async () => {
     useMetaStore.setState({ gachaStorage: [{ id: 1, catId: 'tank-cat', rarity: 'Raro' }], currency: 0 })
     render(<GachaScreen onNavigate={noop} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Almacén/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Intercambiar por XP' }))
+    fireEvent.click(screen.getByRole('button', { name: /Intercambiar por XP/ }))
+    expect(useMetaStore.getState().gachaStorage).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }))
+    await screen.findByText('Sin cápsulas pendientes.')
 
     expect(useMetaStore.getState().gachaStorage).toHaveLength(0)
     expect(useMetaStore.getState().currency).toBeGreaterThan(0)

@@ -218,8 +218,9 @@ export function drawSeedUnit(g: Graphics, design: ProceduralDesign, role: UnitRo
   drawFrontFeature(g, design)
 }
 
-/** Caché en memoria, no persistida (reconstruible) — keyed por unidad + rol (FR-005 de specs/022, FR-013 de specs/042). */
-const textureCache = new Map<string, Texture>()
+/** Caché en memoria, no persistida (reconstruible) — keyed por unidad + rol (FR-005 de specs/022, FR-013 de specs/042).
+ * specs/047: una por renderer. La textura generada vive en la GPU de quien la creó y se pierde al destruirlo. */
+let textureCaches = new WeakMap<Renderer, Map<string, Texture>>()
 
 /**
  * specs/022-datos-semilla-flujo-navegacion (FR-005). Genera la textura una sola vez por `(unitId, role)` vía
@@ -229,6 +230,11 @@ const textureCache = new Map<string, Texture>()
  */
 export function getOrCreateUnitTexture(renderer: Renderer, unitId: string, design: ProceduralDesign, role: UnitRole): Texture {
   const key = `${unitId}:${role}`
+  let textureCache = textureCaches.get(renderer)
+  if (!textureCache) {
+    textureCache = new Map()
+    textureCaches.set(renderer, textureCache)
+  }
   const cached = textureCache.get(key)
   if (cached) return cached
 
@@ -241,5 +247,5 @@ export function getOrCreateUnitTexture(renderer: Renderer, unitId: string, desig
 
 /** Solo para tests — evita fugas de estado entre casos (data-model.md § ProceduralDesign → Textura). */
 export function clearUnitTextureCache(): void {
-  textureCache.clear()
+  textureCaches = new WeakMap()
 }

@@ -16,19 +16,19 @@ import { SEED_ENEMIES, SEED_UNITS, type ProceduralDesign } from './seedData'
  * Las orejas de gato NO son un rasgo: `unitFactory.ts` las añade a todo aliado.
  */
 export const EXTRA_UNIT_DESIGNS: Record<string, ProceduralDesign> = {
-  // — Respaldo de las 12 unidades con sprite (FR-004) —
-  'basic-cat': { primaryColor: 0x8a7a63, baseShape: 'circle', size: 16, distinctiveFeature: 'none' }, // equilibrado, recluta inicial
-  'tank-cat': { primaryColor: 0x6e5a4b, baseShape: 'rect', size: 24, distinctiveFeature: 'horns' }, // tanque: vida 200, daño 3
-  'speed-cat': { primaryColor: 0x5f7a3a, baseShape: 'poly', size: 12, distinctiveFeature: 'tail' }, // rápido: velocidad 40
-  'heavy-cat': { primaryColor: 0x7a3b2e, baseShape: 'rect', size: 28, distinctiveFeature: 'spikes' }, // agresivo: daño 20
-  'solar-cat': { primaryColor: 0xa8742a, baseShape: 'circle', size: 14, distinctiveFeature: 'crest' }, // divinidad («Solar»)
-  'armored-cat': { primaryColor: 0x3e5b80, baseShape: 'rect', size: 30, distinctiveFeature: 'shield' }, // defensivo: vida 250, lento
-  'frost-cat': { primaryColor: 0x568694, baseShape: 'circle', size: 18, distinctiveFeature: 'none' }, // control: Congelar
-  'weaken-cat': { primaryColor: 0x6b4f7a, baseShape: 'circle', size: 16, distinctiveFeature: 'none' }, // control: Debilitar
-  'slow-cat': { primaryColor: 0x5c5348, baseShape: 'rect', size: 16, distinctiveFeature: 'none' }, // control: Ralentizar (grillete)
-  'zombie-ward-cat': { primaryColor: 0x4d6b4f, baseShape: 'rect', size: 26, distinctiveFeature: 'shield' }, // defensivo: resistencias
-  'triple-strike-cat': { primaryColor: 0x8c3f52, baseShape: 'poly', size: 18, distinctiveFeature: 'spikes' }, // agresivo: MultiHit
-  'lucky-cat': { primaryColor: 0x3f7a5f, baseShape: 'circle', size: 16, distinctiveFeature: 'spikes' }, // agresivo: Critical
+  // — Respaldo de las 12 unidades con arte por piezas (specs/050); el color es su pelaje —
+  'basic-cat': { primaryColor: 0x9a7c50, baseShape: 'circle', size: 16, distinctiveFeature: 'none' }, // equilibrado, recluta inicial
+  'tank-cat': { primaryColor: 0x6b7078, baseShape: 'rect', size: 24, distinctiveFeature: 'horns' }, // tanque: vida 200, daño 3
+  'speed-cat': { primaryColor: 0xb8692a, baseShape: 'poly', size: 12, distinctiveFeature: 'tail' }, // rápido: velocidad 40
+  'heavy-cat': { primaryColor: 0x63402f, baseShape: 'rect', size: 28, distinctiveFeature: 'spikes' }, // agresivo: daño 20
+  'solar-cat': { primaryColor: 0xa8862e, baseShape: 'circle', size: 14, distinctiveFeature: 'crest' }, // divinidad («Solar»)
+  'armored-cat': { primaryColor: 0x8f4a34, baseShape: 'rect', size: 30, distinctiveFeature: 'shield' }, // defensivo: vida 250, lento
+  'frost-cat': { primaryColor: 0x4f8ca3, baseShape: 'circle', size: 18, distinctiveFeature: 'none' }, // control: Congelar
+  'weaken-cat': { primaryColor: 0x75598f, baseShape: 'circle', size: 16, distinctiveFeature: 'none' }, // control: Debilitar
+  'slow-cat': { primaryColor: 0x4a5f7d, baseShape: 'rect', size: 16, distinctiveFeature: 'none' }, // control: Ralentizar (grillete)
+  'zombie-ward-cat': { primaryColor: 0x3d3350, baseShape: 'rect', size: 26, distinctiveFeature: 'shield' }, // defensivo: resistencias
+  'triple-strike-cat': { primaryColor: 0x3a3a42, baseShape: 'poly', size: 18, distinctiveFeature: 'spikes' }, // agresivo: MultiHit
+  'lucky-cat': { primaryColor: 0x4b7d4a, baseShape: 'circle', size: 16, distinctiveFeature: 'spikes' }, // agresivo: Critical
 
   // — Las 16 unidades que dejan el cuerpo "cyber" (FR-003) —
   'massive-strike-cat': { primaryColor: 0x6b3a4a, baseShape: 'rect', size: 26, distinctiveFeature: 'spikes' }, // agresivo: Daño Masivo

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBrand } from '../theme/useBrand'
 import type { ClassificationType, EffectType } from '../engine/types'
 import {
   CANNON_HEAD_LABELS,
@@ -35,6 +36,7 @@ function formatCountdown(totalMs: number): string {
 
 /** specs/035-ototo-corps (US1/US2). Mismo patrón de countdown que `GamatotoPanel` (specs/034). */
 export function OtotoCorpsPanel() {
+  const { brand, text } = useBrand()
   const ototoConstruction = useMetaStore((state) => state.ototoConstruction)
   const ototoBuildings = useMetaStore((state) => state.ototoBuildings)
   const gamatotoMaterials = useMetaStore((state) => state.gamatotoMaterials)
@@ -57,7 +59,7 @@ export function OtotoCorpsPanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-5)' }}>
-      <h1>Cuerpo Ototo</h1>
+      <h1>{text(brand.sections.workshop)}</h1>
       <span className="hud-chip">Materiales: {gamatotoMaterials}</span>
 
       {ototoConstruction && activeDefinition ? (

@@ -75,7 +75,9 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
     [color],
   )
 
-  useTick(({ deltaMS }) => {
+  useTick((ticker) => {
+    // specs/049 (FR-019): en pausa el tiempo no corre, pero la escena sigue ajustándose al tamaño.
+    const deltaMS = useGameStore.getState().paused ? 0 : ticker.deltaMS
     elapsedRef.current += deltaMS / 1000
     const elapsed = elapsedRef.current
 

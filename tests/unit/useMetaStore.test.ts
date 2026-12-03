@@ -587,7 +587,7 @@ describe('useMetaStore', () => {
       useMetaStore.setState({
         currency: 999999,
         ownedCats: { 'basic-cat': { level: 10, experienceInvested: 0, evolutionStage: 'Base' } },
-        grantedArcRewardIds: ['test-arc-2'],
+        grantedArcRewardIds: ['arco-2-imperio-de-los-gatos'],
       })
 
       const ok = useMetaStore.getState().upgradeCat('basic-cat')

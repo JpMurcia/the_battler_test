@@ -1,7 +1,9 @@
 import { ArrowLeft, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
+import { resolveTheme, THEMES } from '../theme/presets'
+import { useTheme } from '../theme/useTheme'
 import { useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
 
@@ -22,6 +24,11 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
   const updateSettings = useMetaStore((state) => state.updateSettings)
   const [draft, setDraft] = useState(settings)
 
+  const { preview } = useTheme()
+
+  // Salir sin aplicar (Volver, cerrar o Escape desmontan la pantalla) descarta la previsualización.
+  useEffect(() => () => preview(null), [preview])
+
   const handleApply = () => {
     updateSettings(draft)
     onNavigate('MainMenu')
@@ -35,7 +42,32 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
     <main className="screen">
       <h1>{t('settings.heading')}</h1>
 
-      <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-8)' }}>
+      <div className="glass-panel screen-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-8)' }}>
+        <fieldset className="theme-picker">
+          <legend>{t('settings.theme')}</legend>
+          {THEMES.map(({ id, name, tokens }) => (
+            <label key={id} className="theme-option">
+              <span className="theme-option__swatches" aria-hidden="true">
+                {[tokens.bgCanvas, tokens.surfaceElevated, tokens.borderAccent, tokens.accentInfo].map((color) => (
+                  <i key={color} style={{ background: color }} />
+                ))}
+              </span>
+              <span className="theme-option__name">
+                <input
+                  type="radio"
+                  name="theme"
+                  checked={resolveTheme(draft.themeId).id === id}
+                  onChange={() => {
+                    setDraft({ ...draft, themeId: id })
+                    preview(id)
+                  }}
+                />
+                {name}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
         <div className="field">
           <label htmlFor="musicVolume">{t('settings.musicVolume')}</label>
           <input

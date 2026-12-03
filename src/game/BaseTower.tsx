@@ -50,7 +50,9 @@ export function BaseTower({ role }: BaseTowerProps) {
   // `draw` inicial solo deja el Graphics listo para recibir esas llamadas (Graphics exige `draw`).
   const drawHpBarPlaceholder = useCallback((g: Graphics) => g.clear(), [])
 
-  useTick(({ deltaMS }) => {
+  useTick((ticker) => {
+    // specs/049 (FR-019): en pausa el tiempo no corre, pero la escena sigue ajustándose al tamaño.
+    const deltaMS = useGameStore.getState().paused ? 0 : ticker.deltaMS
     const container = containerRef.current
     if (!container) return
 

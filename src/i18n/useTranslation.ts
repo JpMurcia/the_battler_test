@@ -7,9 +7,12 @@ function resolveLocale(language: string): Locale {
   return (SUPPORTED_LOCALES as string[]).includes(language) ? (language as Locale) : 'es'
 }
 
+export function useLocale(): Locale {
+  return resolveLocale(useMetaStore((state) => state.settings.language))
+}
+
 export function useTranslation() {
-  const language = useMetaStore((state) => state.settings.language)
-  const locale = resolveLocale(language)
+  const locale = useLocale()
 
   return { t: (key: TranslationKey) => translate(translations, key, locale) }
 }

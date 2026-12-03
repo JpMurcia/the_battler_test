@@ -1,4 +1,5 @@
 import { ArrowLeft, Info } from 'lucide-react'
+import { useBrand } from '../theme/useBrand'
 import { useState } from 'react'
 import { BATTLE_ITEMS, MAX_BATTLE_ITEMS_PER_BATTLE } from '../data/battleItems'
 import { CATS, RARITY_TAG_CLASS } from '../data/cats'
@@ -12,11 +13,12 @@ import type { Screen } from '../types/screen'
 /** specs/025-cat-combos (FR-006/FR-007). Consulta contra `selectedIds` local, no `activeTeamCatIds` persistido
  * (research.md Decisión 5) — así se actualiza en el mismo render que un checkbox, sin depender de guardar. */
 function CatComboSection({ ownedCatIds, selectedIds }: { ownedCatIds: string[]; selectedIds: string[] }) {
+  const { brand, text } = useBrand()
   const completedComboIds = new Set(getCompletedCombos(selectedIds).map((combo) => combo.id))
 
   return (
     <section className="glass-panel">
-      <h2>Cat Combos</h2>
+      <h2>{text(brand.sections.combos)}</h2>
       <ul className="list-card">
         {CAT_COMBOS.map((combo) => {
           const isComplete = completedComboIds.has(combo.id)
@@ -88,6 +90,7 @@ function BattleItemSelector() {
 }
 
 export function TeamScreen({ onNavigate }: TeamScreenProps) {
+  const { rarity } = useBrand()
   const ownedCats = useMetaStore((state) => state.ownedCats)
   const activeTeamCatIds = useMetaStore((state) => state.activeTeamCatIds)
   const setActiveTeam = useMetaStore((state) => state.setActiveTeam)
@@ -104,6 +107,11 @@ export function TeamScreen({ onNavigate }: TeamScreenProps) {
     setSelectedIds((current) =>
       current.includes(catId) ? current.filter((id) => id !== catId) : [...current, catId],
     )
+  }
+
+  /** specs/048: la ficha guarda el equipo al momento; la selección sin confirmar la refleja. */
+  const syncSelection = (catId: string, inTeam: boolean) => {
+    setSelectedIds((current) => (inTeam ? [...current.filter((id) => id !== catId), catId].slice(-MAX_TEAM_ROSTER_SIZE) : current.filter((id) => id !== catId)))
   }
 
   const visibleCats = CATS.filter((cat) => cat.id in ownedCats && matchesCatFilter(cat, filter))
@@ -130,7 +138,7 @@ export function TeamScreen({ onNavigate }: TeamScreenProps) {
                   <input type="checkbox" checked={checked} disabled={disabledToSelect} onChange={() => toggleCat(cat.id)} />
                   {cat.name}
                 </label>
-                {cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{cat.rarity}</span>}
+                {cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{rarity(cat.rarity)}</span>}
                 <button className="btn btn-ghost" aria-label={`Ver detalle de ${cat.name}`} onClick={() => setDetailCatId(cat.id)}>
                   <Info size={16} aria-hidden="true" />
                 </button>
@@ -138,7 +146,7 @@ export function TeamScreen({ onNavigate }: TeamScreenProps) {
             )
           })}
         </ul>
-        {detailCatId && <UnitDetailPanel catId={detailCatId} onClose={() => setDetailCatId(null)} />}
+        {detailCatId && <UnitDetailPanel catId={detailCatId} onClose={() => setDetailCatId(null)} onTeamChange={syncSelection} />}
         <CatComboSection ownedCatIds={Object.keys(ownedCats)} selectedIds={selectedIds} />
         <BattleItemSelector />
       </div>

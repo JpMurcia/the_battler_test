@@ -138,21 +138,44 @@ export const LEVELS: Level[] = [
 ]
 
 /**
- * specs/027-capitulo-1-imperio-gatos (T003, research.md Decisión 2). Roster de enemigos disponible
- * para la fórmula de plantilla, acumulado por "tier" según la etapa — nunca incluye al jefe
- * ('enemy-la-mascara'), reservado exclusivamente a la etapa 48 (T005).
+ * specs/027 (T003) y specs/051 (FR-013). Oleadas de plantilla por tramo de 8 etapas: antes un giro sobre el roster
+ * acumulado devolvía a las etapas finales la oleada de la primera. La simulación de `tests/unit/balance` las valida.
+ * Nunca incluyen al jefe ('enemy-la-mascara'), reservado a la etapa 48.
  */
-const IMPERIO_CAP1_ENEMY_TIERS: { minStage: number; catIds: string[] }[] = [
-  { minStage: 1, catIds: ['enemy-merodeador', 'enemy-escudero', 'enemy-triturador', 'enemy-rondador'] },
-  { minStage: 9, catIds: ['enemy-turba', 'enemy-planeador', 'enemy-saltarin-alado'] },
-  { minStage: 17, catIds: ['enemy-behemot-gris', 'enemy-carmesi', 'enemy-emperador-volador'] },
-  { minStage: 25, catIds: ['enemy-foca-blindada', 'enemy-boxeador', 'enemy-embestida'] },
-  { minStage: 33, catIds: ['enemy-instructor-feroz', 'enemy-unicornio-guerra'] },
+const IMPERIO_CAP1_SEGMENT_WAVES: [string, string, string][][] = [
+  [
+    ['enemy-rondador', 'enemy-merodeador', 'enemy-escudero'],
+    ['enemy-escudero', 'enemy-triturador', 'enemy-rondador'],
+    ['enemy-triturador', 'enemy-rondador', 'enemy-merodeador'],
+  ],
+  [
+    ['enemy-turba', 'enemy-planeador', 'enemy-turba'],
+    ['enemy-rondador', 'enemy-saltarin-alado', 'enemy-planeador'],
+    ['enemy-planeador', 'enemy-turba', 'enemy-saltarin-alado'],
+  ],
+  [
+    ['enemy-planeador', 'enemy-behemot-gris', 'enemy-turba'],
+    ['enemy-saltarin-alado', 'enemy-turba', 'enemy-carmesi'],
+    ['enemy-turba', 'enemy-planeador', 'enemy-emperador-volador'],
+  ],
+  [
+    ['enemy-carmesi', 'enemy-planeador', 'enemy-saltarin-alado'],
+    ['enemy-emperador-volador', 'enemy-turba', 'enemy-planeador'],
+    ['enemy-turba', 'enemy-planeador', 'enemy-foca-blindada'],
+  ],
+  [
+    ['enemy-planeador', 'enemy-foca-blindada', 'enemy-turba'],
+    ['enemy-carmesi', 'enemy-saltarin-alado', 'enemy-emperador-volador'],
+    ['enemy-behemot-gris', 'enemy-emperador-volador', 'enemy-planeador'],
+  ],
+  [
+    ['enemy-turba', 'enemy-planeador', 'enemy-boxeador'],
+    ['enemy-planeador', 'enemy-saltarin-alado', 'enemy-boxeador'],
+    ['enemy-planeador', 'enemy-turba', 'enemy-embestida'],
+    ['enemy-turba', 'enemy-planeador', 'enemy-instructor-feroz'],
+    ['enemy-saltarin-alado', 'enemy-turba', 'enemy-unicornio-guerra'],
+  ],
 ]
-
-function getImperioCap1EnemyRoster(stageIndex: number): string[] {
-  return IMPERIO_CAP1_ENEMY_TIERS.filter((tier) => stageIndex >= tier.minStage).flatMap((tier) => tier.catIds)
-}
 
 /** specs/027-capitulo-1-imperio-gatos (T004, research.md Decisión 3). Serpenteo de 8 columnas × 6 filas. */
 function buildImperioCap1MapPosition(stageIndex: number): { x: number; y: number } {
@@ -169,8 +192,8 @@ function buildImperioCap1MapPosition(stageIndex: number): { x: number; y: number
  * solo enemyWave/battleItemRewards/firstVictoryUnlockCatId (y, en la 48, enemyBaseHp).
  */
 function buildImperioCap1TemplateLevel(stageIndex: number): Level {
-  const roster = getImperioCap1EnemyRoster(stageIndex)
-  const pick = (offset: number) => roster[(stageIndex + offset) % roster.length]
+  const waves = IMPERIO_CAP1_SEGMENT_WAVES[Math.floor((stageIndex - 1) / 8)]
+  const wave = waves[stageIndex % waves.length]
   return {
     id: `imperio-cap1-etapa-${stageIndex}`,
     name: `Imperio de los Gatos — Cap. 1, Etapa ${stageIndex}`,
@@ -180,9 +203,9 @@ function buildImperioCap1TemplateLevel(stageIndex: number): Level {
     energyRegenPerSecond: 5,
     currencyReward: 90 + stageIndex * 8,
     enemyWave: [
-      { catId: pick(0), spawnAtSeconds: 5 },
-      { catId: pick(1), spawnAtSeconds: 16 },
-      { catId: pick(2), spawnAtSeconds: 30 },
+      { catId: wave[0], spawnAtSeconds: 5 },
+      { catId: wave[1], spawnAtSeconds: 16 },
+      { catId: wave[2], spawnAtSeconds: 30 },
     ],
     energyCost: 6 + Math.floor(stageIndex / 3),
     region: 'imperio-de-los-gatos-cap1',
@@ -283,8 +306,8 @@ const IMPERIO_CAP1_MILESTONE_LEVELS: Level[] = [
     firstVictoryUnlockCatId: 'cat-centinela',
     enemyWave: [
       { catId: 'enemy-carmesi', spawnAtSeconds: 5 },
-      { catId: 'enemy-emperador-volador', spawnAtSeconds: 16 },
-      { catId: 'enemy-behemot-gris', spawnAtSeconds: 30 },
+      { catId: 'enemy-planeador', spawnAtSeconds: 20 },
+      { catId: 'enemy-emperador-volador', spawnAtSeconds: 45 },
     ],
     battleItemRewards: [{ itemId: 'treasure-radar', count: 1 }],
   },
@@ -292,9 +315,9 @@ const IMPERIO_CAP1_MILESTONE_LEVELS: Level[] = [
     ...buildImperioCap1TemplateLevel(24),
     firstVictoryUnlockCatId: 'cat-anfibio',
     enemyWave: [
-      { catId: 'enemy-emperador-volador', spawnAtSeconds: 5 },
-      { catId: 'enemy-foca-blindada', spawnAtSeconds: 16 },
-      { catId: 'enemy-carmesi', spawnAtSeconds: 30 },
+      { catId: 'enemy-turba', spawnAtSeconds: 5 },
+      { catId: 'enemy-emperador-volador', spawnAtSeconds: 20 },
+      { catId: 'enemy-carmesi', spawnAtSeconds: 50 },
     ],
     battleItemRewards: [{ itemId: 'extra-energy', count: 1 }],
   },
@@ -302,9 +325,9 @@ const IMPERIO_CAP1_MILESTONE_LEVELS: Level[] = [
     ...buildImperioCap1TemplateLevel(28),
     firstVictoryUnlockCatId: 'cat-escamado',
     enemyWave: [
-      { catId: 'enemy-foca-blindada', spawnAtSeconds: 5 },
-      { catId: 'enemy-boxeador', spawnAtSeconds: 16 },
-      { catId: 'enemy-emperador-volador', spawnAtSeconds: 30 },
+      { catId: 'enemy-planeador', spawnAtSeconds: 5 },
+      { catId: 'enemy-emperador-volador', spawnAtSeconds: 20 },
+      { catId: 'enemy-foca-blindada', spawnAtSeconds: 55 },
     ],
     battleItemRewards: [{ itemId: 'speed-boost', count: 1 }],
   },
@@ -312,9 +335,9 @@ const IMPERIO_CAP1_MILESTONE_LEVELS: Level[] = [
     ...buildImperioCap1TemplateLevel(32),
     firstVictoryUnlockCatId: 'cat-coloso',
     enemyWave: [
-      { catId: 'enemy-boxeador', spawnAtSeconds: 5 },
-      { catId: 'enemy-embestida', spawnAtSeconds: 16 },
-      { catId: 'enemy-foca-blindada', spawnAtSeconds: 30 },
+      { catId: 'enemy-planeador', spawnAtSeconds: 5 },
+      { catId: 'enemy-foca-blindada', spawnAtSeconds: 20 },
+      { catId: 'enemy-turba', spawnAtSeconds: 70 },
     ],
     battleItemRewards: [{ itemId: 'treasure-radar', count: 1 }],
   },
@@ -322,11 +345,13 @@ const IMPERIO_CAP1_MILESTONE_LEVELS: Level[] = [
     // specs/027 US5/specs/020: jefe de arco — enemyBaseHp propio (no la fórmula), sin firstVictoryUnlockCatId
     // (la recompensa de esta etapa es SagaArc.completionRewards.unlockCatIds, ver sagaArcs.ts).
     ...buildImperioCap1TemplateLevel(48),
-    enemyBaseHp: 20000,
+    // specs/051 (FR-013): la simulación no la ganaba a ningún nivel. Más energía, base menor y jefe ajustado en cats.ts.
+    enemyBaseHp: 6000,
+    energyRegenPerSecond: 8,
     enemyWave: [
-      { catId: 'enemy-instructor-feroz', spawnAtSeconds: 5 },
-      { catId: 'enemy-unicornio-guerra', spawnAtSeconds: 20 },
-      { catId: 'enemy-la-mascara', spawnAtSeconds: 45 },
+      { catId: 'enemy-planeador', spawnAtSeconds: 5 },
+      { catId: 'enemy-boxeador', spawnAtSeconds: 30 },
+      { catId: 'enemy-la-mascara', spawnAtSeconds: 90 },
     ],
     battleItemRewards: [{ itemId: 'extra-energy', count: 2 }],
   },

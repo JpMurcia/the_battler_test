@@ -9,6 +9,7 @@ import type {
 } from '../engine/types'
 import { SEED_CATS_AS_CATS, SEED_ENEMIES_AS_CATS } from './seedData'
 import { GACHA_UNITS } from './gachaUnits'
+import { getLevelMultiplier } from './unitLevels'
 
 /** specs/010-evolucion-de-gatos. `requiredItemCount` solo es relevante en la forma `true` (FR-001). */
 export interface EvolutionFormData {
@@ -76,8 +77,6 @@ export interface Cat {
   hitsPerSequence?: number
   /** specs/016-multigolpe-critico (FR-006). Solo relevante si `attackType === 'Critical'`. */
   criticalChance?: number
-  /** specs/021-reskin-cyber-modern (FR-009, data-model.md § Cat). Clave hacia SPRITE_MANIFEST (src/game/spriteAssets.ts) — ausente = fallback Graphics (FR-011). */
-  spriteKey?: string
 }
 
 export interface EffectiveCatStats {
@@ -87,13 +86,14 @@ export interface EffectiveCatStats {
 
 /**
  * specs/010-evolucion-de-gatos: stats efectivos según la forma de evolución vigente — única fuente de esta
- * fórmula, reutilizada por `useGameStore.deployUnit` y `CatGuideScreen` (specs/018-bibliotecas-consulta US1).
+ * fórmula, reutilizada por `useGameStore.deployUnit` y la ficha. specs/051 (FR-004): suma el nivel efectivo.
  */
-export function getEffectiveCatStats(cat: Cat, evolutionStage: EvolutionStage): EffectiveCatStats {
+export function getEffectiveCatStats(cat: Cat, evolutionStage: EvolutionStage, effectiveLevel = 1): EffectiveCatStats {
   const evolutionForm = evolutionStage === 'Second' ? cat.evolutions?.second : evolutionStage === 'True' ? cat.evolutions?.true : undefined
+  const levelMultiplier = getLevelMultiplier(effectiveLevel)
   return {
-    hp: cat.hp * (evolutionForm?.hpMultiplier ?? 1),
-    damage: cat.damage * (evolutionForm?.damageMultiplier ?? 1),
+    hp: cat.hp * (evolutionForm?.hpMultiplier ?? 1) * levelMultiplier,
+    damage: cat.damage * (evolutionForm?.damageMultiplier ?? 1) * levelMultiplier,
   }
 }
 
@@ -113,7 +113,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Normal',
-    spriteKey: 'hero_1',
   },
   {
     id: 'tank-cat',
@@ -129,7 +128,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Normal',
-    spriteKey: 'hero_2',
   },
   {
     id: 'speed-cat',
@@ -145,7 +143,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Especial',
-    spriteKey: 'hero_3',
   },
   {
     id: 'heavy-cat',
@@ -161,7 +158,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Raro',
-    spriteKey: 'hero_4',
   },
   // specs/011-nivel-2-hacia-el-futuro (FR-002): gatos nuevos del Nivel 2, stats propios sin reutilizar los 4 anteriores.
   {
@@ -178,7 +174,6 @@ export const CATS: Cat[] = [
     attackRange: 60,
     classification: 'Traitless',
     rarity: 'Superraro',
-    spriteKey: 'hero_5',
   },
   {
     id: 'armored-cat',
@@ -195,7 +190,6 @@ export const CATS: Cat[] = [
     areaRadius: 25,
     classification: 'Traitless',
     rarity: 'Raro',
-    spriteKey: 'hero_6',
   },
   // specs/015-catalogo-habilidades-combate: un gato de ejemplo por capacidad nueva — sin tocar los 6 anteriores.
   {
@@ -212,7 +206,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Raro',
-    spriteKey: 'hero_7',
     appliesEffect: { type: 'Freeze', durationSeconds: 3 },
   },
   {
@@ -229,7 +222,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Raro',
-    spriteKey: 'hero_8',
     appliesEffect: { type: 'Weaken', durationSeconds: 4, magnitude: 0.5 },
   },
   {
@@ -246,7 +238,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Especial',
-    spriteKey: 'hero_9',
     appliesEffect: { type: 'Slow', durationSeconds: 5, magnitude: 0.6 },
   },
   {
@@ -263,7 +254,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Superraro',
-    spriteKey: 'hero_10',
     // specs/015 US4: recibe la mitad de daño de enemigos Zombie (Fuerte Contra, lado del daño recibido).
     abilities: [{ kind: 'TraitResistance', targetClassifications: ['Zombie'], damageTakenMultiplier: 0.5 }],
     // specs/015 US5: sufre la mitad de duración de Congelar — Resistencia, no Inmunidad.
@@ -284,7 +274,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Raro',
-    spriteKey: 'hero_11',
     hitsPerSequence: 3,
   },
   {
@@ -301,7 +290,6 @@ export const CATS: Cat[] = [
     attackRange: 0,
     classification: 'Traitless',
     rarity: 'Superraro',
-    spriteKey: 'hero_12',
     criticalChance: 0.3,
   },
   // specs/038-catalogo-habilidades-avanzado: un gato de ejemplo por capacidad nueva — sin tocar los 12 anteriores.
@@ -506,12 +494,12 @@ export const CATS: Cat[] = [
   { id: 'enemy-foca-blindada', name: 'Foca Blindada', cost: 0, cooldownSeconds: 3, hp: 2500, damage: 150, speed: 9, width: 30, attackIntervalSeconds: 2.0, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
   { id: 'enemy-boxeador', name: 'Boxeador', cost: 0, cooldownSeconds: 3, hp: 4000, damage: 250, speed: 8, width: 32, attackIntervalSeconds: 2.3, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
   { id: 'enemy-embestida', name: 'Embestida', cost: 0, cooldownSeconds: 3, hp: 4000, damage: 654, speed: 10, width: 32, attackIntervalSeconds: 2.6, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
-  { id: 'enemy-instructor-feroz', name: 'Instructor Feroz', cost: 0, cooldownSeconds: 3, hp: 3000, damage: 1000, speed: 4, width: 34, attackIntervalSeconds: 3.5, attackType: 'Area', attackRange: 140, areaRadius: 45, classification: 'Traitless' },
-  { id: 'enemy-unicornio-guerra', name: 'Unicornio de Guerra', cost: 0, cooldownSeconds: 3, hp: 15000, damage: 500, speed: 5, width: 36, attackIntervalSeconds: 2.4, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
-  { id: 'enemy-la-mascara', name: 'La Máscara', cost: 0, cooldownSeconds: 3, hp: 99999, damage: 2000, speed: 4, width: 44, attackIntervalSeconds: 2.8, attackType: 'LongRange', attackRange: 160, classification: 'Traitless', immuneAbilities: ['MassiveDamage', 'TraitKiller', 'Knockback'] },
+  { id: 'enemy-instructor-feroz', name: 'Instructor Feroz', cost: 0, cooldownSeconds: 3, hp: 2500, damage: 250, speed: 4, width: 34, attackIntervalSeconds: 3.5, attackType: 'Area', attackRange: 140, areaRadius: 45, classification: 'Traitless' },
+  { id: 'enemy-unicornio-guerra', name: 'Unicornio de Guerra', cost: 0, cooldownSeconds: 3, hp: 6000, damage: 300, speed: 5, width: 36, attackIntervalSeconds: 2.4, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-la-mascara', name: 'La Máscara', cost: 0, cooldownSeconds: 3, hp: 25000, damage: 250, speed: 4, width: 44, attackIntervalSeconds: 2.8, attackType: 'LongRange', attackRange: 160, classification: 'Traitless', immuneAbilities: ['MassiveDamage', 'TraitKiller', 'Knockback'] },
   /**
    * specs/027-capitulo-1-imperio-gatos (FR-001/FR-002/FR-004). 14 gatos jugables del Capítulo 1 — stats de
-   * data-model.md § gatos jugables. Ninguno declara spriteKey (research.md Decisión 4: fallback procedural
+   * data-model.md § gatos jugables. Ninguno tiene arte por piezas (research.md Decisión 4: fallback procedural
    * ya satisface Constitución § III). evolutions sin requiredItemCount (sin vía de obtención de ítems, specs/010).
    */
   {
@@ -576,12 +564,12 @@ export const CATS: Cat[] = [
     evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.3, damageMultiplier: 1.3 }, true: { requiredLevel: 30, hpMultiplier: 1.7, damageMultiplier: 1.7 } },
   },
   {
-    id: 'cat-coloso', name: 'Gato Coloso', cost: 130, cooldownSeconds: 14, hp: 380, damage: 140, speed: 6, width: 34,
+    id: 'cat-coloso', name: 'Gato Coloso', cost: 100, cooldownSeconds: 14, hp: 380, damage: 140, speed: 6, width: 34,
     attackIntervalSeconds: 3.2, attackType: 'Single', attackRange: 0, classification: 'Traitless', rarity: 'Normal',
     evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.25, damageMultiplier: 1.25 }, true: { requiredLevel: 30, hpMultiplier: 1.6, damageMultiplier: 1.6 } },
   },
   {
-    id: 'cat-veterano', name: 'Gato Veterano', cost: 10, cooldownSeconds: 1.2, hp: 90, damage: 10, speed: 22, width: 16,
+    id: 'cat-veterano', name: 'Gato Veterano', cost: 14, cooldownSeconds: 1.2, hp: 90, damage: 10, speed: 22, width: 16,
     attackIntervalSeconds: 0.9, attackType: 'Single', attackRange: 0, classification: 'Traitless', rarity: 'Normal',
   },
   /**
@@ -592,7 +580,7 @@ export const CATS: Cat[] = [
    * de esa distancia puede ser alcanzado, sin importar `attackRange` (motor extendido, antes no existía este campo).
    */
   {
-    id: 'cat-garrochista', name: 'Cavernícola Garrochista', cost: 20, cooldownSeconds: 6, hp: 500, damage: 55, speed: 48, width: 18,
+    id: 'cat-garrochista', name: 'Cavernícola Garrochista', cost: 45, cooldownSeconds: 6, hp: 500, damage: 55, speed: 48, width: 18,
     attackIntervalSeconds: 4.5, attackType: 'LongRange', attackRange: 220, attackMinRange: 50, areaRadius: 40,
     classification: 'Traitless', rarity: 'Normal',
     evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.3, damageMultiplier: 1.3 }, true: { requiredLevel: 30, hpMultiplier: 1.7, damageMultiplier: 1.7 } },

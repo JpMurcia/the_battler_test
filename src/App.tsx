@@ -4,6 +4,7 @@ import { HubScreen } from './screens/HubScreen'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
 import { ResultScreen } from './screens/ResultScreen'
 import { TitleScreen } from './screens/TitleScreen'
+import { useBrand } from './theme/useBrand'
 import { useMetaStore } from './state/useMetaStore'
 import type { Screen } from './types/screen'
 
@@ -15,6 +16,12 @@ function App() {
   useEffect(() => {
     void hydrate()
   }, [hydrate])
+
+  const { brand, text } = useBrand()
+  const gameName = text(brand.gameName)
+  useEffect(() => {
+    document.title = gameName
+  }, [gameName])
 
   if (!isHydrated) {
     return <main>Cargando…</main>

@@ -1,4 +1,5 @@
 import type { ClassificationType } from '../../engine/types'
+import { useBrand } from '../../theme/useBrand'
 import { RARITY_TAG_CLASS, type RarityType } from '../../data/cats'
 import { EMPTY_CAT_FILTER, type CatFilterAbility, type CatFilterState } from '../../data/catFilter'
 
@@ -19,6 +20,7 @@ interface CatFilterControlsProps {
 }
 
 export function CatFilterControls({ filter, onChange, sortByLevel, onToggleSort }: CatFilterControlsProps) {
+  const { rarity: rarityLabel } = useBrand()
   const toggleRarity = (rarity: RarityType) => {
     const rarities = filter.rarities.includes(rarity) ? filter.rarities.filter((r) => r !== rarity) : [...filter.rarities, rarity]
     onChange({ ...filter, rarities })
@@ -30,7 +32,7 @@ export function CatFilterControls({ filter, onChange, sortByLevel, onToggleSort 
         {ALL_RARITIES.map((rarity) => (
           <label key={rarity} style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-2)', cursor: 'pointer' }}>
             <input type="checkbox" checked={filter.rarities.includes(rarity)} onChange={() => toggleRarity(rarity)} />
-            {rarity}
+            {rarityLabel(rarity)}
           </label>
         ))}
       </div>

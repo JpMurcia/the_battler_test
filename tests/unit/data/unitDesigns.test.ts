@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { CATS } from '../../../src/data/cats'
 import { EXTRA_UNIT_DESIGNS, resolveUnitDesign } from '../../../src/data/unitDesigns'
+import { CAT_ART } from '../../../src/game/cats/catArt'
 import { parseDeclarations } from '../theme/tokenPolicy'
 
 /**
  * specs/042-unidades-mundo-cartoon — comprobación automática de FR-004, FR-005 y FR-012: ninguna unidad del
- * catálogo se queda sin sprite ni diseño (no hay cuerpo genérico al que caer), los colores principales son
+ * catálogo se queda sin diseño (no hay cuerpo genérico al que caer), los colores principales son
  * únicos y ninguno es un color de información de la paleta.
  */
 
@@ -48,15 +49,15 @@ describe('Diseños de unidad — specs/042-unidades-mundo-cartoon (FR-004/FR-005
   })
 
   it('FR-012: toda unidad del catálogo tiene sprite o diseño — ninguna cae a un cuerpo genérico', () => {
-    const missing = CATS.filter((cat) => !cat.spriteKey && !resolveUnitDesign(cat.id)).map((cat) => cat.id)
+    const missing = CATS.filter((cat) => !resolveUnitDesign(cat.id)).map((cat) => cat.id)
     expect(missing).toEqual([])
   })
 
-  it('FR-004: las unidades con sprite tienen además un diseño de respaldo', () => {
-    const withSprite = CATS.filter((cat) => cat.spriteKey)
-    expect(withSprite).toHaveLength(12)
+  it('FR-004: las unidades con arte por piezas tienen además un diseño de respaldo', () => {
+    const withSprite = CATS.filter((cat) => CAT_ART[cat.id])
+    expect(withSprite).toHaveLength(Object.keys(CAT_ART).length)
     for (const cat of withSprite) {
-      expect(resolveUnitDesign(cat.id), cat.id).toBeDefined()
+      expect(resolveUnitDesign(cat.id)?.primaryColor, cat.id).toBe(Number.parseInt(CAT_ART[cat.id].fur.slice(1), 16))
     }
   })
 

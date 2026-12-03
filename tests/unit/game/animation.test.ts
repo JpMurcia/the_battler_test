@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CATS } from '../../../src/data/cats'
 import {
-  ANIMATION_STATE_TO_SPRITE_FOLDER,
   getAnimationPose,
   getAnimationState,
   getVisualProfile,
@@ -71,16 +70,6 @@ describe('getAnimationState', () => {
 
   it('mapea Engaged a Attacking', () => {
     expect(getAnimationState('Engaged')).toBe('Attacking')
-  })
-})
-
-describe('ANIMATION_STATE_TO_SPRITE_FOLDER (specs/021-reskin-cyber-modern)', () => {
-  it('mapea Idle a la carpeta idle', () => {
-    expect(ANIMATION_STATE_TO_SPRITE_FOLDER.Idle).toBe('idle')
-  })
-
-  it('mapea Attacking a la carpeta attack', () => {
-    expect(ANIMATION_STATE_TO_SPRITE_FOLDER.Attacking).toBe('attack')
   })
 })
 

@@ -1,74 +1,66 @@
 import { Application, extend, useApplication, useTick } from '@pixi/react'
 import { Graphics } from 'pixi.js'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { resolveLevel } from '../data/events'
 import type { BattleUnit } from '../engine/types'
 import { useGameStore } from '../state/useGameStore'
 import { useMetaStore } from '../state/useMetaStore'
 import { BaseTower } from './BaseTower'
+import { getArtKey, getCatArt } from './cats/catArt'
+import { shouldAntialias } from './graphics/antialias'
+import { getPlayerForm } from './cats/useCatForm'
+import { loadCatFrames } from './cats/catTextures'
 import { DeathEchoSprite } from './DeathEchoSprite'
 import { findNewlyActiveEnemyCatIds, type ActiveUnitSnapshot } from './enemyEncounters'
 import { getLaneScreenY } from './graphics/layout'
 import { ImpactEffect } from './ImpactEffect'
+import { getScenePalette, type ScenePalette } from './lobby/backdrops'
+import { regionBackdrop } from '../screens/map/mapModel'
+import { ThemedBackdrop } from '../screens/shared/ThemedBackdrop'
+import { useTheme } from '../theme/useTheme'
 import { UnitSprite } from './UnitSprite'
 
 extend({ Graphics })
 
-/** Mismo tono que `--bc-gold` (src/theme.css) — daño/impacto en dorado, distinto de los colores de equipo (cian/rojo). */
+/** Daño e impacto en dorado, distinto de los colores de equipo. */
 const IMPACT_COLOR = 0xfacc15
 /** Umbral mínimo de pérdida de hp para justificar un efecto de impacto — filtra ruido de punto flotante. */
 const IMPACT_HP_EPSILON = 0.01
 
 /**
- * specs/021-reskin-cyber-modern (research.md Decisión 4): capa de fondo del carril, dibujada una
- * sola vez por tamaño de pantalla (no por frame/unidad) — el gradiente radial "nebulosa" real vive
- * en el CSS de `.battle-stage` y se ve a través del canvas transparente (backgroundAlpha=0); esta
- * capa Graphics solo añade el velo de profundidad sutil (claro arriba, oscuro abajo) más una rejilla
- * de "suelo" y una línea de horizonte neón a la altura real del carril (múltiples capas de profundidad).
+ * specs/049: suelo del carril con la paleta del tema, sobre el fondo por capas que se ve a través del lienzo. Se redibuja
+ * por ref solo si cambian el tamaño o el tema. La paleta llega por prop: el contexto de React no cruza `<Application>`.
  */
-function LaneBackground() {
+function LaneBackground({ palette }: { palette: ScenePalette }) {
   const { app } = useApplication()
+  const ref = useRef<Graphics>(null)
+  const drawnRef = useRef('')
+  const drawnPaletteRef = useRef<ScenePalette>(null)
 
-  const draw = useCallback(
-    (g: Graphics) => {
-      g.clear()
-      // `<Application>` monta el árbol de children antes de que su instancia PIXI termine de
-      // inicializarse (root.render corre de inmediato, applicationRef se resuelve después) — este
-      // draw puede ejecutarse una vez con `app.renderer` todavía sin asignar. El getter `app.screen`
-      // hace `this.renderer.screen` internamente, así que `app?.screen` NO basta como guard (el optional
-      // chaining solo protege `app`, no evita que el getter lance al leer `renderer` undefined) — hay
-      // que comprobar `app?.renderer` antes de tocar `app.screen` en absoluto (mismo guard que UnitSprite
-      // ya usaba). Se deja vacío ese primer frame; en cuanto `app` queda listo, `[app]` cambia de
-      // referencia y Pixi vuelve a invocar este callback con dimensiones reales.
-      if (!app?.renderer) return
-      const width = app.screen.width
-      const height = app.screen.height
-      const laneY = getLaneScreenY(height)
+  useTick(() => {
+    const g = ref.current
+    // `app.screen` lanza si el renderer aún no existe (primer fotograma).
+    if (!g || !app?.renderer) return
+    const { width, height } = app.screen
+    const key = `${width}x${height}`
+    if (key === drawnRef.current && palette === drawnPaletteRef.current) return
+    drawnRef.current = key
+    drawnPaletteRef.current = palette
+    const laneY = getLaneScreenY(height)
+    g.clear()
+    g.rect(0, laneY - 8, width, height - laneY + 8).fill(palette.near)
+    g.rect(0, laneY - 8, width, 18).fill(palette.mid)
+    g.rect(0, laneY + 10, width, 3).fill({ color: palette.line, alpha: palette.outline > 0 ? 1 : 0.35 })
+    for (let i = 0; i < 7; i += 1) {
+      const y = laneY + 10 + ((height - laneY - 10) * ((i * 3) % 7) + 12) / 7
+      g.ellipse((width * (i + 0.5)) / 7, y + 8, 26, 5).fill({ color: palette.far, alpha: 0.5 })
+    }
+  })
 
-      g.rect(0, 0, width, height * 0.45).fill({ color: 0xffffff, alpha: 0.03 })
-      g.rect(0, height * 0.72, width, height * 0.28).fill({ color: 0x000000, alpha: 0.28 })
-
-      // Rejilla de suelo Cyber-Modern por debajo de la línea de carril — profundidad sin coste de
-      // filtros: líneas horizontales que se van espaciando y verticales convergentes hacia el centro.
-      const floorHeight = height - laneY
-      const horizontalLines = 4
-      for (let i = 1; i <= horizontalLines; i += 1) {
-        const y = laneY + (floorHeight * i) / (horizontalLines + 1)
-        g.moveTo(0, y).lineTo(width, y).stroke({ width: 1, color: 0x22d3ee, alpha: 0.05 })
-      }
-      const verticalLines = 10
-      for (let i = 0; i <= verticalLines; i += 1) {
-        const x = (width * i) / verticalLines
-        g.moveTo(x, laneY).lineTo(width / 2, height).stroke({ width: 1, color: 0x22d3ee, alpha: 0.04 })
-      }
-
-      // Línea de horizonte — el "suelo" del carril donde se apoyan unidades y bases.
-      g.moveTo(0, laneY).lineTo(width, laneY).stroke({ width: 1, color: 0x67e8f9, alpha: 0.18 })
-    },
-    [app],
-  )
-
-  return <pixiGraphics draw={draw} />
+  return <pixiGraphics ref={ref} draw={noDraw} />
 }
+
+const noDraw = () => {}
 
 interface DeathEchoState {
   instanceId: string
@@ -92,7 +84,7 @@ function sameActiveUnits(a: ActiveUnitSnapshot[], b: ActiveUnitSnapshot[]): bool
   return true
 }
 
-function BattleField() {
+function BattleField({ palette }: { palette: ScenePalette }) {
   // Solo mount/unmount de UnitSprite dispara re-render — nunca la posición/animación por frame
   // (specs/003-identidad-visual-animada/research.md Decisión 3, Constitución § VI).
   const activeRef = useRef<ActiveUnitSnapshot[]>([])
@@ -108,6 +100,7 @@ function BattleField() {
   const impactEffectsRef = useRef<ImpactEffectState[]>([])
   const [impactEffects, setImpactEffects] = useState<ImpactEffectState[]>([])
   const impactIdCounterRef = useRef(0)
+  const lastElapsedRef = useRef(0)
 
   // Un DeathEchoSprite se retira a sí mismo al terminar su cuenta regresiva — solo entonces
   // cambia la composición del registro (mismo patrón mount/unmount que activeUnits).
@@ -132,6 +125,15 @@ function BattleField() {
     const wasInProgress = store.status === 'InProgress'
     // Snapshot completo (con x/width) tomado antes del tick — es la única fuente de la última
     // posición conocida de una unidad que muere en este tick, porque tick() ya la elimina de `units`.
+    // specs/049: al reiniciar, el reloj retrocede; las unidades de la partida anterior no cuentan como derrotadas.
+    if (store.elapsedSeconds < lastElapsedRef.current) {
+      activeRef.current = []
+      deathEchoesRef.current = []
+      impactEffectsRef.current = []
+      setDeathEchoes([])
+      setImpactEffects([])
+      setActiveUnits([])
+    }
     const previousUnits = activeRef.current
     // specs/021-reskin-cyber-modern: hp "antes" de este tick, por instanceId — para detectar impactos
     // sin depender de un evento explícito del motor (Constitución § VI: el motor no sabe de Pixi).
@@ -144,6 +146,7 @@ function BattleField() {
     store.tick(deltaSeconds * store.speedMultiplier)
 
     const freshStore = useGameStore.getState()
+    lastElapsedRef.current = freshStore.elapsedSeconds
     const nextActiveUnits = freshStore.units.map((unit) => ({
       instanceId: unit.instanceId,
       catId: unit.catId,
@@ -222,7 +225,7 @@ function BattleField() {
 
   return (
     <>
-      <LaneBackground />
+      <LaneBackground palette={palette} />
       <BaseTower role="ally" />
       <BaseTower role="enemy" />
       {activeUnits.map((unit) => (
@@ -254,19 +257,29 @@ function BattleField() {
 
 export function BattleStage() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { theme } = useTheme()
+  const palette = useMemo(() => getScenePalette(theme), [theme])
+  const levelId = useGameStore((state) => state.levelId)
+  const [antialias] = useState(() => shouldAntialias())
+
+  // specs/050: piezas listas antes del primer despliegue, para no enseñar el diseño de respaldo.
+  useEffect(() => {
+    const enemies = levelId ? (resolveLevel(levelId)?.enemyWave.map((spawn) => spawn.catId) ?? []) : []
+    const team = useMetaStore.getState().activeTeamCatIds.map((id) => getArtKey(id, getPlayerForm(id)))
+    for (const key of new Set([...team, ...enemies])) {
+      if (getCatArt(key)) loadCatFrames(key).catch(() => {})
+    }
+  }, [levelId])
 
   return (
-    <div ref={containerRef} className="battle-stage">
-      {/* specs/045: render a la densidad real de la pantalla (antes resolución 1: borroso en pantallas HiDPI). */}
-      <Application
-        resizeTo={containerRef}
-        backgroundAlpha={0}
-        resolution={globalThis.devicePixelRatio || 1}
-        autoDensity
-        antialias
-      >
-        <BattleField />
-      </Application>
+    <div className="battle-stage">
+      <ThemedBackdrop id={regionBackdrop(levelId ? resolveLevel(levelId)?.region : undefined)} />
+      <div ref={containerRef} className="battle-stage__canvas">
+        {/* specs/045: render a la densidad real de la pantalla (antes resolución 1: borroso en pantallas HiDPI). */}
+        <Application resizeTo={containerRef} backgroundAlpha={0} resolution={globalThis.devicePixelRatio || 1} autoDensity antialias={antialias}>
+          <BattleField palette={palette} />
+        </Application>
+      </div>
     </div>
   )
 }

@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react'
+import { EVENT_BANNERS, isEventActive } from '../../data/events'
+import { GACHA_BANNERS } from '../../data/gacha'
+import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs } from '../../data/gamatoto'
+import { TREASURE_FESTIVALS, getActiveTreasureFestival, getFestivalTimeRemainingMs } from '../../data/treasureFestival'
+import { prefersReducedMotion } from '../../game/motionPreference'
+import { useTranslation } from '../../i18n/useTranslation'
+import { useMetaStore } from '../../state/useMetaStore'
+import { useBrand } from '../../theme/useBrand'
+import type { PanelId, Screen } from '../../types/screen'
+import { formatDuration } from '../shared/formatDuration'
+import { useNow } from '../shared/useNow'
+import { UiIcon } from './UiIcon'
+
+const PROMO_ROTATION_MS = 6000
+const EXPEDITION_PANEL: PanelId = 'Gamatoto'
+
+interface QuickRailProps {
+  onOpen: (id: PanelId) => void
+  onNavigate: (screen: Screen) => void
+}
+
+function EventButtons({ onNavigate }: Pick<QuickRailProps, 'onNavigate'>) {
+  const now = useNow()
+  const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
+  const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now)).map((banner) => {
+    const slot = banner.timeWindows.find(({ startMs, endMs }) => now >= startMs && now < endMs)
+    return { id: banner.id, name: banner.name, remainingMs: slot ? slot.endMs - now : 0 }
+  })
+  if (festival) events.push({ id: festival.id, name: festival.name, remainingMs: getFestivalTimeRemainingMs(festival, now) })
+
+  return events.map((event) => (
+    <button key={event.id} className="lobby-glass lobby-rail__button" onClick={() => onNavigate('LevelSelect')}>
+      <UiIcon name="festival" />
+      <span className="lobby-rail__text">
+        {event.name}
+        <small>{formatDuration(event.remainingMs / 1000)}</small>
+      </span>
+    </button>
+  ))
+}
+
+function ExpeditionButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
+  const { brand, text } = useBrand()
+  const { t } = useTranslation()
+  const expedition = useMetaStore((state) => state.gamatotoExpedition)
+  const now = useNow()
+  const option = expedition && GAMATOTO_EXPEDITION_OPTIONS.find((candidate) => candidate.id === expedition.optionId)
+  const remainingMs = expedition && option ? getExpeditionRemainingMs(expedition, option, now) : null
+  const name = text(brand.sections.expedition)
+
+  return (
+    <button className="lobby-glass lobby-rail__button" onClick={() => onOpen(EXPEDITION_PANEL)} title={name}>
+      <UiIcon name="expedition" />
+      <span className="lobby-rail__text">
+        {name}
+        {remainingMs !== null && <small>{remainingMs > 0 ? formatDuration(remainingMs / 1000) : t('lobby.ready')}</small>}
+      </span>
+      {remainingMs === 0 && <span className="hub-dock__badge">!</span>}
+    </button>
+  )
+}
+
+function PromoButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
+  const [index, setIndex] = useState(0)
+  const [held, setHeld] = useState(false)
+
+  useEffect(() => {
+    if (held) return
+    const id = setInterval(() => {
+      if (!prefersReducedMotion()) setIndex((value) => (value + 1) % GACHA_BANNERS.length)
+    }, PROMO_ROTATION_MS)
+    return () => clearInterval(id)
+  }, [held])
+
+  return (
+    <button
+      className="lobby-glass lobby-rail__button lobby-rail__button--promo"
+      onClick={() => onOpen('Gacha')}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+    >
+      <UiIcon name="capsule" />
+      <span className="lobby-rail__text">{GACHA_BANNERS[index].name}</span>
+    </button>
+  )
+}
+
+export function QuickRail({ onOpen, onNavigate }: QuickRailProps) {
+  const { t } = useTranslation()
+  return (
+    <nav className="lobby-rail" aria-label={t('lobby.quickAccess')}>
+      <button className="lobby-glass lobby-rail__button" onClick={() => onOpen('Shop')}>
+        <UiIcon name="shop" />
+        <span className="lobby-rail__text">Tienda</span>
+      </button>
+      <EventButtons onNavigate={onNavigate} />
+      <ExpeditionButton onOpen={onOpen} />
+      <PromoButton onOpen={onOpen} />
+    </nav>
+  )
+}

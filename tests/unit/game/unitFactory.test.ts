@@ -138,3 +138,16 @@ describe('getOrCreateUnitTexture', () => {
     expect(renderer.generateTexture).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('specs/047: la caché pertenece al renderer que generó la textura', () => {
+  it('dos renderers no comparten textura y cada uno conserva la suya', () => {
+    clearUnitTextureCache()
+    const first = fakeRenderer()
+    const second = fakeRenderer()
+    const a = getOrCreateUnitTexture(first, 'x', CIRCLE_DESIGN, 'ally')
+    getOrCreateUnitTexture(second, 'x', CIRCLE_DESIGN, 'ally')
+    expect(second.generateTexture).toHaveBeenCalledTimes(1)
+    expect(getOrCreateUnitTexture(first, 'x', CIRCLE_DESIGN, 'ally')).toBe(a)
+    expect(first.generateTexture).toHaveBeenCalledTimes(1)
+  })
+})

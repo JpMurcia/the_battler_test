@@ -1,4 +1,5 @@
 # Especificaciones de assets — gato: basic-cat (Gato Básico)
+> **Superado (specs/050, 2026-12-03):** el Gato Básico ya es vectorial por piezas; estas fichas de fotogramas quedan como historial.
 > **Origen**: `src/data/cats.ts` (`basic-cat`, `spriteKey: 'hero_1'`), `src/game/UnitSprite.tsx`, `src/game/spriteAssets.ts`, `src/game/animation.ts`, `docs/art/entity-inventory.md` · **Biblia de arte**: `docs/art/art-bible.md` · **Generado**: 2026-10-10
 > **Revisión**: ninguna de especialista — derivado por la sesión principal (art-director y technical-artist no disponibles; las restricciones técnicas se comprobaron contra el código, no por un especialista)
 > **Estado**: 4 assets especificados / 0 aprobados para producción / 0 en producción / 0 hechos

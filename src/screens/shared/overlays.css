@@ -1,0 +1,51 @@
+/* specs/049: fondo por capas en DOM y diálogo compacto, compartidos por Cápsula, mapa, batalla y resultado. */
+.themed-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ui-backdrop);
+}
+
+.themed-backdrop svg {
+  position: absolute;
+  inset: -4% -4% 0;
+  width: 108%;
+  height: 104%;
+}
+
+.panel-overlay--compact {
+  position: fixed;
+  padding: var(--bc-space-4);
+  color: var(--ui-text-primary);
+  font-family: var(--ui-font-body);
+}
+
+.panel-overlay--compact > .panel-overlay__sheet {
+  position: relative;
+  width: min(100%, 560px);
+  height: auto;
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: var(--bc-space-8);
+  background: var(--ui-surface-elevated);
+}
+
+.panel-overlay--compact > .panel-overlay__sheet > .panel-overlay__header {
+  position: absolute;
+  z-index: var(--bc-z-popover);
+  top: 8px;
+  right: 8px;
+}
+
+.panel-overlay--compact h2,
+.panel-overlay--compact h3 {
+  margin: 0;
+  color: var(--ui-text-primary);
+  font-family: var(--ui-font-display);
+}
+
+.panel-overlay--compact h2 {
+  padding-right: var(--bc-space-12);
+  font-size: var(--bc-text-lg);
+}

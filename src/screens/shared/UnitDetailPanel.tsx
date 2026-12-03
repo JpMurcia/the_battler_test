@@ -1,253 +1,279 @@
-import { useState } from 'react'
-import type { Ability } from '../../engine/types'
-import { CATS, RARITY_TAG_CLASS, getEffectiveCatStats, type EvolutionStage } from '../../data/cats'
-import {
-  DEBUFF_RESISTANCE_OPTIONS,
-  MAX_TALENT_POINTS,
-  ORB_CLASSIFICATION_OPTIONS,
-  getTalentPointCost,
-  isTalentEligible,
-} from '../../data/talents'
-import { useMetaStore } from '../../state/useMetaStore'
-import { describeImmunities } from './abilityLabels'
+import { ArrowUpCircle, BookOpen, ChartColumn, ImageIcon, Images, Lock, Star, type LucideIcon } from 'lucide-react'
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { CATS, RARITY_TAG_CLASS, type EvolutionStage } from '../../data/cats'
+import { countNewScenes, getPresentation, scenesOpenedAt, type PresentationScene } from '../../data/unitPresentation'
+import { BACKDROP_IDS } from '../../game/lobby/backdrops'
+import { canRenderStage } from '../../game/lobby/canRenderStage'
+import type { PoseRequest, ShowcasePoseName } from '../../game/lobby/poses'
+import { useTranslation } from '../../i18n/useTranslation'
+import { MAX_TEAM_ROSTER_SIZE, useMetaStore } from '../../state/useMetaStore'
+import { useBrand } from '../../theme/useBrand'
+import { useTheme } from '../../theme/useTheme'
+import { ComicViewer } from '../heroes/ComicViewer'
+import { ExtrasTab, GalleryTab, StatsTab, StoryTab } from '../heroes/HeroTabs'
+import { FORM_ORDER, formsOf, rarityColor, type HeroSide } from '../heroes/heroTypes'
+import { UpgradeView } from '../heroes/UpgradeView'
+import { useUpgrade } from '../heroes/useUpgrade'
+import { useLobby } from '../lobby/useLobby'
+import { LazyStage } from './LazyStage'
 import { PanelOverlay } from './PanelOverlay'
+import { UnitPortrait } from './UnitPortrait'
+import '../lobby/lobby.css'
+import '../heroes/heroes.css'
 
 /**
- * specs/030-filtro-detalle-unidad (US2). Stats completos + tabs de forma + botón de evolución,
- * compartido entre `TeamScreen` y `CatGuideScreen` (research.md Decisión 4). Conecta `evolveCat()`
- * (useMetaStore, ya implementado desde specs/010-evolucion-de-gatos) por primera vez a la UI.
+ * specs/030-filtro-detalle-unidad (US2), rehecha en specs/048 como ficha a pantalla completa. Compartida por la galería
+ * y Equipar. Un enemigo enseña solo sus datos base: sin nivel, formas ni Mejorar.
  */
+
+type TabId = 'stats' | 'story' | 'gallery' | 'extras'
+const TABS: { id: TabId; icon: LucideIcon }[] = [
+  { id: 'stats', icon: ChartColumn },
+  { id: 'story', icon: BookOpen },
+  { id: 'gallery', icon: Images },
+  { id: 'extras', icon: Star },
+]
+const POSES: ShowcasePoseName[] = ['idle', 'attack', 'hit', 'spawn']
+const NO_SCENES: string[] = []
 
 interface UnitDetailPanelProps {
   catId: string
   onClose: () => void
+  side?: HeroSide
+  /** Avisa a quien tenga una selección de equipo sin confirmar (Equipar). */
+  onTeamChange?: (catId: string, inTeam: boolean) => void
 }
 
-const FORM_LABELS: Record<EvolutionStage, string> = { Base: 'Base', Second: 'Evolucionada', True: 'Verdadera' }
-
-/** specs/036-talentos-orbes (US1). Sección visible solo para un gato elegible (Forma Verdadera + Megarraro/Legendario). */
-function TalentsSection({ catId }: { catId: string }) {
-  const owned = useMetaStore((state) => state.ownedCats[catId])
-  const npCurrency = useMetaStore((state) => state.npCurrency)
-  const investDebuffResistanceTalent = useMetaStore((state) => state.investDebuffResistanceTalent)
-  const investStatBoostTalent = useMetaStore((state) => state.investStatBoostTalent)
-  const investOrbTalent = useMetaStore((state) => state.investOrbTalent)
-  const [debuffChoice, setDebuffChoice] = useState(DEBUFF_RESISTANCE_OPTIONS[0])
-  const [orbChoice, setOrbChoice] = useState(ORB_CLASSIFICATION_OPTIONS[0])
-
-  const debuffResistance = owned?.talents?.debuffResistance
-  const debuffPoints = debuffResistance?.points ?? 0
-  const debuffCost = getTalentPointCost(debuffPoints)
-  const debuffMaxed = debuffPoints >= MAX_TALENT_POINTS
-
-  const statBoost = owned?.talents?.statBoost ?? { hp: 0, damage: 0 }
-
-  const orb = owned?.talents?.orb
-  const orbPoints = orb?.points ?? 0
-  const orbCost = getTalentPointCost(orbPoints)
-  const orbMaxed = orbPoints >= MAX_TALENT_POINTS
-
-  return (
-    <div style={{ marginTop: 'var(--bc-space-4)' }}>
-      <h3>Talentos</h3>
-      <span className="hud-chip">NP: {npCurrency}</span>
-
-      <ul className="list-card">
-        <li className="list-card__row">
-          <div className="list-card__main">
-            <span className="list-card__title">Resistencia a Debuff</span>
-            <span className="list-card__meta">
-              {debuffResistance ? `${debuffResistance.effect} — ${debuffPoints}/${MAX_TALENT_POINTS} puntos` : `0/${MAX_TALENT_POINTS} puntos`}
-            </span>
-          </div>
-          {debuffPoints === 0 && (
-            <select aria-label="Elegir debuff" value={debuffChoice} onChange={(event) => setDebuffChoice(event.target.value as typeof debuffChoice)}>
-              {DEBUFF_RESISTANCE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            className="btn btn-primary"
-            disabled={debuffMaxed || npCurrency < debuffCost}
-            onClick={() => investDebuffResistanceTalent(catId, debuffResistance?.effect ?? debuffChoice)}
-          >
-            +1 punto ({debuffCost} NP)
-          </button>
-        </li>
-        <li className="list-card__row">
-          <div className="list-card__main">
-            <span className="list-card__title">Aumento de HP</span>
-            <span className="list-card__meta">{statBoost.hp}/{MAX_TALENT_POINTS} puntos</span>
-          </div>
-          <button
-            className="btn btn-primary"
-            disabled={statBoost.hp >= MAX_TALENT_POINTS || npCurrency < getTalentPointCost(statBoost.hp)}
-            onClick={() => investStatBoostTalent(catId, 'hp')}
-          >
-            +1 punto ({getTalentPointCost(statBoost.hp)} NP)
-          </button>
-        </li>
-        <li className="list-card__row">
-          <div className="list-card__main">
-            <span className="list-card__title">Aumento de Daño</span>
-            <span className="list-card__meta">{statBoost.damage}/{MAX_TALENT_POINTS} puntos</span>
-          </div>
-          <button
-            className="btn btn-primary"
-            disabled={statBoost.damage >= MAX_TALENT_POINTS || npCurrency < getTalentPointCost(statBoost.damage)}
-            onClick={() => investStatBoostTalent(catId, 'damage')}
-          >
-            +1 punto ({getTalentPointCost(statBoost.damage)} NP)
-          </button>
-        </li>
-        <li className="list-card__row">
-          <div className="list-card__main">
-            <span className="list-card__title">Orbe</span>
-            <span className="list-card__meta">{orb ? `${orb.classification} — ${orbPoints}/${MAX_TALENT_POINTS} puntos` : `0/${MAX_TALENT_POINTS} puntos`}</span>
-          </div>
-          {orbPoints === 0 && (
-            <select aria-label="Elegir rasgo" value={orbChoice} onChange={(event) => setOrbChoice(event.target.value as typeof orbChoice)}>
-              {ORB_CLASSIFICATION_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            className="btn btn-primary"
-            disabled={orbMaxed || npCurrency < orbCost}
-            onClick={() => investOrbTalent(catId, orb?.classification ?? orbChoice)}
-          >
-            +1 punto ({orbCost} NP)
-          </button>
-        </li>
-      </ul>
-    </div>
-  )
-}
-
-/** `switch` exhaustivo: ampliar `Ability` sin añadir su texto aquí es un error de compilación (specs/039). */
-function describeAbility(ability: Ability): string {
-  switch (ability.kind) {
-    case 'Neutral':
-      return `Neutral x${ability.damageMultiplier}`
-    case 'TraitTargeting':
-      return `Fuerte contra ${ability.targetClassifications.join('/')} (x${ability.damageMultiplier})`
-    case 'TraitResistance':
-      return `Resistencia a ${ability.targetClassifications.join('/')} (x${ability.damageTakenMultiplier})`
-    // specs/038-catalogo-habilidades-avanzado
-    case 'MassiveDamage':
-      return `Golpe Letal (${Math.round(ability.chance * 100)}%, x${ability.damageMultiplier})`
-    case 'TraitKiller':
-      return `Killer contra ${ability.targetClassifications.join('/')} (${Math.round(ability.chance * 100)}%)`
-    case 'Shield':
-      return `Escudo (${ability.shieldHp} HP)`
-    case 'SummonOnDeath':
-      return `Invoca ${ability.count}x ${ability.summonCatId} al morir`
-    // specs/039-habilidades-control-defensa (FR-010)
-    case 'Strengthen':
-      return `Fortalecer (≤${Math.round(ability.hpThresholdFraction * 100)}% HP, x${ability.damageMultiplier})`
-    case 'Dodge':
-      return `Esquivar (${Math.round(ability.chance * 100)}%)`
-    case 'Survive':
-      return `Sobrevivir (${Math.round(ability.chance * 100)}%)`
-    case 'Knockback':
-      return `Retroceso (${Math.round(ability.chance * 100)}%, ${ability.distance})`
-    // specs/040-dinero-extra-inmunidades (FR-010)
-    case 'ExtraMoney':
-      return `Dinero Extra (+${ability.energyBonus} energía por enemigo derrotado)`
-  }
-}
-
-export function UnitDetailPanel({ catId, onClose }: UnitDetailPanelProps) {
+export function UnitDetailPanel({ catId, onClose, side = 'ally', onTeamChange }: UnitDetailPanelProps) {
   const cat = CATS.find((candidate) => candidate.id === catId)
   const owned = useMetaStore((state) => state.ownedCats[catId])
-  const evolutionItemCount = useMetaStore((state) => state.evolutionItems[catId] ?? 0)
+  const encountered = useMetaStore((state) => state.encounteredEnemyCatIds.includes(catId))
+  if (!cat || (side === 'ally' ? !owned : !encountered)) return null
+  return <HeroSheet cat={cat} side={side} onClose={onClose} onTeamChange={onTeamChange} />
+}
+
+function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[number]; side: HeroSide } & Pick<UnitDetailPanelProps, 'onClose' | 'onTeamChange'>) {
+  const { t } = useTranslation()
+  const { brand, text, rarity } = useBrand()
+  const { theme } = useTheme()
+  const { lobby, ownedCatIds, saveLobby } = useLobby()
+  const upgrade = useUpgrade(cat)
+  const seenScenes = useMetaStore((state) => state.settings.seenScenes) ?? NO_SCENES
+  const activeTeamCatIds = useMetaStore((state) => state.activeTeamCatIds)
+  const upgradeCat = useMetaStore((state) => state.upgradeCat)
   const evolveCat = useMetaStore((state) => state.evolveCat)
+  const setActiveTeam = useMetaStore((state) => state.setActiveTeam)
+  const updateSettings = useMetaStore((state) => state.updateSettings)
 
-  const availableForms: EvolutionStage[] = cat
-    ? (['Base', ...(cat.evolutions?.second ? ['Second' as const] : []), ...(cat.evolutions?.true ? ['True' as const] : [])] as EvolutionStage[])
-    : []
+  const isAlly = side === 'ally'
+  const level = isAlly ? upgrade.level : null
+  const forms = formsOf(cat)
+  const [form, setForm] = useState<EvolutionStage>(isAlly ? upgrade.stage : 'Base')
+  const [tab, setTab] = useState<TabId>('stats')
+  const [upgrading, setUpgrading] = useState(false)
+  const [message, setMessage] = useState('')
+  const [celebration, setCelebration] = useState(0)
+  const [variantId, setVariantId] = useState<string | null>(null)
+  const [viewing, setViewing] = useState<PresentationScene | null>(null)
+  const [backdropId, setBackdropId] = useState(lobby.backdropId)
+  const [stageOk, setStageOk] = useState(canRenderStage)
+  const zoneRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const poseRef = useRef<PoseRequest>({ name: 'idle', count: 0 })
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
 
-  const [selectedForm, setSelectedForm] = useState<EvolutionStage>(owned?.evolutionStage ?? 'Base')
+  const newScenes = countNewScenes(cat.id, level, seenScenes)
+  const hueShift = getPresentation(cat.id).variants?.find((variant) => variant.id === variantId)?.hueShift ?? 0
+  // Sin equipo guardado la batalla usa los primeros obtenidos: ese es el equipo de partida.
+  const team = activeTeamCatIds.length > 0 ? activeTeamCatIds : ownedCatIds.slice(0, MAX_TEAM_ROSTER_SIZE)
+  const inTeam = team.includes(cat.id)
+  const ready = upgrade.canLevel || upgrade.canEvolve
 
-  if (!cat || !owned) return null
+  const pose = (name: ShowcasePoseName) => {
+    poseRef.current = { name, count: poseRef.current.count + 1 }
+  }
+  const show = (id: TabId) => {
+    setUpgrading(false)
+    setTab(id)
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }
+  const openUpgrade = () => {
+    setUpgrading(true)
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }
 
-  const stats = getEffectiveCatStats(cat, selectedForm)
-  const dps = stats.damage / cat.attackIntervalSeconds
-  const immunities = describeImmunities(cat.immuneAbilities)
+  const levelUp = () => {
+    if (!upgradeCat(cat.id)) return
+    const opened = scenesOpenedAt(cat.id, upgrade.level + 1)
+    setMessage(opened.length > 0 ? `${t('hero.newScene')}: ${opened.map(({ title }) => title).join(', ')}` : `${t('hero.leveled')}: ${upgrade.level + 1}`)
+    setCelebration((count) => count + 1)
+  }
+  const evolve = () => {
+    const next = upgrade.nextStage
+    if (!next || !evolveCat(cat.id)) return
+    setForm(next)
+    setMessage(`${t('hero.awakened')}: ${t(`hero.form.${next}`)}`)
+    setCelebration((count) => count + 1)
+    pose('spawn')
+  }
+  const toggleTeam = () => {
+    if (inTeam && team.length === 1) return setMessage(t('hero.teamEmpty'))
+    if (!inTeam && team.length >= MAX_TEAM_ROSTER_SIZE) return setMessage(t('hero.teamFull'))
+    setMessage('')
+    setActiveTeam(inTeam ? team.filter((id) => id !== cat.id) : [...team, cat.id])
+    onTeamChange?.(cat.id, !inTeam)
+  }
+  const view = (scene: PresentationScene) => {
+    setViewing(scene)
+    if (!seenScenes.includes(scene.id)) updateSettings({ seenScenes: [...seenScenes, scene.id] })
+  }
+  const handleTabKeys = (event: KeyboardEvent) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (step === 0) return
+    const { id } = TABS[(TABS.findIndex((item) => item.id === tab) + step + TABS.length) % TABS.length]
+    show(id)
+    tabRefs.current[id]?.focus()
+  }
 
-  // FR-008/FR-009: solo hay forma siguiente si la forma correspondiente de `evolutions` existe.
-  const nextForm = owned.evolutionStage === 'Base' ? cat.evolutions?.second : owned.evolutionStage === 'Second' ? cat.evolutions?.true : undefined
-  const nextStageName: EvolutionStage | null = !nextForm ? null : owned.evolutionStage === 'Base' ? 'Second' : 'True'
-  const requiredItemCount = nextForm?.requiredItemCount ?? 0
-  const canEvolve = !!nextForm && owned.level >= nextForm.requiredLevel && evolutionItemCount >= requiredItemCount
+  const rarityLabel = isAlly && cat.rarity ? rarity(cat.rarity) : null
 
   return (
-    <PanelOverlay labelledBy={cat.name} onClose={onClose}>
-      <h2>{cat.name}</h2>
-      {cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{cat.rarity}</span>}
-
-      {availableForms.length > 1 && (
-        <div role="tablist" style={{ display: 'flex', gap: 'var(--bc-space-3)', margin: 'var(--bc-space-4) 0' }}>
-          {availableForms.map((form) => (
-            <button
-              key={form}
-              role="tab"
-              aria-selected={selectedForm === form}
-              className={`btn${selectedForm === form ? ' btn-primary' : ' btn-ghost'}`}
-              onClick={() => setSelectedForm(form)}
-            >
-              {FORM_LABELS[form]}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <ul className="list-card">
-        <li className="list-card__row" data-testid="detail-stat-hp">
-          HP: {stats.hp}
-        </li>
-        <li className="list-card__row">Daño: {stats.damage}</li>
-        <li className="list-card__row">DPS: {dps.toFixed(1)}</li>
-        <li className="list-card__row">
-          Alcance: {cat.attackRange}
-          {cat.attackMinRange ? ` (mínimo ${cat.attackMinRange})` : ''}
-        </li>
-        <li className="list-card__row">Velocidad: {cat.speed}</li>
-        <li className="list-card__row">Coste: {cat.cost}</li>
-        <li className="list-card__row">Tiempo de recarga: {cat.cooldownSeconds}s</li>
-        <li className="list-card__row">Tipo de ataque: {cat.attackType}</li>
-        <li className="list-card__row">
-          Rasgo: {cat.classification}
-          {cat.specialClassification ? ` / ${cat.specialClassification}` : ''}
-        </li>
-        {cat.abilities && cat.abilities.length > 0 && (
-          <li className="list-card__row">Habilidades: {cat.abilities.map(describeAbility).join(', ')}</li>
-        )}
-        {/* specs/040-dinero-extra-inmunidades (FR-010): solo si la unidad declara inmunidades. */}
-        {immunities !== '' && <li className="list-card__row">Inmune a: {immunities}</li>}
-      </ul>
-
-      {nextStageName && (
-        <div style={{ marginTop: 'var(--bc-space-4)' }}>
-          <button className="btn btn-primary" disabled={!canEvolve} onClick={() => evolveCat(catId)}>
-            Evolucionar a {FORM_LABELS[nextStageName]}
-          </button>
-          {!canEvolve && nextForm && (
-            <p className="list-card__meta">
-              Requiere nivel {nextForm.requiredLevel}
-              {requiredItemCount > 0 ? ` y ${requiredItemCount} ítems de evolución (tiene ${evolutionItemCount})` : ''}
-            </p>
+    <PanelOverlay full labelledBy={cat.name} onClose={onClose}>
+      <LazyStage
+        scene={{ kind: 'showcase', catId: cat.id, role: side, form: FORM_ORDER.indexOf(form), hueShift }}
+        backdropId={backdropId}
+        theme={theme}
+        paused={viewing !== null}
+        zoneRef={zoneRef}
+        poseRef={poseRef}
+        onFail={() => setStageOk(false)}
+      />
+      <div className="hero-sheet" style={{ '--hero-rarity': isAlly ? rarityColor(cat.rarity) : 'var(--ui-accent-danger)' } as CSSProperties}>
+        <header className="hero-sheet__head">
+          <h2>{cat.name}</h2>
+          {rarityLabel && cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{rarityLabel}</span>}
+          {isAlly && (
+            <div className="hero-sheet__actions">
+              <button className="btn" disabled={lobby.mode === 'hero' && lobby.heroCatId === cat.id} onClick={() => saveLobby({ heroCatId: cat.id, mode: 'hero' })}>
+                {lobby.mode === 'hero' && lobby.heroCatId === cat.id ? t('hero.inLobby') : t('hero.toLobby')}
+              </button>
+              <button className="btn" onClick={toggleTeam}>
+                {inTeam ? t('hero.removeTeam') : t('hero.addTeam')}
+              </button>
+            </div>
           )}
-        </div>
-      )}
+        </header>
 
-      {isTalentEligible(owned.evolutionStage, cat.rarity) && <TalentsSection catId={catId} />}
+        <section className="hero-show" aria-label={cat.name}>
+          <div ref={zoneRef} className="hero-show__zone">
+            {!stageOk && <UnitPortrait catId={cat.id} role={side} form={form} />}
+            {celebration > 0 && <span key={celebration} className="hero-show__flash" aria-hidden="true" />}
+          </div>
+          <p className="hero-show__message" role="status">
+            {message}
+          </p>
+          {stageOk && (
+            <div className="hero-show__row" role="group" aria-label={t('hero.poses')}>
+              {POSES.map((name) => (
+                <button key={name} className="btn" onClick={() => pose(name)}>
+                  {t(`hero.pose.${name}`)}
+                </button>
+              ))}
+              <button
+                className="btn btn-icon"
+                aria-label={t('lobby.backdrop')}
+                onClick={() => setBackdropId(BACKDROP_IDS[(BACKDROP_IDS.indexOf(backdropId) + 1) % BACKDROP_IDS.length])}
+              >
+                <ImageIcon size={18} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          {isAlly && forms.length > 1 && (
+            <div className="hero-show__row" role="group" aria-label={t('hero.forms')}>
+              {forms.map((id) => {
+                const open = FORM_ORDER.indexOf(id) <= FORM_ORDER.indexOf(upgrade.stage)
+                const name = t(`hero.form.${id}`)
+                return (
+                  <button
+                    key={id}
+                    className={`btn hero-form${form === id ? ' btn-primary' : ''}`}
+                    aria-pressed={open ? form === id : undefined}
+                    aria-label={open ? name : `${name}, ${t('hero.formLocked')}`}
+                    onClick={() => (open ? setForm(id) : openUpgrade())}
+                  >
+                    <span className={open ? undefined : 'hero-silhouette'}>
+                      <UnitPortrait catId={cat.id} role="ally" form={id} />
+                    </span>
+                    {!open && <Lock size={14} aria-hidden="true" />}
+                    {name}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="hero-info lobby-glass">
+          <div className="hero-tabs" role="tablist" aria-label={cat.name} onKeyDown={handleTabKeys}>
+            {TABS.map(({ id, icon: Icon }) => {
+              const selected = !upgrading && tab === id
+              return (
+                <button
+                  key={id}
+                  id={`hero-tab-${id}`}
+                  ref={(node) => {
+                    tabRefs.current[id] = node
+                  }}
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="hero-tabpanel"
+                  tabIndex={tab === id ? 0 : -1}
+                  onClick={() => show(id)}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{t(`hero.tab.${id}`)}</span>
+                  {id === 'gallery' && newScenes > 0 && (
+                    <span className="hub-dock__badge">
+                      {newScenes}
+                      <span className="sr-only"> {t('heroes.new')}</span>
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <div ref={bodyRef} id="hero-tabpanel" className="hero-body" {...(upgrading ? { role: 'region', 'aria-label': t('hero.upgrade') } : { role: 'tabpanel', 'aria-labelledby': `hero-tab-${tab}` })} tabIndex={0}>
+            {upgrading ? (
+              <UpgradeView cat={cat} upgrade={upgrade} onEvolve={evolve} />
+            ) : tab === 'stats' ? (
+              <StatsTab cat={cat} form={form} side={side} />
+            ) : tab === 'story' ? (
+              <StoryTab cat={cat} awakened={isAlly ? upgrade.stage : 'True'} />
+            ) : tab === 'gallery' ? (
+              <GalleryTab cat={cat} level={level} seen={seenScenes} onView={view} />
+            ) : (
+              <ExtrasTab cat={cat} side={side} variantId={variantId} onVariant={setVariantId} />
+            )}
+          </div>
+          {isAlly &&
+            (upgrading ? (
+              <button className="lobby-cta hero-cta" disabled={!upgrade.canLevel} onClick={levelUp}>
+                {t('hero.levelUp')}
+                <small>
+                  {upgrade.atCap ? t('hero.maxLevel') : upgrade.canLevel ? `${upgrade.cost} ${text(brand.currencies.coin)}` : `${t('hero.notEnough')}: ${upgrade.cost} ${text(brand.currencies.coin)}`}
+                </small>
+              </button>
+            ) : (
+              <button className="lobby-cta hero-cta" onClick={openUpgrade}>
+                <span>
+                  {ready && <ArrowUpCircle size={20} aria-hidden="true" />} {t('hero.upgrade')}
+                </span>
+                <small>{ready ? t('hero.upgradeReady') : `${t('heroes.level')} ${upgrade.level}`}</small>
+              </button>
+            ))}
+        </section>
+      </div>
+      {viewing && <ComicViewer scene={viewing} onClose={() => setViewing(null)} />}
     </PanelOverlay>
   )
 }

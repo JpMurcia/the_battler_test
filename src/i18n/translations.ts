@@ -12,11 +12,118 @@ export function translate<K extends string>(
 }
 
 export type TranslationKey =
-  | 'title.heading'
+  | 'ui.close'
+  | 'ui.back'
+  | 'ui.cancel'
+  | 'ui.confirm'
+  | 'ui.skip'
+  | 'ui.retry'
+  | 'gacha.credits'
+  | 'gacha.roll'
+  | 'gacha.storage'
+  | 'gacha.banners'
+  | 'gacha.single'
+  | 'gacha.multi'
+  | 'gacha.missing'
+  | 'gacha.missingUnit'
+  | 'gacha.rates'
+  | 'gacha.ratesNote'
+  | 'gacha.featured'
+  | 'gacha.opening'
+  | 'gacha.result'
+  | 'gacha.new'
+  | 'gacha.continue'
+  | 'gacha.again'
+  | 'gacha.error'
+  | 'gacha.actionError'
+  | 'gacha.activate'
+  | 'gacha.activateAll'
+  | 'gacha.activatedCount'
+  | 'gacha.activateNew'
+  | 'gacha.activatePlus'
+  | 'gacha.exchange'
+  | 'gacha.exchangeWarn'
+  | 'gacha.done.activated'
+  | 'gacha.done.exchanged'
+  | 'gacha.empty'
+  | 'gacha.tagline.uberfest'
+  | 'gacha.tagline.epicfest'
+  | 'gacha.tagline.estandar'
+  | 'map.title'
+  | 'map.energy'
+  | 'map.events'
+  | 'map.sagas'
+  | 'map.state.locked'
+  | 'map.state.unlocked'
+  | 'map.state.completed'
+  | 'map.state.current'
+  | 'map.state.event'
+  | 'map.boss'
+  | 'map.difficulty'
+  | 'map.rewards'
+  | 'map.enemies'
+  | 'map.treasure'
+  | 'map.obtained'
+  | 'map.newCat'
+  | 'map.attack'
+  | 'map.block.locked'
+  | 'map.block.event'
+  | 'map.block.energy'
+  | 'map.enemyBase'
+  | 'battle.energy'
+  | 'battle.playerBase'
+  | 'battle.enemyBase'
+  | 'battle.barrier'
+  | 'battle.cannon'
+  | 'battle.speed'
+  | 'battle.pause'
+  | 'battle.paused'
+  | 'battle.resume'
+  | 'battle.restart'
+  | 'battle.leave'
+  | 'battle.restartWarn'
+  | 'battle.leaveWarn'
+  | 'battle.deploy'
+  | 'battle.cost'
+  | 'battle.recharging'
+  | 'battle.noEnergy'
+  | 'battle.info'
+  | 'battle.infoHint'
+  | 'battle.role'
+  | 'battle.noAbilities'
+  | 'result.victory'
+  | 'result.defeat'
+  | 'result.reward'
+  | 'result.defeatHint'
+  | 'result.next'
+  | 'result.repeat'
+  | 'result.map'
+  | 'result.upgrade'
+  | 'result.arc'
+  | 'result.set'
+  | 'result.newCat'
+  | 'ability.kind.TraitTargeting'
+  | 'ability.kind.Neutral'
+  | 'ability.kind.TraitResistance'
+  | 'ability.kind.MassiveDamage'
+  | 'ability.kind.TraitKiller'
+  | 'ability.kind.Shield'
+  | 'ability.kind.SummonOnDeath'
+  | 'ability.kind.Strengthen'
+  | 'ability.kind.Dodge'
+  | 'ability.kind.Survive'
+  | 'ability.kind.Knockback'
+  | 'ability.kind.ExtraMoney'
+  | 'ability.immune'
+  | 'role.Single'
+  | 'role.Area'
+  | 'role.LongRange'
+  | 'role.MultiHit'
+  | 'role.Critical'
+  | 'role.wall'
   | 'title.play'
   | 'title.continue'
   | 'menu.heading'
-  | 'menu.currency'
   | 'menu.levels'
   | 'menu.gacha'
   | 'menu.upgrade'
@@ -25,15 +132,259 @@ export type TranslationKey =
   | 'settings.musicVolume'
   | 'settings.sfxVolume'
   | 'settings.language'
+  | 'settings.theme'
   | 'settings.apply'
   | 'settings.back'
+  | 'lobby.prep'
+  | 'lobby.heroes'
+  | 'lobby.treasures'
+  | 'lobby.quickAccess'
+  | 'lobby.ready'
+  | 'lobby.rankComplete'
+  | 'lobby.formation'
+  | 'lobby.editFormation'
+  | 'lobby.emptyTeam'
+  | 'lobby.noCombos'
+  | 'lobby.workshop'
+  | 'lobby.previousSaga'
+  | 'lobby.nextSaga'
+  | 'lobby.greet'
+  | 'lobby.customize'
+  | 'lobby.noHeroes'
+  | 'lobby.mode'
+  | 'lobby.mode.hero'
+  | 'lobby.mode.diorama'
+  | 'lobby.backdrop'
+  | 'lobby.backdrop.ciudadela'
+  | 'lobby.backdrop.marcas'
+  | 'lobby.backdrop.cielo'
+  | 'lobby.hero'
+  | 'heroes.allies'
+  | 'heroes.enemies'
+  | 'heroes.filters'
+  | 'heroes.trait'
+  | 'heroes.ability'
+  | 'heroes.any'
+  | 'heroes.state'
+  | 'heroes.state.all'
+  | 'heroes.state.owned'
+  | 'heroes.state.team'
+  | 'heroes.mode.and'
+  | 'heroes.mode.or'
+  | 'heroes.sort'
+  | 'heroes.clear'
+  | 'heroes.none'
+  | 'heroes.of'
+  | 'heroes.level'
+  | 'heroes.locked'
+  | 'heroes.unseen'
+  | 'heroes.new'
+  | 'hero.pose.idle'
+  | 'hero.pose.attack'
+  | 'hero.pose.hit'
+  | 'hero.pose.spawn'
+  | 'hero.poses'
+  | 'hero.forms'
+  | 'hero.form.Base'
+  | 'hero.form.Second'
+  | 'hero.form.True'
+  | 'hero.formLocked'
+  | 'hero.tab.stats'
+  | 'hero.tab.story'
+  | 'hero.tab.gallery'
+  | 'hero.tab.extras'
+  | 'hero.stat.hp'
+  | 'hero.stat.damage'
+  | 'hero.stat.dps'
+  | 'hero.stat.range'
+  | 'hero.stat.min'
+  | 'hero.stat.speed'
+  | 'hero.stat.cost'
+  | 'hero.stat.cooldown'
+  | 'hero.stat.attackType'
+  | 'hero.abilities'
+  | 'hero.immune'
+  | 'hero.baseData'
+  | 'hero.toLobby'
+  | 'hero.inLobby'
+  | 'hero.addTeam'
+  | 'hero.removeTeam'
+  | 'hero.teamFull'
+  | 'hero.teamEmpty'
+  | 'hero.upgrade'
+  | 'hero.upgradeReady'
+  | 'hero.levelUp'
+  | 'hero.nextLevel'
+  | 'hero.maxLevel'
+  | 'hero.notEnough'
+  | 'hero.balance'
+  | 'hero.opensScene'
+  | 'hero.opensForm'
+  | 'hero.raiseCap'
+  | 'hero.capReached'
+  | 'hero.awakened'
+  | 'hero.leveled'
+  | 'hero.newScene'
+  | 'hero.cap'
+  | 'hero.evolveTo'
+  | 'hero.requiresLevel'
+  | 'hero.requiresItems'
+  | 'hero.allForms'
+  | 'hero.storyLocked'
+  | 'hero.noStory'
+  | 'hero.noScenes'
+  | 'hero.noExtras'
+  | 'hero.variants'
+  | 'hero.inTeam'
+  | 'hero.owned'
+  | 'hero.missing'
+  | 'hero.energyBonus'
+  | 'scene.image'
+  | 'scene.animation'
+  | 'scene.comic'
+  | 'scene.previous'
+  | 'scene.next'
+  | 'scene.play'
+  | 'scene.pause'
+  | 'scene.panel'
+  | 'trait.Red'
+  | 'trait.Floating'
+  | 'trait.Black'
+  | 'trait.Angel'
+  | 'trait.Alien'
+  | 'trait.Zombie'
+  | 'trait.Relic'
+  | 'trait.Traitless'
+  | 'trait.Typeless'
+  | 'trait.Colossus'
+  | 'trait.Behemoth'
+  | 'trait.Sage'
+  | 'trait.Metal'
+  | 'trait.Witch'
+  | 'trait.EvaAngel'
+  | 'ability.Weaken'
+  | 'ability.Freeze'
+  | 'ability.Slow'
+  | 'ability.Curse'
+  | 'ability.Critical'
+  | 'ability.MultiHit'
+  | 'ability.Single'
+  | 'ability.Area'
+  | 'ability.LongRange'
 
 export const translations: Record<TranslationKey, TranslationEntry> = {
-  'title.heading': { es: 'Battle Cats Web', en: 'Battle Cats Web', zh: 'Battle Cats Web', fr: 'Battle Cats Web' },
+  'ui.close': { es: 'Cerrar', en: 'Close', zh: '关闭', fr: 'Fermer' },
+  'ui.back': { es: 'Volver', en: 'Back', zh: '返回', fr: 'Retour' },
+  'ui.cancel': { es: 'Cancelar', en: 'Cancel', zh: '取消', fr: 'Annuler' },
+  'ui.confirm': { es: 'Confirmar', en: 'Confirm', zh: '确认', fr: 'Confirmer' },
+  'ui.skip': { es: 'Saltar', en: 'Skip', zh: '跳过', fr: 'Passer' },
+  'ui.retry': { es: 'Reintentar', en: 'Retry', zh: '重试', fr: 'Réessayer' },
+  'gacha.credits': { es: 'Créditos de Cápsula', en: 'Capsule credits', zh: '扭蛋点数', fr: 'Crédits de capsule' },
+  'gacha.roll': { es: 'Tirar', en: 'Roll', zh: '抽取', fr: 'Invoquer' },
+  'gacha.storage': { es: 'Almacén', en: 'Storage', zh: '仓库', fr: 'Réserve' },
+  'gacha.banners': { es: 'Banners', en: 'Banners', zh: '卡池', fr: 'Bannières' },
+  'gacha.single': { es: 'Tirada Simple', en: 'Single roll', zh: '单抽', fr: 'Tirage simple' },
+  'gacha.multi': { es: 'Tirada x11', en: 'Roll ×11', zh: '十一连抽', fr: 'Tirage ×11' },
+  'gacha.missing': { es: 'Te faltan', en: 'You need', zh: '还差', fr: 'Il manque' },
+  'gacha.missingUnit': { es: 'créditos', en: 'more credits', zh: '点数', fr: 'crédits' },
+  'gacha.rates': { es: 'Ver tasas', en: 'See rates', zh: '查看概率', fr: 'Voir les taux' },
+  'gacha.ratesNote': { es: 'Cada gato de una rareza tiene la misma probabilidad. Solo informativo.', en: 'Every cat of a rarity is equally likely. For information only.', zh: '同稀有度的猫概率相同，仅供参考。', fr: 'Chaque chat d’une rareté a la même probabilité. À titre indicatif.' },
+  'gacha.featured': { es: 'Destacados', en: 'Featured', zh: '主打', fr: 'En vedette' },
+  'gacha.opening': { es: 'Abriendo la cápsula', en: 'Opening the capsule', zh: '正在开启扭蛋', fr: 'Ouverture de la capsule' },
+  'gacha.result': { es: 'Resultado de la tirada', en: 'Roll results', zh: '抽取结果', fr: 'Résultat du tirage' },
+  'gacha.new': { es: '¡NUEVO!', en: 'NEW!', zh: '全新！', fr: 'NOUVEAU !' },
+  'gacha.continue': { es: 'Continuar', en: 'Continue', zh: '继续', fr: 'Continuer' },
+  'gacha.again': { es: 'Tirar otra vez', en: 'Roll again', zh: '再抽一次', fr: 'Relancer' },
+  'gacha.error': { es: 'No se pudo guardar la tirada. Inténtalo de nuevo.', en: 'The roll could not be saved. Try again.', zh: '抽取保存失败，请重试。', fr: 'Le tirage n’a pas pu être enregistré. Réessayez.' },
+  'gacha.actionError': { es: 'No se pudo guardar el cambio. Inténtalo de nuevo.', en: 'The change could not be saved. Try again.', zh: '更改保存失败，请重试。', fr: 'La modification n’a pas pu être enregistrée. Réessayez.' },
+  'gacha.activate': { es: 'Activar', en: 'Activate', zh: '激活', fr: 'Activer' },
+  'gacha.activateAll': { es: 'Activar todas', en: 'Activate all', zh: '全部激活', fr: 'Tout activer' },
+  'gacha.activatedCount': { es: 'Cápsulas activadas', en: 'Capsules activated', zh: '已激活扭蛋', fr: 'Capsules activées' },
+  'gacha.activateNew': { es: 'Se une a tus gatos', en: 'Joins your cats', zh: '加入你的猫队', fr: 'Rejoint vos chats' },
+  'gacha.activatePlus': { es: 'Sube su nivel +', en: 'Raises its + level', zh: '提升 + 等级', fr: 'Augmente son niveau +' },
+  'gacha.exchange': { es: 'Intercambiar por', en: 'Exchange for', zh: '兑换为', fr: 'Échanger contre' },
+  'gacha.exchangeWarn': { es: 'Perderás esta unidad nueva. ¿Intercambiarla?', en: 'You will lose this new unit. Exchange it?', zh: '你将失去这个新角色，确定兑换吗？', fr: 'Vous perdrez cette nouvelle unité. L’échanger ?' },
+  'gacha.done.activated': { es: 'Activada', en: 'Activated', zh: '已激活', fr: 'Activée' },
+  'gacha.done.exchanged': { es: 'Canjeada', en: 'Exchanged', zh: '已兑换', fr: 'Échangée' },
+  'gacha.empty': { es: 'Sin cápsulas pendientes.', en: 'No pending capsules.', zh: '没有待处理的扭蛋。', fr: 'Aucune capsule en attente.' },
+  'gacha.tagline.uberfest': { es: 'Más probabilidad de las rarezas altas, incluida la máxima.', en: 'Higher odds for top rarities, including the rarest.', zh: '高稀有度概率提升，含最高稀有度。', fr: 'Plus de chances pour les hautes raretés, la plus rare comprise.' },
+  'gacha.tagline.epicfest': { es: 'Más probabilidad de las rarezas altas.', en: 'Higher odds for top rarities.', zh: '高稀有度概率提升。', fr: 'Plus de chances pour les hautes raretés.' },
+  'gacha.tagline.estandar': { es: 'La selección de siempre.', en: 'The regular selection.', zh: '常规卡池。', fr: 'La sélection habituelle.' },
+  'map.title': { es: 'Selección de Nivel', en: 'Stage select', zh: '选择关卡', fr: 'Choix de l’étape' },
+  'map.energy': { es: 'Energía de misión', en: 'Mission energy', zh: '任务能量', fr: 'Énergie de mission' },
+  'map.events': { es: 'Eventos', en: 'Events', zh: '活动', fr: 'Événements' },
+  'map.sagas': { es: 'Sagas', en: 'Sagas', zh: '章节', fr: 'Sagas' },
+  'map.state.locked': { es: 'Bloqueada', en: 'Locked', zh: '未解锁', fr: 'Verrouillée' },
+  'map.state.unlocked': { es: 'Disponible', en: 'Available', zh: '可挑战', fr: 'Disponible' },
+  'map.state.completed': { es: 'Superada', en: 'Cleared', zh: '已通关', fr: 'Réussie' },
+  'map.state.current': { es: 'Etapa actual', en: 'Current stage', zh: '当前关卡', fr: 'Étape actuelle' },
+  'map.state.event': { es: 'Evento', en: 'Event', zh: '活动', fr: 'Événement' },
+  'map.boss': { es: 'Jefe', en: 'Boss', zh: '首领', fr: 'Boss' },
+  'map.difficulty': { es: 'Dificultad', en: 'Difficulty', zh: '难度', fr: 'Difficulté' },
+  'map.rewards': { es: 'Recompensas', en: 'Rewards', zh: '奖励', fr: 'Récompenses' },
+  'map.enemies': { es: 'Enemigos', en: 'Enemies', zh: '敌人', fr: 'Ennemis' },
+  'map.treasure': { es: 'Tesoro', en: 'Treasure', zh: '宝物', fr: 'Trésor' },
+  'map.obtained': { es: 'Obtenido', en: 'Obtained', zh: '已获得', fr: 'Obtenu' },
+  'map.newCat': { es: 'Gato nuevo', en: 'New cat', zh: '新猫', fr: 'Nouveau chat' },
+  'map.attack': { es: '¡Atacar!', en: 'Attack!', zh: '出击！', fr: 'À l’attaque !' },
+  'map.block.locked': { es: 'Antes supera', en: 'First clear', zh: '请先通过', fr: 'Réussissez d’abord' },
+  'map.block.event': { es: 'Este evento ha terminado.', en: 'This event has ended.', zh: '活动已结束。', fr: 'Cet événement est terminé.' },
+  'map.block.energy': { es: 'Falta energía', en: 'Energy needed', zh: '能量不足', fr: 'Énergie manquante' },
+  'map.enemyBase': { es: 'Base enemiga', en: 'Enemy base', zh: '敌方基地', fr: 'Base ennemie' },
+  'battle.energy': { es: 'Energía', en: 'Energy', zh: '能量', fr: 'Énergie' },
+  'battle.playerBase': { es: 'Base jugador', en: 'Your base', zh: '我方基地', fr: 'Votre base' },
+  'battle.enemyBase': { es: 'Base enemiga', en: 'Enemy base', zh: '敌方基地', fr: 'Base ennemie' },
+  'battle.barrier': { es: 'Barrera del jefe activa', en: 'Boss barrier active', zh: '首领护盾生效', fr: 'Barrière du boss active' },
+  'battle.cannon': { es: 'Cañón', en: 'Cannon', zh: '大炮', fr: 'Canon' },
+  'battle.speed': { es: 'Velocidad', en: 'Speed', zh: '速度', fr: 'Vitesse' },
+  'battle.pause': { es: 'Pausar', en: 'Pause', zh: '暂停', fr: 'Pause' },
+  'battle.paused': { es: 'Batalla en pausa', en: 'Battle paused', zh: '战斗暂停', fr: 'Combat en pause' },
+  'battle.resume': { es: 'Reanudar', en: 'Resume', zh: '继续', fr: 'Reprendre' },
+  'battle.restart': { es: 'Reiniciar', en: 'Restart', zh: '重新开始', fr: 'Recommencer' },
+  'battle.leave': { es: 'Abandonar', en: 'Leave', zh: '放弃', fr: 'Abandonner' },
+  'battle.restartWarn': { es: 'Se cobra de nuevo la energía de misión y no se devuelven los objetos usados.', en: 'Mission energy is charged again and used items are not returned.', zh: '将再次消耗任务能量，已用道具不退还。', fr: 'L’énergie de mission est à nouveau débitée et les objets utilisés ne sont pas rendus.' },
+  'battle.leaveWarn': { es: 'Pierdes la energía de misión y los objetos usados en esta batalla.', en: 'You lose the mission energy and items spent on this battle.', zh: '你将失去本场消耗的任务能量和道具。', fr: 'Vous perdez l’énergie de mission et les objets utilisés.' },
+  'battle.deploy': { es: 'Desplegar', en: 'Deploy', zh: '出战', fr: 'Déployer' },
+  'battle.cost': { es: 'coste', en: 'cost', zh: '费用', fr: 'coût' },
+  'battle.recharging': { es: 'recargando', en: 'recharging', zh: '冷却中', fr: 'en recharge' },
+  'battle.noEnergy': { es: 'falta energía', en: 'not enough energy', zh: '能量不足', fr: 'énergie insuffisante' },
+  'battle.info': { es: 'Información de unidades', en: 'Unit info', zh: '单位信息', fr: 'Infos des unités' },
+  'battle.infoHint': { es: 'Toca un gato para ver su ficha.', en: 'Tap a cat to see its details.', zh: '点击猫查看详情。', fr: 'Touchez un chat pour voir sa fiche.' },
+  'battle.role': { es: 'Rol', en: 'Role', zh: '定位', fr: 'Rôle' },
+  'battle.noAbilities': { es: 'Sin habilidades especiales', en: 'No special abilities', zh: '无特殊技能', fr: 'Aucune capacité spéciale' },
+  'result.victory': { es: 'Victoria', en: 'Victory', zh: '胜利', fr: 'Victoire' },
+  'result.defeat': { es: 'Derrota', en: 'Defeat', zh: '失败', fr: 'Défaite' },
+  'result.reward': { es: 'Recompensa', en: 'Reward', zh: '奖励', fr: 'Récompense' },
+  'result.defeatHint': { es: 'Mejora a tus gatos o cambia el equipo y vuelve a intentarlo.', en: 'Upgrade your cats or change the team and try again.', zh: '强化猫或调整队伍后再试一次。', fr: 'Améliorez vos chats ou changez d’équipe, puis réessayez.' },
+  'result.next': { es: 'Siguiente', en: 'Next', zh: '下一关', fr: 'Suivante' },
+  'result.repeat': { es: 'Repetir', en: 'Repeat', zh: '再来一次', fr: 'Rejouer' },
+  'result.map': { es: 'Volver al mapa', en: 'Back to map', zh: '返回地图', fr: 'Retour à la carte' },
+  'result.upgrade': { es: 'Mejorar equipo', en: 'Upgrade team', zh: '强化队伍', fr: 'Améliorer l’équipe' },
+  'result.arc': { es: 'Arco completado', en: 'Arc completed', zh: '篇章完成', fr: 'Arc terminé' },
+  'result.set': { es: 'Set de tesoros completado', en: 'Treasure set completed', zh: '宝物套装完成', fr: 'Collection de trésors complète' },
+  'result.newCat': { es: 'Nuevo gato', en: 'New cat', zh: '新猫', fr: 'Nouveau chat' },
+  'ability.kind.TraitTargeting': { es: 'Fuerte contra', en: 'Strong against', zh: '克制', fr: 'Fort contre' },
+  'ability.kind.Neutral': { es: 'Ataque reforzado', en: 'Boosted attack', zh: '强化攻击', fr: 'Attaque renforcée' },
+  'ability.kind.TraitResistance': { es: 'Resistente a', en: 'Resists', zh: '抗性', fr: 'Résiste à' },
+  'ability.kind.MassiveDamage': { es: 'Golpe letal', en: 'Massive blow', zh: '致命一击', fr: 'Coup fatal' },
+  'ability.kind.TraitKiller': { es: 'Cazador de', en: 'Slayer of', zh: '猎杀', fr: 'Tueur de' },
+  'ability.kind.Shield': { es: 'Escudo', en: 'Shield', zh: '护盾', fr: 'Bouclier' },
+  'ability.kind.SummonOnDeath': { es: 'Invoca al caer', en: 'Summons on defeat', zh: '倒下时召唤', fr: 'Invoque à sa chute' },
+  'ability.kind.Strengthen': { es: 'Se fortalece herido', en: 'Stronger when hurt', zh: '受伤强化', fr: 'Plus fort blessé' },
+  'ability.kind.Dodge': { es: 'Esquiva', en: 'Dodge', zh: '闪避', fr: 'Esquive' },
+  'ability.kind.Survive': { es: 'Sobrevive', en: 'Survives', zh: '坚韧', fr: 'Survit' },
+  'ability.kind.Knockback': { es: 'Retroceso', en: 'Knockback', zh: '击退', fr: 'Recul' },
+  'ability.kind.ExtraMoney': { es: 'Energía extra', en: 'Extra energy', zh: '额外能量', fr: 'Énergie bonus' },
+  'ability.immune': { es: 'Inmunidades', en: 'Immunities', zh: '免疫', fr: 'Immunités' },
+  'role.Single': { es: 'Duelista', en: 'Duelist', zh: '决斗者', fr: 'Duelliste' },
+  'role.Area': { es: 'Contra grupos', en: 'Crowd breaker', zh: '范围输出', fr: 'Anti-groupe' },
+  'role.LongRange': { es: 'Tirador', en: 'Sharpshooter', zh: '远程射手', fr: 'Tireur' },
+  'role.MultiHit': { es: 'Golpes en cadena', en: 'Chain striker', zh: '连击手', fr: 'Frappes en chaîne' },
+  'role.Critical': { es: 'Crítico', en: 'Critical striker', zh: '暴击手', fr: 'Critique' },
+  'role.wall': { es: 'Muro', en: 'Wall', zh: '肉盾', fr: 'Rempart' },
   'title.play': { es: 'Jugar', en: 'Play', zh: '开始', fr: 'Jouer' },
   'title.continue': { es: 'Continuar', en: 'Continue', zh: '继续', fr: 'Continuer' },
   'menu.heading': { es: 'Menú Principal', en: 'Main Menu', zh: '主菜单', fr: 'Menu Principal' },
-  'menu.currency': { es: 'Moneda', en: 'Currency', zh: '货币', fr: 'Monnaie' },
   'menu.levels': { es: 'Niveles', en: 'Levels', zh: '关卡', fr: 'Niveaux' },
   'menu.gacha': { es: 'Gacha', en: 'Gacha', zh: '扭蛋', fr: 'Gacha' },
   'menu.upgrade': { es: 'Mejorar', en: 'Upgrade', zh: '升级', fr: 'Améliorer' },
@@ -42,6 +393,143 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'settings.musicVolume': { es: 'Volumen de música', en: 'Music volume', zh: '音乐音量', fr: 'Volume de la musique' },
   'settings.sfxVolume': { es: 'Volumen de efectos', en: 'Effects volume', zh: '音效音量', fr: 'Volume des effets' },
   'settings.language': { es: 'Idioma', en: 'Language', zh: '语言', fr: 'Langue' },
+  'settings.theme': { es: 'Tema', en: 'Theme', zh: '主题', fr: 'Thème' },
   'settings.apply': { es: 'Aplicar/Guardar', en: 'Apply/Save', zh: '应用/保存', fr: 'Appliquer/Enregistrer' },
   'settings.back': { es: 'Volver', en: 'Back', zh: '返回', fr: 'Retour' },
+  'lobby.prep': { es: 'Preparación', en: 'Preparation', zh: '备战', fr: 'Préparation' },
+  'lobby.heroes': { es: 'Personajes', en: 'Characters', zh: '角色', fr: 'Personnages' },
+  'lobby.treasures': { es: 'Tesoros', en: 'Treasures', zh: '宝物', fr: 'Trésors' },
+  'lobby.quickAccess': { es: 'Accesos rápidos', en: 'Quick access', zh: '快捷入口', fr: 'Accès rapides' },
+  'lobby.ready': { es: 'Lista', en: 'Ready', zh: '已完成', fr: 'Prête' },
+  'lobby.rankComplete': { es: 'Completo', en: 'Complete', zh: '已满', fr: 'Complet' },
+  'lobby.formation': { es: 'Formación', en: 'Formation', zh: '阵容', fr: 'Formation' },
+  'lobby.editFormation': { es: 'Editar formación', en: 'Edit formation', zh: '编辑阵容', fr: 'Modifier la formation' },
+  'lobby.emptyTeam': { es: 'Todavía no has elegido equipo.', en: 'You have not chosen a team yet.', zh: '尚未选择队伍。', fr: 'Aucune équipe choisie pour le moment.' },
+  'lobby.noCombos': { es: 'Ninguno activo', en: 'None active', zh: '无', fr: 'Aucun actif' },
+  'lobby.workshop': { es: 'Taller', en: 'Workshop', zh: '工坊', fr: 'Atelier' },
+  'lobby.previousSaga': { es: 'Saga anterior', en: 'Previous saga', zh: '上一章', fr: 'Saga précédente' },
+  'lobby.nextSaga': { es: 'Saga siguiente', en: 'Next saga', zh: '下一章', fr: 'Saga suivante' },
+  'lobby.greet': { es: 'Saludar a', en: 'Greet', zh: '打招呼：', fr: 'Saluer' },
+  'lobby.customize': { es: 'Personalizar escenario', en: 'Customize stage', zh: '自定义场景', fr: 'Personnaliser la scène' },
+  'lobby.noHeroes': { es: 'Todavía no tienes gatos', en: 'You have no cats yet', zh: '还没有猫', fr: 'Vous n’avez pas encore de chats' },
+  'lobby.mode': { es: 'Escena', en: 'Scene', zh: '场景', fr: 'Scène' },
+  'lobby.mode.hero': { es: 'Héroe destacado', en: 'Featured hero', zh: '主打英雄', fr: 'Héros en vedette' },
+  'lobby.mode.diorama': { es: 'Diorama de sagas', en: 'Saga diorama', zh: '章节沙盘', fr: 'Diorama des sagas' },
+  'lobby.backdrop': { es: 'Fondo', en: 'Backdrop', zh: '背景', fr: 'Décor' },
+  'lobby.backdrop.ciudadela': { es: 'Ciudadela', en: 'Citadel', zh: '城堡', fr: 'Citadelle' },
+  'lobby.backdrop.marcas': { es: 'Las Marcas', en: 'The Marches', zh: '荒原', fr: 'Les Marches' },
+  'lobby.backdrop.cielo': { es: 'Islas del cielo', en: 'Sky isles', zh: '天空群岛', fr: 'Îles du ciel' },
+  'lobby.hero': { es: 'Héroe', en: 'Hero', zh: '英雄', fr: 'Héros' },
+  'heroes.allies': { es: 'Aliados', en: 'Allies', zh: '友军', fr: 'Alliés' },
+  'heroes.enemies': { es: 'Enemigos', en: 'Enemies', zh: '敌人', fr: 'Ennemis' },
+  'heroes.filters': { es: 'Filtros', en: 'Filters', zh: '筛选', fr: 'Filtres' },
+  'heroes.trait': { es: 'Rasgo', en: 'Trait', zh: '属性', fr: 'Trait' },
+  'heroes.ability': { es: 'Habilidad', en: 'Ability', zh: '技能', fr: 'Capacité' },
+  'heroes.any': { es: 'Cualquiera', en: 'Any', zh: '不限', fr: 'Tous' },
+  'heroes.state': { es: 'Estado', en: 'Status', zh: '状态', fr: 'Statut' },
+  'heroes.state.all': { es: 'Todos', en: 'All', zh: '全部', fr: 'Tous' },
+  'heroes.state.owned': { es: 'Obtenidos', en: 'Owned', zh: '已拥有', fr: 'Obtenus' },
+  'heroes.state.team': { es: 'En el equipo', en: 'In team', zh: '已上阵', fr: 'Dans l’équipe' },
+  'heroes.mode.and': { es: 'Rasgo y habilidad', en: 'Trait and ability', zh: '属性且技能', fr: 'Trait et capacité' },
+  'heroes.mode.or': { es: 'Rasgo o habilidad', en: 'Trait or ability', zh: '属性或技能', fr: 'Trait ou capacité' },
+  'heroes.sort': { es: 'Ordenar por nivel', en: 'Sort by level', zh: '按等级排序', fr: 'Trier par niveau' },
+  'heroes.clear': { es: 'Limpiar filtros', en: 'Clear filters', zh: '清除筛选', fr: 'Effacer les filtres' },
+  'heroes.none': { es: 'Ningún personaje cumple esos filtros.', en: 'No character matches those filters.', zh: '没有符合条件的角色。', fr: 'Aucun personnage ne correspond.' },
+  'heroes.of': { es: 'de', en: 'of', zh: '/', fr: 'sur' },
+  'heroes.level': { es: 'Nivel', en: 'Level', zh: '等级', fr: 'Niveau' },
+  'heroes.locked': { es: 'Personaje no obtenido', en: 'Character not owned', zh: '尚未拥有的角色', fr: 'Personnage non obtenu' },
+  'heroes.unseen': { es: 'Enemigo no encontrado', en: 'Enemy not encountered', zh: '尚未遇到的敌人', fr: 'Ennemi non rencontré' },
+  'heroes.new': { es: 'Nueva', en: 'New', zh: '新', fr: 'Nouveau' },
+  'hero.pose.idle': { es: 'Reposo', en: 'Idle', zh: '待机', fr: 'Repos' },
+  'hero.pose.attack': { es: 'Ataque', en: 'Attack', zh: '攻击', fr: 'Attaque' },
+  'hero.pose.hit': { es: 'Golpeado', en: 'Hit', zh: '受击', fr: 'Touché' },
+  'hero.pose.spawn': { es: 'Aparición', en: 'Spawn', zh: '登场', fr: 'Apparition' },
+  'hero.poses': { es: 'Poses', en: 'Poses', zh: '动作', fr: 'Poses' },
+  'hero.forms': { es: 'Formas', en: 'Forms', zh: '形态', fr: 'Formes' },
+  'hero.form.Base': { es: 'Base', en: 'Base', zh: '基础', fr: 'Base' },
+  'hero.form.Second': { es: 'Evolucionada', en: 'Evolved', zh: '进化', fr: 'Évoluée' },
+  'hero.form.True': { es: 'Verdadera', en: 'True', zh: '真实', fr: 'Véritable' },
+  'hero.formLocked': { es: 'bloqueada, ir a Mejorar', en: 'locked, go to Upgrade', zh: '未解锁，前往强化', fr: 'verrouillée, aller à Améliorer' },
+  'hero.tab.stats': { es: 'Estadísticas', en: 'Stats', zh: '属性', fr: 'Statistiques' },
+  'hero.tab.story': { es: 'Historia', en: 'Story', zh: '故事', fr: 'Histoire' },
+  'hero.tab.gallery': { es: 'Galería', en: 'Gallery', zh: '图库', fr: 'Galerie' },
+  'hero.tab.extras': { es: 'Extras', en: 'Extras', zh: '其他', fr: 'Extras' },
+  'hero.stat.hp': { es: 'HP', en: 'HP', zh: '生命', fr: 'PV' },
+  'hero.stat.damage': { es: 'Daño', en: 'Damage', zh: '伤害', fr: 'Dégâts' },
+  'hero.stat.dps': { es: 'DPS', en: 'DPS', zh: '每秒伤害', fr: 'DPS' },
+  'hero.stat.range': { es: 'Alcance', en: 'Range', zh: '射程', fr: 'Portée' },
+  'hero.stat.min': { es: 'mínimo', en: 'minimum', zh: '最小', fr: 'minimum' },
+  'hero.stat.speed': { es: 'Velocidad', en: 'Speed', zh: '速度', fr: 'Vitesse' },
+  'hero.stat.cost': { es: 'Coste', en: 'Cost', zh: '费用', fr: 'Coût' },
+  'hero.stat.cooldown': { es: 'Tiempo de recarga', en: 'Cooldown', zh: '冷却时间', fr: 'Recharge' },
+  'hero.stat.attackType': { es: 'Tipo de ataque', en: 'Attack type', zh: '攻击类型', fr: 'Type d’attaque' },
+  'hero.abilities': { es: 'Habilidades', en: 'Abilities', zh: '技能', fr: 'Capacités' },
+  'hero.immune': { es: 'Inmune a', en: 'Immune to', zh: '免疫', fr: 'Immunisé contre' },
+  'hero.baseData': { es: 'Datos base, sin la potencia de cada etapa.', en: 'Base data, without each stage’s power.', zh: '基础数据，不含关卡强化。', fr: 'Données de base, sans la puissance des étapes.' },
+  'hero.toLobby': { es: 'Llevar al lobby', en: 'Show in lobby', zh: '放到大厅', fr: 'Mettre au salon' },
+  'hero.inLobby': { es: 'En el lobby', en: 'In lobby', zh: '已在大厅', fr: 'Au salon' },
+  'hero.addTeam': { es: 'Añadir al equipo', en: 'Add to team', zh: '加入队伍', fr: 'Ajouter à l’équipe' },
+  'hero.removeTeam': { es: 'Quitar del equipo', en: 'Remove from team', zh: '移出队伍', fr: 'Retirer de l’équipe' },
+  'hero.teamFull': { es: 'El equipo está lleno.', en: 'The team is full.', zh: '队伍已满。', fr: 'L’équipe est complète.' },
+  'hero.teamEmpty': { es: 'El equipo no puede quedar vacío.', en: 'The team cannot be empty.', zh: '队伍不能为空。', fr: 'L’équipe ne peut pas être vide.' },
+  'hero.upgrade': { es: 'Mejorar', en: 'Upgrade', zh: '强化', fr: 'Améliorer' },
+  'hero.upgradeReady': { es: 'Mejora disponible', en: 'Upgrade available', zh: '可强化', fr: 'Amélioration disponible' },
+  'hero.levelUp': { es: 'Subir nivel', en: 'Level up', zh: '升级', fr: 'Monter de niveau' },
+  'hero.nextLevel': { es: 'Siguiente', en: 'Next', zh: '下一级', fr: 'Suivant' },
+  'hero.maxLevel': { es: 'Nivel máximo actual', en: 'Current max level', zh: '当前最高等级', fr: 'Niveau max actuel' },
+  'hero.notEnough': { es: 'Saldo insuficiente', en: 'Not enough currency', zh: '货币不足', fr: 'Solde insuffisant' },
+  'hero.balance': { es: 'Saldo', en: 'Balance', zh: '余额', fr: 'Solde' },
+  'hero.opensScene': { es: 'Se abre la escena', en: 'Opens the scene', zh: '解锁场景', fr: 'Débloque la scène' },
+  'hero.opensForm': { es: 'Permite despertar la forma', en: 'Lets you awaken the form', zh: '可觉醒形态', fr: 'Permet d’éveiller la forme' },
+  'hero.raiseCap': { es: 'El tope sube al completar', en: 'The cap rises after completing', zh: '完成以下篇章可提高上限', fr: 'Le plafond augmente en terminant' },
+  'hero.capReached': { es: 'Ya está en el nivel más alto del juego.', en: 'Already at the highest level in the game.', zh: '已达到游戏最高等级。', fr: 'Déjà au niveau le plus élevé du jeu.' },
+  'hero.awakened': { es: 'Forma despierta', en: 'Form awakened', zh: '形态已觉醒', fr: 'Forme éveillée' },
+  'hero.leveled': { es: 'Subió de nivel', en: 'Leveled up', zh: '已升级', fr: 'Niveau gagné' },
+  'hero.newScene': { es: 'Nueva escena en la Galería', en: 'New scene in Gallery', zh: '图库新增场景', fr: 'Nouvelle scène dans la galerie' },
+  'hero.evolveTo': { es: 'Evolucionar a', en: 'Evolve to', zh: '进化为', fr: 'Évoluer en' },
+  'hero.requiresLevel': { es: 'Requiere nivel', en: 'Requires level', zh: '需要等级', fr: 'Niveau requis' },
+  'hero.requiresItems': { es: 'Ítems de evolución', en: 'Evolution items', zh: '进化道具', fr: 'Objets d’évolution' },
+  'hero.cap': { es: 'tope actual', en: 'current cap', zh: '当前上限', fr: 'plafond actuel' },
+  'hero.allForms': { es: 'Todas las formas despiertas', en: 'All forms awakened', zh: '全部形态已觉醒', fr: 'Toutes les formes éveillées' },
+  'hero.storyLocked': { es: 'Se revela al despertar esta forma.', en: 'Revealed when this form awakens.', zh: '觉醒该形态后显示。', fr: 'Révélé à l’éveil de cette forme.' },
+  'hero.noStory': { es: 'Su historia aún no se ha escrito.', en: 'This story is yet to be written.', zh: '故事尚未写下。', fr: 'Son histoire reste à écrire.' },
+  'hero.noScenes': { es: 'Todavía no hay escenas.', en: 'No scenes yet.', zh: '暂无场景。', fr: 'Aucune scène pour l’instant.' },
+  'hero.noExtras': { es: 'Sin combos ni variantes por ahora.', en: 'No combos or variants yet.', zh: '暂无组合或外观。', fr: 'Ni combo ni variante pour l’instant.' },
+  'hero.variants': { es: 'Variantes', en: 'Variants', zh: '外观', fr: 'Variantes' },
+  'hero.inTeam': { es: 'en el equipo', en: 'in team', zh: '已上阵', fr: 'dans l’équipe' },
+  'hero.owned': { es: 'obtenido', en: 'owned', zh: '已拥有', fr: 'obtenu' },
+  'hero.missing': { es: 'sin obtener', en: 'not owned', zh: '未拥有', fr: 'non obtenu' },
+  'hero.energyBonus': { es: 'de energía', en: 'energy', zh: '能量', fr: 'd’énergie' },
+  'scene.image': { es: 'Estampa', en: 'Picture', zh: '插图', fr: 'Image' },
+  'scene.animation': { es: 'Escena animada', en: 'Animated scene', zh: '动画', fr: 'Scène animée' },
+  'scene.comic': { es: 'Cómic', en: 'Comic', zh: '漫画', fr: 'BD' },
+  'scene.previous': { es: 'Viñeta anterior', en: 'Previous panel', zh: '上一格', fr: 'Case précédente' },
+  'scene.next': { es: 'Viñeta siguiente', en: 'Next panel', zh: '下一格', fr: 'Case suivante' },
+  'scene.play': { es: 'Reproducir', en: 'Play', zh: '播放', fr: 'Lire' },
+  'scene.pause': { es: 'Pausar', en: 'Pause', zh: '暂停', fr: 'Pause' },
+  'scene.panel': { es: 'Viñeta', en: 'Panel', zh: '第', fr: 'Case' },
+  'trait.Red': { es: 'Rojo', en: 'Red', zh: '红色', fr: 'Rouge' },
+  'trait.Floating': { es: 'Flotante', en: 'Floating', zh: '浮空', fr: 'Flottant' },
+  'trait.Black': { es: 'Negro', en: 'Black', zh: '黑色', fr: 'Noir' },
+  'trait.Angel': { es: 'Ángel', en: 'Angel', zh: '天使', fr: 'Ange' },
+  'trait.Alien': { es: 'Alien', en: 'Alien', zh: '异星', fr: 'Alien' },
+  'trait.Zombie': { es: 'Zombi', en: 'Zombie', zh: '僵尸', fr: 'Zombie' },
+  'trait.Relic': { es: 'Reliquia', en: 'Relic', zh: '古代', fr: 'Relique' },
+  'trait.Traitless': { es: 'Sin rasgo', en: 'Traitless', zh: '无属性', fr: 'Sans trait' },
+  'trait.Typeless': { es: 'Sin tipo', en: 'Typeless', zh: '无类型', fr: 'Sans type' },
+  'trait.Colossus': { es: 'Coloso', en: 'Colossus', zh: '巨像', fr: 'Colosse' },
+  'trait.Behemoth': { es: 'Behemot', en: 'Behemoth', zh: '巨兽', fr: 'Béhémoth' },
+  'trait.Sage': { es: 'Sabio', en: 'Sage', zh: '贤者', fr: 'Sage' },
+  'trait.Metal': { es: 'Metal', en: 'Metal', zh: '金属', fr: 'Métal' },
+  'trait.Witch': { es: 'Bruja', en: 'Witch', zh: '魔女', fr: 'Sorcière' },
+  'trait.EvaAngel': { es: 'Ángel mecánico', en: 'Mech angel', zh: '机械天使', fr: 'Ange mécanique' },
+  'ability.Weaken': { es: 'Debilitar', en: 'Weaken', zh: '削弱', fr: 'Affaiblir' },
+  'ability.Freeze': { es: 'Congelar', en: 'Freeze', zh: '冻结', fr: 'Geler' },
+  'ability.Slow': { es: 'Ralentizar', en: 'Slow', zh: '减速', fr: 'Ralentir' },
+  'ability.Curse': { es: 'Maldecir', en: 'Curse', zh: '诅咒', fr: 'Maudire' },
+  'ability.Critical': { es: 'Crítico', en: 'Critical', zh: '暴击', fr: 'Critique' },
+  'ability.MultiHit': { es: 'Multigolpe', en: 'Multi-hit', zh: '连击', fr: 'Coups multiples' },
+  'ability.Single': { es: 'Un objetivo', en: 'Single target', zh: '单体', fr: 'Cible unique' },
+  'ability.Area': { es: 'Área', en: 'Area', zh: '范围', fr: 'Zone' },
+  'ability.LongRange': { es: 'Largo alcance', en: 'Long range', zh: '远程', fr: 'Longue portée' },
 }

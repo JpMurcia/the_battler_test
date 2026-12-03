@@ -48,8 +48,10 @@ describe('Flujo de navegación completo (spec.md US3)', () => {
     expect(screen.getByText(/Moneda: 500/)).toBeInTheDocument()
 
     // 2. Menú → Mejoras: invertir experiencia en una unidad del catálogo semilla (US3 Scenario 3).
+    // specs/047: Mejorar está en Preparación, y el lobby de detrás también muestra el nombre del héroe.
+    fireEvent.click(screen.getByRole('button', { name: 'Preparación' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mejorar' }))
-    const basicCatRow = screen.getByText(/Gato Básico \(Semilla\)/).closest('li')!
+    const basicCatRow = within(screen.getByRole('dialog')).getByText(/Gato Básico \(Semilla\)/).closest('li')!
     fireEvent.click(within(basicCatRow).getByRole('button', { name: 'Mejorar' }))
     expect(useMetaStore.getState().ownedCats['seed-cat-basic'].level).toBe(2)
     expect(useMetaStore.getState().currency).toBeLessThan(500)

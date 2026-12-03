@@ -1,37 +1,50 @@
 /*
- * Catálogo de tema "Cyber-Modern" — specs/021-reskin-cyber-modern.
- * Fuente única de verdad para color/tipografía/radio/espaciado (data-model.md § ThemeTokens).
- * Ninguna pantalla debe fijar un color/radio/tipografía/espaciado por valor literal fuera de este archivo.
+ * Alias heredados `--bc-*` → tema activo (`--ui-*`, specs/046-design-system-y-plantilla-temas).
+ * Los valores de color, forma y tipografía viven en src/theme/presets/; aquí quedan el espaciado, la escala
+ * tipográfica, el movimiento y las capas. Pantallas nuevas: usar `--ui-*` directamente.
+ * Los siete colores de información conservan su hex original como respaldo: es la paleta que usa el lienzo
+ * de Pixi (teamColors.ts) y la que las unidades no pueden repetir (unitDesigns.test.ts).
  */
 
 :root {
-  --bc-bg: #020308;
-  --bc-surface: rgba(20, 22, 30, 0.9);
-  --bc-border: rgba(255, 255, 255, 0.14);
+  --bc-bg: var(--ui-bg-canvas);
+  --bc-surface: var(--ui-surface-glass);
+  --bc-border: var(--ui-border-subtle);
 
-  --bc-text: #f4f6fb;
-  --bc-text-dim: #94a3b8;
-  --bc-text-faint: #78859a; /* ≥4.5:1 sobre --bc-bg (5.51) y --bc-surface (4.83); antes #5b6577 = 3.51/3.13 */
+  --bc-text: var(--ui-text-primary);
+  --bc-text-dim: var(--ui-text-secondary);
+  --bc-text-faint: var(--ui-text-faint);
 
-  --bc-cyan: #22d3ee;
-  --bc-orange: #fb923c;
-  --bc-purple: #a855f7;
-  --bc-gold: #facc15;
-  --bc-red: #ef4444;
-  --bc-green: #4ade80;
-  --bc-pink: #f472b6;
+  --bc-cyan: var(--ui-accent-info, #22d3ee);
+  --bc-orange: var(--ui-accent-warm, #fb923c);
+  --bc-purple: var(--ui-accent-special, #a855f7);
+  --bc-gold: var(--ui-accent-gold, #facc15);
+  --bc-red: var(--ui-accent-danger, #ef4444);
+  --bc-green: var(--ui-accent-success, #4ade80);
+  --bc-pink: var(--ui-accent-pink, #f472b6);
 
-  --bc-gradient-primary-start: #fb923c;
-  --bc-gradient-primary-end: #ef4444;
-  --bc-gradient-primary: linear-gradient(135deg, var(--bc-gradient-primary-start), var(--bc-gradient-primary-end));
+  --bc-gradient-primary: var(--ui-cta-grad);
 
-  --bc-radius-sm: 10px;
-  --bc-radius-md: 14px;
-  --bc-radius-lg: 18px;
+  --bc-border-accent: var(--ui-border-accent);
+  --bc-border-w: var(--ui-border-w);
+  --bc-backdrop: var(--ui-backdrop);
+  --bc-on-cta: var(--ui-cta-text);
+  --bc-chamfer: var(--ui-chamfer);
+  --bc-rarity-normal: var(--ui-rarity-normal);
+  --bc-rarity-especial: var(--ui-rarity-especial);
+  --bc-rarity-raro: var(--ui-rarity-raro);
+  --bc-rarity-superraro: var(--ui-rarity-superraro);
+  --bc-rarity-megarraro: var(--ui-rarity-megarraro);
+  --bc-rarity-legendario: var(--ui-rarity-legendario);
+  --bc-rarity-colaboracion: var(--ui-rarity-colaboracion);
+
+  --bc-radius-sm: var(--ui-radius-sm);
+  --bc-radius-md: var(--ui-radius);
+  --bc-radius-lg: var(--ui-radius);
   --bc-radius-pill: 999px; /* extremos totalmente redondeados (barras, badges); el círculo usa 50% */
 
-  --bc-font-heading: 'Orbitron', sans-serif;
-  --bc-font-body: 'Inter', sans-serif;
+  --bc-font-heading: var(--ui-font-display);
+  --bc-font-body: var(--ui-font-body);
 
   /* Escala tipográfica (px). Sustituye 12 tamaños sueltos previos (9, 10, 11, 12, 13, 14, 16, 17, 18, 26, 40,
      42) por 7 pasos: 9→10, 11→12, 13→14, 17→16, 40→42. */
@@ -61,25 +74,16 @@
   --bc-space-10: 20px;
   --bc-space-12: 24px;
 
-  /* Sombras de elevación (bajo la superficie) y resplandores de neón (centrados, color de paleta al 60%).
-     Los resplandores se componen en el sitio de uso: `0 0 var(--bc-glow-size-sm) var(--bc-glow-cyan)`. */
-  --bc-shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.5); /* .hub-dock, .stage-detail-panel */
-  --bc-shadow-overlay: 0 10px 30px rgba(0, 0, 0, 0.5); /* .panel-overlay__sheet */
-  --bc-shadow-cta: 0 8px 20px color-mix(in srgb, var(--bc-red) 30%, transparent); /* .btn-primary en reposo */
-  --bc-shadow-cta-lifted: 0 12px 34px color-mix(in srgb, var(--bc-red) 35%, transparent); /* base del pulso */
+  /* Elevación: la sombra del tema. Los resplandores de specs/021 se retiraron (specs/046 FR-004): el
+     estado se distingue por color y borde. */
+  --bc-shadow-raised: var(--ui-shadow);
+  --bc-shadow-overlay: var(--ui-shadow);
+  --bc-shadow-cta: var(--ui-shadow);
 
-  --bc-glow-size-sm: 10px; /* nodos de etapa, pestaña activa */
-  --bc-glow-size-lg: 24px; /* orbes de gacha */
-  --bc-glow-size-xl: 30px; /* orbe legendario */
-  --bc-glow-cyan: color-mix(in srgb, var(--bc-cyan) 60%, transparent);
-  --bc-glow-green: color-mix(in srgb, var(--bc-green) 60%, transparent);
-  --bc-glow-gold: color-mix(in srgb, var(--bc-gold) 60%, transparent);
-  --bc-glow-purple: color-mix(in srgb, var(--bc-purple) 60%, transparent);
-  --bc-glow-orange: color-mix(in srgb, var(--bc-orange) 60%, transparent);
 
-  --bc-blur-sm: 4px; /* velo tras un panel superpuesto */
-  --bc-blur-md: 10px; /* vidrios: .glass-panel, detalle de etapa, hoja de panel */
-  --bc-blur-lg: 12px; /* dock del hub */
+  --bc-blur-sm: var(--ui-blur);
+  --bc-blur-md: var(--ui-blur);
+  --bc-blur-lg: var(--ui-blur);
 
   /* Movimiento: duraciones y curvas. Los bucles (`--bc-duration-loop*`) no se acortan con "reducir
      movimiento" — un bucle de duración ~0 parpadearía — sino que cada uno se apaga con `animation: none`. */
@@ -98,18 +102,16 @@
   --bc-z-system: 9999; /* aviso de rotación: por encima de todo */
 
   /* Colores derivados de la paleta y superficies. Las pantallas no deben escribir hex ni rgba() propios. */
-  --bc-text-on-accent: #050505; /* texto sobre fondos de acento: 5.15–13.3:1 sobre cualquiera de ellos */
-  --bc-cyan-deep: #0891b2; /* final del degradado de .progress-bar__fill */
-  --bc-gold-deep: #f59e0b; /* final del degradado de .progress-bar__fill--gold */
-  --bc-bg-1: #05070d; /* un paso sobre --bc-bg: escena de batalla */
-  --bc-bg-2: #0a0c14; /* dos pasos sobre --bc-bg: mapa de etapas y base de los vidrios */
-  --bc-scrim: color-mix(in srgb, var(--bc-bg) 86%, transparent); /* velo tras un panel superpuesto */
-  --bc-glass: color-mix(in srgb, var(--bc-bg-2) 60%, transparent); /* nodos de etapa y dock */
-  --bc-tint: rgba(255, 255, 255, 0.06); /* relleno de controles en reposo */
-  --bc-tint-strong: rgba(255, 255, 255, 0.1); /* relleno en hover y pistas de barra */
-  --bc-border-strong: rgba(255, 255, 255, 0.28); /* borde de un control en hover */
-  --bc-wash-soft: 10%; /* lavados de color de paleta en fondos: color-mix(… var(--bc-wash-soft), transparent) */
-  --bc-wash-strong: 20%;
+  --bc-text-on-accent: var(--ui-text-on-accent);
+  --bc-cyan-deep: var(--ui-accent-info);
+  --bc-gold-deep: var(--ui-accent-gold);
+  --bc-bg-1: var(--ui-bg-canvas);
+  --bc-bg-2: var(--ui-bg-canvas);
+  --bc-scrim: var(--ui-scrim);
+  --bc-glass: var(--ui-surface-glass);
+  --bc-tint: var(--ui-tint); /* relleno de controles en reposo */
+  --bc-tint-strong: var(--ui-tint-strong); /* relleno en hover y pistas de barra */
+  --bc-border-strong: var(--ui-border-strong); /* borde de un control en hover */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,11 +141,7 @@
   gap: var(--bc-space-5);
   padding: var(--bc-space-6) var(--bc-space-8);
   overflow: hidden;
-  background:
-    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--bc-cyan) var(--bc-wash-soft), transparent), transparent 45%),
-    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--bc-orange) var(--bc-wash-soft), transparent), transparent 45%),
-    radial-gradient(circle at 60% 90%, color-mix(in srgb, var(--bc-purple) var(--bc-wash-soft), transparent), transparent 45%),
-    var(--bc-bg);
+  background: var(--bc-backdrop);
   color: var(--bc-text);
   font-family: var(--bc-font-body);
 }
@@ -197,7 +195,7 @@
 /* — panel de cristal — */
 .glass-panel {
   background: var(--bc-surface);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border);
   border-radius: var(--bc-radius-md);
   padding: var(--bc-space-8);
   /* fallback si el navegador no soporta backdrop-filter: el fondo semitransparente ya es legible por sí solo */
@@ -207,6 +205,7 @@
 
 /* — botones — */
 .btn {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -218,7 +217,7 @@
   letter-spacing: 0.02em;
   color: var(--bc-text);
   background: var(--bc-tint);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border-accent);
   border-radius: var(--bc-radius-sm);
   padding: var(--bc-space-5) var(--bc-space-8);
   transition:
@@ -256,8 +255,8 @@
 
 .btn-primary {
   background: var(--bc-gradient-primary);
-  border-color: transparent;
-  color: var(--bc-text-on-accent);
+  border-color: var(--bc-border-accent);
+  color: var(--bc-on-cta);
   box-shadow: var(--bc-shadow-cta);
 }
 
@@ -306,8 +305,9 @@
 }
 
 .btn-icon {
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
 }
@@ -330,7 +330,7 @@
   align-items: center;
   gap: var(--bc-space-3);
   background: var(--bc-tint);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border);
   border-radius: var(--bc-radius-sm);
   padding: var(--bc-space-3) var(--bc-space-5);
   font: var(--bc-weight-bold) var(--bc-text-xs) var(--bc-font-heading);
@@ -377,7 +377,7 @@
   justify-content: space-between;
   gap: var(--bc-space-6);
   background: var(--bc-surface);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border);
   border-radius: var(--bc-radius-sm);
   padding: var(--bc-space-5) var(--bc-space-6);
   font-size: var(--bc-text-sm);
@@ -420,31 +420,31 @@
 
 /* — color por rareza (data-model.md § RarityColorMap) — */
 .tag--normal {
-  color: var(--bc-text-dim);
+  color: var(--bc-rarity-normal);
 }
 
 .tag--especial {
-  color: var(--bc-green);
+  color: var(--bc-rarity-especial);
 }
 
 .tag--raro {
-  color: var(--bc-cyan);
+  color: var(--bc-rarity-raro);
 }
 
 .tag--superraro {
-  color: var(--bc-purple);
+  color: var(--bc-rarity-superraro);
 }
 
 .tag--megarraro {
-  color: var(--bc-gold);
+  color: var(--bc-rarity-megarraro);
 }
 
 .tag--legendario {
-  color: var(--bc-orange);
+  color: var(--bc-rarity-legendario);
 }
 
 .tag--colaboracion {
-  color: var(--bc-pink);
+  color: var(--bc-rarity-colaboracion);
 }
 
 /* — campos de formulario (Ajustes) — */
@@ -467,7 +467,7 @@
   font: var(--bc-weight-medium) var(--bc-text-sm) var(--bc-font-body);
   color: var(--bc-text);
   background: var(--bc-surface);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border);
   border-radius: var(--bc-radius-sm);
   padding: var(--bc-space-4) var(--bc-space-5);
 }
@@ -478,208 +478,26 @@
   outline-offset: 1px;
 }
 
-/* — pantalla de Batalla (screens/BattleScreen.tsx, game/BattleStage.tsx) — */
-.battle-screen {
-  height: 100vh;
-  height: 100dvh;
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--bc-space-4);
-  padding: var(--bc-space-5) var(--bc-space-6);
-  overflow: hidden;
-  background: var(--bc-bg);
-  color: var(--bc-text);
-  font-family: var(--bc-font-body);
-}
-
-.battle-overlay {
-  justify-content: space-between;
-  padding: var(--bc-space-3) var(--bc-space-2);
-}
-
-.battle-stage {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  border-radius: var(--bc-radius-md);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--bc-cyan) var(--bc-wash-strong), transparent), transparent 42%),
-    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--bc-orange) var(--bc-wash-strong), transparent), transparent 45%),
-    radial-gradient(circle at 55% 100%, color-mix(in srgb, var(--bc-purple) var(--bc-wash-strong), transparent), transparent 45%),
-    var(--bc-bg-1);
-}
-
-.battle-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Fila de despliegue: grilla fija de MAX_ACTIVE_TEAM_SIZE columnas iguales, sin scroll horizontal
-   (specs/023-mapa-de-etapas-visual FR-014, reemplaza el flex con overflow-x anterior). */
-.deploy-bar {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--bc-space-3);
-  flex: 1;
-}
-
-/* specs/029-pulido-batalla-hud (US5): toggle de disposición — mismas MAX_ACTIVE_TEAM_SIZE unidades,
-   redistribuidas en 2 filas de 3 columnas en vez de 1 fila de 6, sin cambiar su orden en el DOM. */
-.deploy-bar--two-rows {
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-}
-
-/* specs/028-ajustes-combate-mapa-disenos (US2/FR-006): pestañas de región, arriba de .stage-map. */
-.region-tabs {
-  display: flex;
-  gap: var(--bc-space-3);
-  flex-wrap: wrap;
-}
-
-.region-tab {
-  background: var(--bc-tint);
-  border: 1px solid var(--bc-border);
-  border-radius: var(--bc-radius-sm);
-  padding: var(--bc-space-3) var(--bc-space-6);
-  font: var(--bc-weight-bold) var(--bc-text-xs) var(--bc-font-heading);
-  color: var(--bc-text-faint);
-  cursor: pointer;
-}
-
-.region-tab--active {
-  border-color: var(--bc-cyan);
-  color: var(--bc-cyan);
-  box-shadow: 0 0 var(--bc-glow-size-sm) var(--bc-glow-cyan);
-}
-
-/* — mapa de etapas (screens/LevelSelectScreen.tsx, specs/023-mapa-de-etapas-visual) — */
-.stage-map {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  border-radius: var(--bc-radius-md);
-  border: 1px solid var(--bc-border);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--bc-cyan) var(--bc-wash-soft), transparent), transparent 55%),
-    radial-gradient(circle at 75% 75%, color-mix(in srgb, var(--bc-purple) var(--bc-wash-soft), transparent), transparent 50%),
-    var(--bc-bg-2);
-}
-
-/* specs/028-ajustes-combate-mapa-disenos (US2/FR-007): permite scroll vertical cuando `.stage-map__canvas`
-   crece más allá del área visible — reemplaza el `overflow: hidden` de arriba mientras está presente. */
-.stage-map--scrollable {
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-/* Lienzo interno de altura dinámica (variable vía `style` inline, research.md Decisión 4) — los mismos
-   `mapPosition` 0-100% de cada nodo ahora se reparten sobre esta altura en vez de sobre el 100% de .stage-map. */
-.stage-map__canvas {
-  position: relative;
-  width: 100%;
-}
-
-.stage-map__lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Trazo punteado entre nodos consecutivos (antes un `stroke="rgba(255,255,255,.22)"` en el atributo SVG). */
-.stage-map__link {
-  stroke: var(--bc-border-strong);
-}
-
-.stage-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--bc-text-faint);
-  background: var(--bc-glass);
-  color: var(--bc-text-faint);
-  font: var(--bc-weight-black) var(--bc-text-xs) var(--bc-font-heading);
-  cursor: pointer;
-  z-index: var(--bc-z-raised);
-  transition: transform var(--bc-duration-fast) var(--bc-ease-standard);
-}
-
-.stage-node:hover:not(:disabled) {
-  transform: translate(-50%, -50%) scale(1.08);
-}
-
-.stage-node:disabled {
-  cursor: not-allowed;
-}
-
-.stage-node--unlocked {
-  border-color: var(--bc-cyan);
-  color: var(--bc-cyan);
-  box-shadow: 0 0 var(--bc-glow-size-sm) var(--bc-glow-cyan);
-}
-
-.stage-node--completed {
-  border-color: var(--bc-green);
-  color: var(--bc-green);
-  box-shadow: 0 0 var(--bc-glow-size-sm) var(--bc-glow-green);
-}
-
-.stage-node--locked {
-  opacity: 0.5;
-}
-
-.stage-node--event {
-  border-color: var(--bc-gold);
-  color: var(--bc-gold);
-  box-shadow: 0 0 var(--bc-glow-size-sm) var(--bc-glow-gold);
-}
-
-.stage-detail-panel {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  width: 190px;
-  border-radius: var(--bc-radius-md);
-  background: var(--bc-surface);
-  backdrop-filter: blur(var(--bc-blur-md));
-  -webkit-backdrop-filter: blur(var(--bc-blur-md));
-  border: 1px solid var(--bc-border);
-  padding: var(--bc-space-6);
-  z-index: var(--bc-z-popover);
-  box-shadow: var(--bc-shadow-raised);
-  display: flex;
-  flex-direction: column;
-  gap: var(--bc-space-4);
-}
-
-.stage-detail-panel__title {
-  font: var(--bc-weight-black) var(--bc-text-md) var(--bc-font-heading);
-  color: var(--bc-text);
-}
-
-.stage-detail-panel__meta {
-  display: flex;
-  gap: var(--bc-space-5);
-  font: var(--bc-weight-bold) var(--bc-text-xs) var(--bc-font-body);
-}
-
 /* — animaciones cosméticas — */
 @keyframes bc-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 var(--bc-glow-orange), var(--bc-shadow-cta-lifted);
+    filter: brightness(1);
   }
   50% {
-    box-shadow: 0 0 0 10px transparent, var(--bc-shadow-cta-lifted);
+    filter: brightness(1.1);
   }
+}
+
+/* Solo el CTA principal de pantalla lleva el corte del tema; el foco va por dentro porque el corte recorta
+   lo que sobresale. */
+.btn-primary.anim-pulse {
+  clip-path: var(--bc-chamfer);
+}
+
+.btn-primary.anim-pulse:focus-visible {
+  outline-color: var(--bc-on-cta);
+  outline-offset: -5px;
 }
 
 .anim-pulse {
@@ -690,72 +508,6 @@
   .anim-pulse {
     animation: none;
   }
-}
-
-/* — revelado de gacha (specs/024-sistema-gacha, FR-006/FR-011) — */
-.gacha-reveal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--bc-space-8);
-  flex: 1;
-}
-
-.gacha-reveal__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--bc-space-5);
-  max-width: 520px;
-}
-
-.gacha-reveal__orb {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: var(--bc-weight-black) var(--bc-text-lg) var(--bc-font-heading);
-  color: var(--bc-text-on-accent);
-  animation: bc-capsule var(--bc-duration-slow) var(--bc-ease-out);
-}
-
-@keyframes bc-capsule {
-  0% {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gacha-reveal__orb {
-    animation: none;
-  }
-}
-
-.gacha-reveal__orb--raro {
-  background: var(--bc-cyan);
-  box-shadow: 0 0 var(--bc-glow-size-lg) var(--bc-glow-cyan);
-}
-
-.gacha-reveal__orb--superraro {
-  background: var(--bc-purple);
-  box-shadow: 0 0 var(--bc-glow-size-lg) var(--bc-glow-purple);
-}
-
-.gacha-reveal__orb--megarraro {
-  background: var(--bc-gold);
-  box-shadow: 0 0 var(--bc-glow-size-lg) var(--bc-glow-gold);
-}
-
-.gacha-reveal__orb--legendario {
-  background: var(--bc-orange);
-  box-shadow: 0 0 var(--bc-glow-size-xl) var(--bc-glow-orange);
 }
 
 /* — panel superpuesto (specs/026-navegacion-hub-mockup): contenedor reutilizable de PanelOverlay,
@@ -779,7 +531,7 @@
   max-width: 900px;
   border-radius: var(--bc-radius-lg);
   background: var(--bc-surface);
-  border: 1px solid var(--bc-border);
+  border: var(--bc-border-w) solid var(--bc-border);
   box-shadow: var(--bc-shadow-overlay);
   backdrop-filter: blur(var(--bc-blur-md));
   -webkit-backdrop-filter: blur(var(--bc-blur-md));
@@ -822,53 +574,19 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 /* Una pantalla existente (`.screen`, altura fija a viewport) montada dentro de un panel debe llenar el
    panel en vez del viewport completo — sin tocar el componente, solo el contexto en el que se monta. */
 .panel-overlay__body .screen {
   height: 100%;
+  overflow-y: auto;
   padding: 0;
   background: none;
 }
 
-/* — dock inferior del Hub (specs/026-navegacion-hub-mockup, FR-002) — */
-.hub-dock {
-  display: flex;
-  gap: var(--bc-space-3);
-  background: var(--bc-glass);
-  backdrop-filter: blur(var(--bc-blur-lg));
-  -webkit-backdrop-filter: blur(var(--bc-blur-lg));
-  border: 1px solid var(--bc-border);
-  border-radius: var(--bc-radius-lg);
-  padding: var(--bc-space-3) var(--bc-space-4);
-  box-shadow: var(--bc-shadow-raised);
-}
-
-.hub-dock__button {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--bc-radius-sm);
-  background: var(--bc-tint);
-  border: 1px solid var(--bc-border);
-  color: var(--bc-text);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hub-dock__button:hover {
-  background: var(--bc-tint-strong);
-}
-
-.hub-dock__button:focus-visible {
-  outline: 2px solid var(--bc-cyan);
-  outline-offset: 2px;
-}
-
+/* — indicación de novedad en un acceso (specs/026, 047) — */
 .hub-dock__badge {
   position: absolute;
   top: -5px;
@@ -877,10 +595,115 @@
   height: 16px;
   border-radius: var(--bc-radius-pill);
   background: var(--bc-red);
-  color: var(--bc-text-on-accent); /* 5.42:1 sobre --bc-red; el texto blanco daba 3.76:1 a 9px */
+  color: var(--bc-text-on-accent);
   font: var(--bc-weight-black) var(--bc-text-2xs) var(--bc-font-heading);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 var(--bc-space-2);
+}
+
+/* — selector de tema (Ajustes, specs/046) — */
+.theme-picker {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--bc-space-5);
+}
+
+.theme-picker legend {
+  padding: 0 0 var(--bc-space-3);
+  font: var(--bc-weight-semibold) var(--bc-text-xs) var(--bc-font-body);
+  color: var(--bc-text-dim);
+}
+
+.theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bc-space-3);
+  min-height: 72px;
+  padding: var(--bc-space-4);
+  border: var(--bc-border-w) solid var(--bc-border);
+  border-radius: var(--bc-radius-sm);
+  background: var(--bc-tint);
+  font-size: var(--bc-text-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.theme-option:has(:checked) {
+  border-color: var(--bc-border-accent);
+  outline: 2px solid var(--bc-border-accent);
+}
+
+.theme-option:has(:focus-visible) {
+  outline: 3px solid var(--bc-cyan);
+  outline-offset: 2px;
+}
+
+.theme-option__name {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  font-weight: var(--bc-weight-bold);
+}
+
+.theme-option input {
+  accent-color: var(--bc-cyan);
+  margin: 0;
+}
+
+.theme-option__swatches {
+  display: flex;
+}
+
+.theme-option__swatches i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--bc-border-strong);
+}
+
+@media (max-width: 480px) {
+  .theme-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Con poco alto, la lista interna de un panel conserva un mínimo útil y el panel entero se desplaza. */
+.panel-overlay__body .screen > * {
+  flex-shrink: 0;
+}
+
+.panel-overlay__body .screen > .screen-scroll {
+  flex-shrink: 1;
+  min-height: 120px;
+}
+
+@media (max-height: 430px) {
+  .theme-option {
+    min-height: 48px;
+    padding: var(--bc-space-3);
+  }
+}
+
+/* — vertical y pantallas estrechas (specs/047 FR-010) — */
+@media (max-width: 480px) {
+  .screen h1 {
+    font-size: var(--bc-text-lg);
+  }
+
+  .btn {
+    padding-left: var(--bc-space-5);
+    padding-right: var(--bc-space-5);
+  }
+
+  .btn-icon {
+    padding: 0;
+  }
 }

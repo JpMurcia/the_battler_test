@@ -1,16 +1,18 @@
 import { extend, useApplication, useTick } from '@pixi/react'
-import { Container, Sprite, type Texture } from 'pixi.js'
+import { Container, Sprite } from 'pixi.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATS } from '../data/cats'
 import { resolveUnitDesign } from '../data/unitDesigns'
 import type { BattleUnit } from '../engine/types'
+import { CatRig } from './cats/CatRig'
+import { getPlayerForm } from './cats/useCatForm'
+import { useCatFrames } from './cats/useCatFrames'
 import { getVisualProfile } from './animation'
 import { EVENT_ANIMATION, getDeathPose } from './eventAnimations'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { getOrCreateUnitTexture } from './graphics/unitFactory'
 import { prefersReducedMotion } from './motionPreference'
 import { useGameStore } from '../state/useGameStore'
-import { loadSpriteTextures, resolveSpriteAnimationSet } from './spriteAssets'
 
 extend({ Container, Sprite })
 
@@ -36,8 +38,7 @@ interface DeathEchoSpriteProps {
  * (specs/003-identidad-visual-animada/data-model.md § DeathEcho); se retira a sí mismo del
  * registro de BattleField llamando a onExpire al llegar a remainingSeconds === 0.
  *
- * specs/021-reskin-cyber-modern (US4): si `catId` tiene `spriteKey` con carga exitosa, el cuerpo
- * congelado usa el primer frame de reposo (`idle[0]`) — sin arte de "muerte" propio.
+ * specs/050: con arte por piezas, el cuerpo es el mismo gato en reposo, apagado con `ECHO_TINT`.
  *
  * specs/042-unidades-mundo-cartoon (US4/FR-010): en cualquier otro caso el cuerpo es la misma textura
  * cartoon cacheada de la unidad viva (mismo diseño, misma clave de caché), apagada con `ECHO_TINT` — nunca el
@@ -50,7 +51,9 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
 
   const cat = useMemo(() => CATS.find((candidate) => candidate.id === catId), [catId])
   const profile = useMemo(() => (cat ? getVisualProfile(cat) : null), [cat])
-  const animationSet = useMemo(() => resolveSpriteAnimationSet(cat?.spriteKey), [cat])
+  const [form] = useState(() => (team === 'Player' ? getPlayerForm(catId) : 'Base'))
+  const frames = useCatFrames(catId, form)
+  const rigHostRef = useRef<Container>(null)
   const design = useMemo(() => resolveUnitDesign(catId), [catId])
 
   // specs/021-reskin-cyber-modern: `x` llega en coordenadas del carril de simulación (misma
@@ -68,33 +71,23 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
   // specs/045: misma escala visual que la unidad viva (el eco dura 0,35 s; un resize en ese intervalo es irrelevante).
   const visualScale = useMemo(() => (app?.renderer ? getBattleVisualScale(app.screen.width, app.screen.height) : 1), [app])
 
-  const [idleFrame, setIdleFrame] = useState<Texture | null>(null)
-
   useEffect(() => {
-    if (!animationSet) {
-      setIdleFrame(null)
-      return
-    }
-    let cancelled = false
-    loadSpriteTextures(animationSet.idle)
-      .then((frames) => {
-        if (!cancelled) setIdleFrame(frames[0] ?? null)
-      })
-      .catch(() => {
-        if (!cancelled) setIdleFrame(null)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [animationSet])
+    const host = rigHostRef.current
+    if (!host || !frames) return
+    const rig = new CatRig(catId, frames)
+    host.addChild(rig.view)
+    return () => rig.destroy()
+  }, [catId, frames])
 
   // specs/042: misma textura (y misma clave de caché) que la unidad viva — un eco no genera ninguna textura nueva.
   const designTexture = useMemo(() => {
-    if (idleFrame || !design || !app?.renderer) return null
+    if (frames || !design || !app?.renderer) return null
     return getOrCreateUnitTexture(app.renderer, catId, design, team === 'Player' ? 'ally' : 'enemy')
-  }, [idleFrame, design, app, catId, team])
+  }, [frames, design, app, catId, team])
 
-  useTick(({ deltaMS }) => {
+  useTick((ticker) => {
+    // specs/049 (FR-019): en pausa el tiempo no corre, pero la escena sigue ajustándose al tamaño.
+    const deltaMS = useGameStore.getState().paused ? 0 : ticker.deltaMS
     const container = containerRef.current
     if (!container || !profile) return
 
@@ -113,8 +106,6 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
 
   if (!profile) return null
 
-  const body = idleFrame ?? designTexture
-
   return (
     <pixiContainer
       ref={containerRef}
@@ -123,15 +114,22 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
       scale={visualScale}
       pivot={{ x: profile.bodyWidth / 2, y: profile.bodyHeight }}
     >
-      {body ? (
+      {frames ? (
+        <pixiContainer
+          ref={rigHostRef}
+          x={profile.bodyWidth / 2}
+          y={profile.bodyHeight}
+          scale={{ x: team === 'Enemy' ? -profile.bodyHeight : profile.bodyHeight, y: profile.bodyHeight }}
+          tint={ECHO_TINT}
+        />
+      ) : designTexture ? (
         <pixiSprite
-          texture={body}
+          texture={designTexture}
           width={profile.bodyWidth}
           height={profile.bodyHeight}
           anchor={{ x: team === 'Enemy' ? 1 : 0, y: 0 }}
           scale={{ x: team === 'Enemy' ? -1 : 1, y: 1 }}
-          // El fotograma de un sprite no cambia (FR-010); solo el dibujo cartoon se apaga.
-          tint={idleFrame ? 0xffffff : ECHO_TINT}
+          tint={ECHO_TINT}
         />
       ) : null}
     </pixiContainer>

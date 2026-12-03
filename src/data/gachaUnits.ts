@@ -2,7 +2,7 @@ import type { Cat } from './cats'
 
 /**
  * specs/024-sistema-gacha (FR-013). 4 gatos gacha-exclusivos que pueblan las rarezas `Legendario`/`Colaboración`
- * (0 unidades antes de esta spec). Sin `spriteKey` a propósito — caen en el fallback `Graphics` genérico que
+ * (0 unidades antes de esta spec). Sin arte por piezas a propósito — caen en el fallback `Graphics` genérico que
  * `UnitSprite.tsx` ya provee desde specs/003 (idle + ataque por transform), sin pipeline procedural nuevo
  * (research.md Decisión 2). Valores de diseño provisionales, no balanceados, mismo criterio que `CATS`.
  *
@@ -26,6 +26,7 @@ export const GACHA_UNITS: Cat[] = [
     classification: 'Traitless',
     rarity: 'Legendario',
     criticalChance: 0.3,
+    evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.25, damageMultiplier: 1.25 }, true: { requiredLevel: 30, hpMultiplier: 1.6, damageMultiplier: 1.6 } },
   },
   {
     id: 'legend-cat-supreme',
@@ -43,6 +44,7 @@ export const GACHA_UNITS: Cat[] = [
     classification: 'Traitless',
     rarity: 'Legendario',
     abilities: [{ kind: 'TraitTargeting', targetClassifications: ['Zombie', 'Relic'], damageMultiplier: 2 }],
+    evolutions: { second: { requiredLevel: 10, hpMultiplier: 1.25, damageMultiplier: 1.25 }, true: { requiredLevel: 30, hpMultiplier: 1.6, damageMultiplier: 1.6 } },
   },
   {
     id: 'collab-cat-voidwalker',

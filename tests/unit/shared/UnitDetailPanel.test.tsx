@@ -33,6 +33,9 @@ const { UnitDetailPanel } = await import('../../../src/screens/shared/UnitDetail
 const { useMetaStore } = await import('../../../src/state/useMetaStore')
 
 const noop = () => {}
+/** specs/048: evolución y talentos viven en Mejorar. */
+const openUpgrade = () => fireEvent.click(screen.getByRole('button', { name: /^Mejorar/ }))
+const abilities = () => screen.getByRole('list', { name: 'Habilidades' })
 
 beforeEach(() => {
   useMetaStore.setState({
@@ -58,33 +61,42 @@ describe('UnitDetailPanel (specs/030-filtro-detalle-unidad US2)', () => {
   it('un gato sin evolutions no muestra pestañas de forma', () => {
     render(<UnitDetailPanel catId="basic-cat" onClose={noop} />)
 
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Formas' })).not.toBeInTheDocument()
   })
 
   it('un gato con evolutions.second (sin .true) muestra solo pestañas Base/Evolucionada', () => {
     useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' } } })
     render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
 
-    expect(screen.getByRole('tab', { name: /Base/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Evolucionada/ })).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Verdadera/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Base' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Evolucionada/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Verdadera/ })).not.toBeInTheDocument()
   })
 
-  it('cambiar de pestaña cambia los stats mostrados sin invocar evolveCat', () => {
+  it('cambiar a una forma despierta cambia los stats sin invocar evolveCat', () => {
+    useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 10, experienceInvested: 0, evolutionStage: 'Second' } } })
+    render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
+
+    expect(screen.getByTestId('detail-stat-hp')).toHaveTextContent('217.5')
+    fireEvent.click(screen.getByRole('button', { name: 'Base' }))
+    expect(screen.getByTestId('detail-stat-hp')).toHaveTextContent('145')
+    expect(useMetaStore.getState().ownedCats['evo-cat'].evolutionStage).toBe('Second')
+  })
+
+  it('una forma sin despertar lleva a Mejorar y no enseña sus stats', () => {
     useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' } } })
     render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
 
-    const baseHp = screen.getByTestId('detail-stat-hp').textContent
-    fireEvent.click(screen.getByRole('tab', { name: /Evolucionada/ }))
-    const evolvedHp = screen.getByTestId('detail-stat-hp').textContent
-
-    expect(evolvedHp).not.toBe(baseHp)
-    expect(useMetaStore.getState().ownedCats['evo-cat'].evolutionStage).toBe('Base')
+    fireEvent.click(screen.getByRole('button', { name: /Evolucionada, bloqueada/ }))
+    expect(screen.getByRole('region', { name: 'Mejorar' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Estadísticas' }))
+    expect(screen.getByTestId('detail-stat-hp')).toHaveTextContent('100')
   })
 
   it('con nivel suficiente, el botón de evolución está habilitado e invoca evolveCat', () => {
     useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 99, experienceInvested: 0, evolutionStage: 'Base' } } })
     render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
+    openUpgrade()
 
     const evolveButton = screen.getByRole('button', { name: /Evolucionar/ })
     expect(evolveButton).toBeEnabled()
@@ -97,15 +109,17 @@ describe('UnitDetailPanel (specs/030-filtro-detalle-unidad US2)', () => {
   it('con nivel insuficiente, el botón de evolución está deshabilitado mostrando el requisito', () => {
     useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' } } })
     render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
+    openUpgrade()
 
     const evolveButton = screen.getByRole('button', { name: /Evolucionar/ })
     expect(evolveButton).toBeDisabled()
-    expect(screen.getByText(/nivel/i)).toBeInTheDocument()
+    expect(screen.getByText(/Requiere nivel 10/)).toBeInTheDocument()
   })
 
   it('en la forma máxima del gato, no se muestra ningún botón de evolución', () => {
     useMetaStore.setState({ ownedCats: { 'evo-cat': { level: 99, experienceInvested: 0, evolutionStage: 'Second' } } })
     render(<UnitDetailPanel catId="evo-cat" onClose={noop} />)
+    openUpgrade()
 
     expect(screen.queryByRole('button', { name: /Evolucionar/ })).not.toBeInTheDocument()
   })
@@ -134,12 +148,14 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
   it('para un gato NO elegible, la sección Talentos no aparece', () => {
     useMetaStore.setState({ ownedCats: { 'basic-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' } } })
     render(<UnitDetailPanel catId="basic-cat" onClose={noop} />)
+    openUpgrade()
 
     expect(screen.queryByText('Talentos')).not.toBeInTheDocument()
   })
 
   it('para un gato elegible, muestra el NP disponible y el control de Resistencia a Debuff', () => {
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     expect(screen.getByText('Talentos')).toBeInTheDocument()
     expect(screen.getByText(/NP: 1000/)).toBeInTheDocument()
@@ -147,6 +163,7 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
 
   it('elegir un debuff e invertir invoca investDebuffResistanceTalent con esos argumentos', () => {
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     const row = screen.getByText('Resistencia a Debuff').closest('li')!
     fireEvent.change(within(row).getByRole('combobox'), { target: { value: 'Freeze' } })
@@ -161,6 +178,7 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
   it('con NP insuficiente, el botón de invertir está deshabilitado', () => {
     useMetaStore.setState({ npCurrency: 0 })
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     const row = screen.getByText('Resistencia a Debuff').closest('li')!
     expect(within(row).getByRole('button', { name: /\+1 punto/ })).toBeDisabled()
@@ -178,6 +196,7 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
       },
     })
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     const row = screen.getByText('Resistencia a Debuff').closest('li')!
     expect(within(row).getByRole('button', { name: /\+1 punto/ })).toBeDisabled()
@@ -185,6 +204,7 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
 
   it('muestra 2 contadores independientes (HP/Daño); invertir en cada uno invoca investStatBoostTalent con el argumento correcto', () => {
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     const hpRow = screen.getByText('Aumento de HP').closest('li')!
     fireEvent.click(within(hpRow).getByRole('button', { name: /\+1 punto/ }))
@@ -197,6 +217,7 @@ describe('UnitDetailPanel — Talentos y Orbes (specs/036-talentos-orbes)', () =
 
   it('elegir un rasgo e invertir en Orbe invoca investOrbTalent con esos argumentos', () => {
     render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
 
     const row = screen.getByText('Orbe').closest('li')!
     fireEvent.change(within(row).getByRole('combobox'), { target: { value: 'Red' } })
@@ -218,18 +239,18 @@ describe('UnitDetailPanel — habilidades de combate (specs/039-habilidades-cont
     ownCat(catId)
     render(<UnitDetailPanel catId={catId} onClose={noop} />)
 
-    expect(screen.getByText(/Habilidades:/)).toHaveTextContent(expected)
+    expect(abilities()).toHaveTextContent(expected)
   })
 
   it('los gatos de specs/038 siguen mostrando su texto actual', () => {
     ownCat('massive-strike-cat')
     const { unmount } = render(<UnitDetailPanel catId="massive-strike-cat" onClose={noop} />)
-    expect(screen.getByText(/Habilidades:/)).toHaveTextContent('Golpe Letal (5%, x3)')
+    expect(abilities()).toHaveTextContent('Golpe Letal (5%, x3)')
     unmount()
 
     ownCat('summoner-cat')
     render(<UnitDetailPanel catId="summoner-cat" onClose={noop} />)
-    expect(screen.getByText(/Habilidades:/)).toHaveTextContent('Invoca 1x basic-cat al morir')
+    expect(abilities()).toHaveTextContent('Invoca 1x basic-cat al morir')
   })
 })
 
@@ -240,7 +261,7 @@ describe('UnitDetailPanel — Dinero Extra e inmunidades (specs/040-dinero-extra
     ownCat('wallet-cat')
     render(<UnitDetailPanel catId="wallet-cat" onClose={noop} />)
 
-    expect(screen.getByText(/Habilidades:/)).toHaveTextContent('Dinero Extra (+5 energía por enemigo derrotado)')
+    expect(abilities()).toHaveTextContent('Dinero Extra (+5 energía por enemigo derrotado)')
     expect(screen.queryByText(/Inmune a/)).not.toBeInTheDocument()
   })
 

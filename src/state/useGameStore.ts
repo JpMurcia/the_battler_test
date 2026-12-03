@@ -13,10 +13,13 @@ import { getDebuffResistanceMultiplier, getOrbDamageMultiplier, getStatBoostMult
 import { CATS, getEffectiveCatStats } from '../data/cats'
 import { resolveLevel } from '../data/events'
 import { findArcByLevelId } from '../data/sagaArcs'
+import { getDeployCost } from '../data/deployCost'
+import { effectiveLevelOf } from '../data/unitLevels'
 import { withinRange1D } from '../engine/collision'
 import { applyCannonHead } from '../engine/combat'
 import { getPlayerBaseExtent, LANE_LENGTH, stepSimulation } from '../engine/simulation'
 import { useMetaStore } from './useMetaStore'
+import type { BattleSummary } from './battleRewards'
 import type { EnemyWaveEntry } from '../data/levels'
 import type { BattleUnit } from '../engine/types'
 
@@ -65,6 +68,8 @@ interface GameFields {
   speedMultiplier: 1 | 2
   /** specs/029-pulido-batalla-hud (US2). Mientras es `true`, `BattleField` (BattleStage.tsx) no llama a `tick()`. */
   paused: boolean
+  /** specs/049 (FR-024). Lo otorgado en la última victoria; `null` hasta entonces. */
+  battleSummary: BattleSummary | null
 }
 
 interface BattleItemEffects {
@@ -99,6 +104,7 @@ const IDLE_STATE: GameFields = {
   bossBarrierActive: false,
   speedMultiplier: 1,
   paused: false,
+  battleSummary: null,
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -172,6 +178,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       // specs/029-pulido-batalla-hud (US2): control manual de ritmo, reseteado a cada nivel nuevo.
       speedMultiplier: 1,
       paused: false,
+      battleSummary: null,
     })
   },
 
@@ -190,17 +197,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!cat) return false
 
     const { energy, deployCooldowns, units, levelId, unitSpeedMultiplier } = get()
-    // specs/012-saga-imperio-de-los-gatos (US1/FR-002): costMultiplier del arco activo, redondeado, sin modificar Cat.cost.
-    const costMultiplier = findArcByLevelId(levelId)?.costMultiplier ?? 1
-    const effectiveCost = Math.round(cat.cost * costMultiplier)
+    const effectiveCost = getDeployCost(cat.cost, levelId)
     if (energy.current < effectiveCost) return false
     if ((deployCooldowns[catId] ?? 0) > 0) return false
 
     // specs/010-evolucion-de-gatos: único punto de aplicación del multiplicador de evolución —
     // src/engine/ nunca vuelve a mirar Cat, solo opera sobre el BattleUnit ya resuelto (FR-008).
     // specs/018-bibliotecas-consulta (US1): misma fórmula reutilizada por CatGuideScreen vía getEffectiveCatStats.
-    const evolutionStage = useMetaStore.getState().ownedCats[catId]?.evolutionStage ?? 'Base'
-    const effectiveStats = getEffectiveCatStats(cat, evolutionStage)
+    const owned = useMetaStore.getState().ownedCats[catId]
+    const effectiveStats = getEffectiveCatStats(cat, owned?.evolutionStage ?? 'Base', effectiveLevelOf(owned))
 
     // specs/036-talentos-orbes (US2/FR-006): multiplicador adicional sobre effectiveStats, no sobre
     // getEffectiveCatStats (que solo conoce el Cat de catálogo, no datos por-gato-poseído; research.md Decisión 3).

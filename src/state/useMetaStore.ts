@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db, ensureDefaultProfile, type GachaStorageRow } from '../db'
+import { db, ensureDefaultProfile, type GachaStorageRow, type LobbyPreferences } from '../db'
 import { BASE_UPGRADES, getAccountingMultiplier, getBaseUpgradeCost, getEnergyCapBonus, type BaseUpgradeId } from '../data/baseUpgrades'
 import { BATTLE_ITEMS, MAX_BATTLE_ITEMS_PER_BATTLE } from '../data/battleItems'
 import { MISSIONS, getDateKey, type MissionMetric } from '../data/missions'
@@ -24,9 +24,11 @@ import type { ClassificationType, EffectType } from '../engine/types'
 import { CATS } from '../data/cats'
 import { getAllTreasureIds, resolveLevel } from '../data/events'
 import { LEVELS } from '../data/levels'
-import { findArcByLevelId, SAGA_ARCS } from '../data/sagaArcs'
+import { SAGA_ARCS } from '../data/sagaArcs'
+import { upgradeCapOf, upgradeCost } from '../data/unitLevels'
 import { TREASURE_SETS } from '../data/treasureSets'
 import { USER_RANK_THRESHOLDS } from '../data/userRankThresholds'
+import { getMissionEnergyCost } from '../data/missionEnergyCost'
 import { computeMissionEnergyMax, computeRecoveredEnergy, computeRegenPerSecond } from '../data/missionEnergy'
 import { getCompletedCombos } from '../data/catCombos'
 import type { TreasureSetPassiveBonus } from '../data/treasureSets'
@@ -57,6 +59,11 @@ interface MetaSettings {
   musicVolume: number
   sfxVolume: number
   language: string
+  themeId?: string
+  /** specs/047. */
+  lobby?: LobbyPreferences
+  /** specs/048: escenas de personaje ya abiertas. */
+  seenScenes?: string[]
 }
 
 interface MissionEnergyState {
@@ -123,12 +130,15 @@ interface MetaState {
   hydrate: () => Promise<void>
   addCurrency: (amount: number) => void
   spendCurrency: (amount: number) => boolean
-  unlockNextLevel: () => void
+  /** Abre la etapa que sigue a la superada; repetir una ya superada no abre nada más. */
+  unlockNextLevel: (clearedLevelId: string) => void
   markLevelCompleted: (levelId: string) => void
   addOwnedCat: (catId: string) => void
   upgradeCat: (catId: string) => boolean
   updateSettings: (partial: Partial<MetaSettings>) => void
   setActiveTeam: (catIds: string[]) => boolean
+  /** specs/049: aplica la recuperación por tiempo (misma fórmula que al cargar) sin recargar la app. */
+  refreshMissionEnergy: () => void
   spendMissionEnergy: (levelId: string) => boolean
   evolveCat: (catId: string) => boolean
   grantLevelRewards: (levelId: string) => void
@@ -201,13 +211,6 @@ export const MAX_ACTIVE_TEAM_SIZE = 6
  * contradicción detectada tras specs/023: `setActiveTeam`/`TeamScreen` habían quedado acotados a
  * `MAX_ACTIVE_TEAM_SIZE` (6, un límite de la grilla de despliegue en batalla, no del roster equipable). */
 export const MAX_TEAM_ROSTER_SIZE = 10
-
-/** Costo de mejora provisional, no balanceado (tasks.md Fase 1). */
-const upgradeCost = (currentLevel: number) => currentLevel * 100
-
-/** specs/012-saga-imperio-de-los-gatos (FR-017). 10 por defecto; 20 una vez otorgada la recompensa del segundo arco de la saga. */
-const UPGRADE_CAP_BASE = 10
-const UPGRADE_CAP_EXTENDED = 20
 
 /**
  * Nivel de personaje agregado ("Rango de Usuario", specs/019-rango-de-usuario FR-001) — única fuente de este
@@ -383,8 +386,9 @@ export const useMetaStore = create<MetaState>((set, get) => ({
     return true
   },
 
-  unlockNextLevel: () => {
-    const highestUnlockedLevelIndex = get().highestUnlockedLevelIndex + 1
+  unlockNextLevel: (clearedLevelId) => {
+    const highestUnlockedLevelIndex = LEVELS.findIndex((level) => level.id === clearedLevelId) + 1
+    if (highestUnlockedLevelIndex <= get().highestUnlockedLevelIndex) return
     set({ highestUnlockedLevelIndex })
     void db.playerProfile.update(1, { highestUnlockedLevelIndex })
   },
@@ -408,10 +412,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
     const owned = get().ownedCats[catId]
     if (!owned) return false
 
-    // specs/012-saga-imperio-de-los-gatos (FR-017, plan.md Key Design Decision 5): tope escalonado 10→20.
-    const secondArc = SAGA_ARCS[1]
-    const cap = secondArc && get().grantedArcRewardIds.includes(secondArc.id) ? UPGRADE_CAP_EXTENDED : UPGRADE_CAP_BASE
-    if (owned.level >= cap) return false
+    if (owned.level >= upgradeCapOf(get().grantedArcRewardIds)) return false
 
     const cost = upgradeCost(owned.level)
     if (get().currency < cost) return false
@@ -449,14 +450,21 @@ export const useMetaStore = create<MetaState>((set, get) => ({
     return true
   },
 
+  refreshMissionEnergy: () => {
+    const { missionEnergy } = get()
+    const now = Date.now()
+    const current = computeRecoveredEnergy(missionEnergy, missionEnergy.max, missionEnergy.regenPerSecond, now)
+    if (missionEnergy.current >= missionEnergy.max || current === missionEnergy.current) return
+    set({ missionEnergy: { ...missionEnergy, current, lastUpdatedAt: now } })
+    void db.missionEnergy.put({ id: 1, current, max: missionEnergy.max, lastUpdatedAt: now })
+  },
+
   spendMissionEnergy: (levelId) => {
     // specs/014-banner-evento-especial (FR-006): resuelve tanto LEVELS como la specialStage de un EventBanner.
     const level = resolveLevel(levelId)
     if (!level) return false
 
-    // specs/013-escalado-capitulos-sets-tesoros (US2/FR-002/FR-003): costo por arco de acceso, o el base sin entrada.
-    const arc = findArcByLevelId(levelId)
-    const cost = (arc && level.energyCostByArc?.[arc.id]) ?? level.energyCost
+    const cost = getMissionEnergyCost(levelId)
 
     const { current, max, regenPerSecond } = get().missionEnergy
     if (current < cost) return false

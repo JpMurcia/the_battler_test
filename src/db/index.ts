@@ -85,11 +85,22 @@ export interface LevelProgressRow {
   completedAtTimestamp: number | null
 }
 
+/** specs/047 (data-model.md). Todo opcional: `resolveLobby` decide los valores por defecto. */
+export interface LobbyPreferences {
+  mode?: 'hero' | 'diorama'
+  heroCatId?: string
+  backdropId?: string
+  regionId?: string
+}
+
 export interface SettingsRow {
   id: 1 // fila única (singleton)
   musicVolume: number
   sfxVolume: number
   language: string
+  themeId?: string // specs/046: opcional, sin migración — las filas antiguas no lo tienen
+  lobby?: LobbyPreferences // specs/047: opcional, sin migración
+  seenScenes?: string[] // specs/048: opcional, sin migración
 }
 
 export interface TeamFormationRow {

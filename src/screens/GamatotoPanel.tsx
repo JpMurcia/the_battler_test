@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBrand } from '../theme/useBrand'
 import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs, isExpeditionReady } from '../data/gamatoto'
 import { useMetaStore } from '../state/useMetaStore'
 
@@ -12,6 +13,7 @@ function formatCountdown(totalMs: number): string {
 /** specs/034-gamatoto (US1/US3). Countdown en vivo con `setInterval(1000)` local — mismo patrón que
  * `EnergyRegenTimer` (specs/029) y `TreasureFestivalBanner` (specs/032), research.md Decisión 4. */
 export function GamatotoPanel() {
+  const { brand, text } = useBrand()
   const gamatotoExpedition = useMetaStore((state) => state.gamatotoExpedition)
   const gamatotoMaterials = useMetaStore((state) => state.gamatotoMaterials)
   const startGamatotoExpedition = useMetaStore((state) => state.startGamatotoExpedition)
@@ -30,7 +32,7 @@ export function GamatotoPanel() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-5)' }}>
-      <h1>Gamatoto</h1>
+      <h1>{text(brand.sections.expedition)}</h1>
       <span className="hud-chip">Materiales: {gamatotoMaterials}</span>
 
       {gamatotoExpedition && activeOption ? (

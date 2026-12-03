@@ -2,7 +2,7 @@
 
 Tower-defense 1D estilo *The Battle Cats*, 100% web nativo — sin backend, sin cuenta de jugador, progreso local vía IndexedDB.
 
-**Stack**: Vite + React 19 + TypeScript · Pixi.js (`@pixi/react`) para el render de combate en tiempo real: sprites reales por fotograma para 12 héroes y diseños procedurales de estilo cartoon para el resto (`specs/042`), con escala visual según el tamaño de pantalla (`specs/045`) · Zustand para estado · Dexie sobre IndexedDB para persistencia · Vitest para testing.
+**Stack**: Vite + React 19 + TypeScript · Pixi.js (`@pixi/react`) para el render de combate en tiempo real: personajes vectoriales propios animados por piezas para las 65 unidades (`specs/050`, `specs/043`), con escala visual según el tamaño de pantalla (`specs/045`) · Zustand para estado · Dexie sobre IndexedDB para persistencia · Vitest para testing.
 
 Las reglas de diseño y técnicas del proyecto están fijadas en [`.specify/memory/constitution.md`](.specify/memory/constitution.md). El desarrollo sigue Spec-Driven Development: cada feature no trivial pasa por `spec.md` → `plan.md` → `tasks.md` bajo [`specs/`](specs/) antes de escribirse en código.
 
@@ -31,8 +31,6 @@ Otros comandos disponibles (`package.json`):
 
 El progreso del jugador se guarda en IndexedDB del navegador (base `BattleCatsDB` vía Dexie, actualmente en versión 15 de esquema) — persiste entre recargas pero es local a ese navegador/perfil; borrar los datos del sitio reinicia el progreso.
 
-`scripts/copy-sprites.mjs` es un script manual de un solo uso (no corre en `dev`/`build`) que copia los frames `idle`/`attack` de los 12 héroes usados por `src/data/cats.ts` desde `assets-source/` hacia `public/sprites/`.
-
 `scripts/art/` contiene el **piloto de sprites con IA**, un conjunto de herramientas opcionales para producir arte. Ni el juego ni los tests las usan. Ver [`docs/art/investigacion-pipeline-sprites-n8n-comfyui.md`](docs/art/investigacion-pipeline-sprites-n8n-comfyui.md) § 7.
 - `comfy_piloto.py` genera candidatas en un ComfyUI local con Z-Image Turbo y las corrige con Qwen Image Edit.
 - `evaluar_venice.py` las puntúa con un modelo de visión de Venice. Primero mide en código el fondo, el margen, la ocupación y el contorno. Después aplica unos filtros eliminatorios y unos criterios puntuados, que están en `scripts/art/prompts/`. Por último ordena las aprobadas y propone las dos mejores.
@@ -44,12 +42,16 @@ Requieren el Python del entorno de ComfyUI y la variable de entorno `VENICE_API_
 
 ## Estado actual
 
-El proyecto tiene 44 specs completas bajo `specs/`: de la `001` a la `042`, la `044` y la `045`. La `043` (rig de recortes) tiene su número reservado y todavía no existe. Cada spec se construye sobre la anterior sin tocar sus capas ya cerradas. A 2026-11-17, `npx tsc -b` pasa sin errores y `npm test` está en verde (**62 archivos, 893 tests**). Todas las specs están completas, incluidas sus tareas de verificación manual en el navegador.
+El proyecto tiene 51 specs completas bajo `specs/`, de la `001` a la `051`. Cada spec se construye sobre la anterior sin tocar sus capas ya cerradas. A 2026-12-03, `npx tsc -b` pasa sin errores y `npm test` está en verde (**72 archivos, 1540 tests**). Todas las specs están completas, incluidas sus tareas de verificación manual en el navegador.
 
-Las tres últimas cambian solo cómo se ve la batalla, no las reglas:
+La `042`, la `044` y la `045` cambian solo cómo se ve la batalla, no las reglas:
 - `042` es el reskin cartoon de las unidades.
 - `044` añade las animaciones de evento.
 - `045` aplica la escala visual.
+
+La `046` sustituye la interfaz neón por tres temas intercambiables (`src/theme/`, en Ajustes) y reúne los nombres del juego en `src/theme/brandConfig.ts`.
+
+La [`047`](specs/047-lobby-mlbb-y-portada-animada/) (lobby y portada animada) añade el lobby por zonas con escena animada, la portada y el soporte vertical fuera de la batalla. La [`048`](specs/048-galeria-personajes-showcase/) (galería de personajes) añade la galería de aliados y enemigos, la ficha animada con poses y formas, Mejorar, relatos y escenas (estampa, cómic y animación) por nivel; sustituye a las guías de gatos y enemigos. La [`049`](specs/049-gacha-cinematico-y-mapa-pulido/) añade la apertura de cápsulas, el mapa con panel de etapa, la batalla en vertical con fichas y pausa, y el resultado con lo otorgado. La [`051`](specs/051-balance-progresion/) (balance) hace que el nivel mejore vida y daño, sube el tope a 30 tras el Capítulo 1, abre los talentos y reajusta las 48 etapas con una simulación ([informe](specs/051-balance-progresion/balance-report.md)). La [`043`](specs/043-rig-de-personajes/) (personajes por piezas) da dibujo propio a las 65 unidades, cinco tipos de cuerpo a los enemigos y una pieza visible a cada forma.
 
  Las specs `029` a `037` cerraron un backlog propio derivado de comparar el mockup de referencia y el manual técnico contra el estado real de `src/` tras `028` (ver nota de origen en `specs/029-pulido-batalla-hud/spec.md`); `037-tienda` fue, por diseño, la última spec de ese backlog. `038-catalogo-habilidades-avanzado` abre uno nuevo, retomando el catálogo de habilidades de `specs/015` justo donde ese spec dejó explícitamente pendiente ("candidato a una iteración futura") Golpe Letal, Killers de rasgo, Escudo e Invocar; `039-habilidades-control-defensa` continúa esa misma cola con Fortalecer, Esquivar, Sobrevivir y Retroceso, y `040-dinero-extra-inmunidades` la cierra por ahora con Dinero Extra y la inmunidad de unidades (jefes) a Golpe Letal, Killer y Retroceso. `041-cabezas-de-canon` aprovecha el desplazamiento de Retroceso de `039` para cerrar lo que `specs/035` dejó pendiente: las Cabezas de Cañón del Cuerpo Ototo. (El conteo de tests excluye `.claude/worktrees/`, copias antiguas del repo que la app de escritorio deja en disco y que `vite.config.ts` ya no recoge — antes inflaban la cifra a 77 archivos/776 tests.)
 
@@ -102,7 +104,7 @@ Las tres últimas cambian solo cómo se ve la batalla, no las reglas:
 
 ### Contenido de juego
 
-- **56 gatos jugables** en [`src/data/cats.ts`](src/data/cats.ts) (`CATS.length` es 59: incluye además 3 fichas de enemigo reutilizadas con el mismo tipo `Cat` para `EnemyGuideScreen`, nunca desplegables por el jugador): 12 de producción (cada uno con `spriteKey` propio `hero_1`…`hero_12` y sprites reales de idle/ataque en `public/sprites/`), 4 gatos semilla con diseño procedimental (`specs/022`), 4 exclusivos de gacha (`Legendario`/`Colaboración`, [`src/data/gachaUnits.ts`](src/data/gachaUnits.ts), sin sprite propio — usan el fallback `Graphics`, mezclados en `CATS` vía spread) y 14 del Capítulo 1 (`specs/027`: 10 Normal + 3 Especial + `cat-veterano`, sin sprite propio pero con diseño procedural propio desde `specs/028` — [`src/data/imperioCap1Design.ts`](src/data/imperioCap1Design.ts)); el resto son gatos del núcleo original/habilidades de combate/multigolpe-crítico previos a `specs/022`. Los gatos sin recompensa asignada de esas specs tempranas (y los 4 semilla) se otorgan al completar los arcos de saga (`specs/023`); los 4 de gacha solo se obtienen tirando en la Cápsula (`specs/024`); los 14 del Capítulo 1 se obtienen jugando sus etapas (`specs/027`); cada gato con Forma Verdadera puede además invertir Orbes/NP en Talentos (`specs/036`, panel en `UnitDetailPanel`).
+- **56 gatos jugables** en [`src/data/cats.ts`](src/data/cats.ts) (`CATS.length` es 59: incluye además 3 fichas de enemigo reutilizadas con el mismo tipo `Cat` para `EnemyGuideScreen`, nunca desplegables por el jugador): 12 de producción (cada uno con su gato por piezas en `src/game/cats`), 4 gatos semilla con diseño procedimental (`specs/022`), 4 exclusivos de gacha (`Legendario`/`Colaboración`, [`src/data/gachaUnits.ts`](src/data/gachaUnits.ts), sin sprite propio — usan el fallback `Graphics`, mezclados en `CATS` vía spread) y 14 del Capítulo 1 (`specs/027`: 10 Normal + 3 Especial + `cat-veterano`, sin sprite propio pero con diseño procedural propio desde `specs/028` — [`src/data/imperioCap1Design.ts`](src/data/imperioCap1Design.ts)); el resto son gatos del núcleo original/habilidades de combate/multigolpe-crítico previos a `specs/022`. Los gatos sin recompensa asignada de esas specs tempranas (y los 4 semilla) se otorgan al completar los arcos de saga (`specs/023`); los 4 de gacha solo se obtienen tirando en la Cápsula (`specs/024`); los 14 del Capítulo 1 se obtienen jugando sus etapas (`specs/027`); cada gato con Forma Verdadera puede además invertir Orbes/NP en Talentos (`specs/036`, panel en `UnitDetailPanel`).
 - **51 niveles** en [`src/data/levels.ts`](src/data/levels.ts) (3 fixture + 48 del Capítulo 1, `specs/027`), agrupados en **3 arcos de saga** ([`src/data/sagaArcs.ts`](src/data/sagaArcs.ts)), presentados como **mapa visual de nodos** conectados (`LevelSelectScreen`, `specs/023`), agrupados en pestañas por región con scroll vertical de altura dinámica desde `specs/028` (en vez de los 51 nodos amontonados en un único lienzo).
 - **Sets de tesoros** con bonificación pasiva ([`src/data/treasureSets.ts`](src/data/treasureSets.ts)) y **eventos especiales** con banner propio ([`src/data/events.ts`](src/data/events.ts)), representado como nodo de borde dorado en el mapa.
 - **3 objetos de batalla** seleccionables antes del combate ([`src/data/battleItems.ts`](src/data/battleItems.ts)): aceleración de velocidad, energía extra, radar de tesoro.
@@ -131,13 +133,12 @@ Las tres últimas cambian solo cómo se ve la batalla, no las reglas:
 
 ### Qué falta (próximas fases)
 
-No queda ninguna spec abierta: las 44 están completas y ningún `tasks.md` tiene tareas pendientes. Lo que sigue **no tiene spec todavía**. Los candidatos, ordenados por cercanía a lo ya construido, son estos:
+No queda ninguna spec abierta: las 51 están completas. Lo que sigue **no tiene spec todavía**. Los candidatos, ordenados por cercanía a lo ya construido, son estos:
 
 1. **Arte nuevo de los gatos.**
    - **Piloto de sprites con IA (en curso).** El filtro de Venice ya ha propuesto dos referencias para el Gato Básico (`piloto/ref/auto/elegidas/`, semillas 202 y 204), pero falta aprobar una.
-   - **Pasos siguientes:** generar las animaciones de reposo y ataque con Qwen Image Edit o Wan 2.2 y llevarlas a `public/sprites/`.
-   - **Specs previstas:** la `043`, rig de recortes con Marcha y Ataque por esqueleto, y la `046`, que sustituye los `hero_1`…`hero_12` por gatos (ver [`docs/art/investigacion-pipeline-arte-ia.md`](docs/art/investigacion-pipeline-arte-ia.md)).
-   - **Huecos de los sprites actuales:** los `hero_*` tienen mucho margen vacío en su fotograma, así que con la escala de la `045` se ven más pequeños que su caja.
+   - **Hecho sin IA:** la [`050`](specs/050-reemplazo-de-heroes/) dibuja las 12 unidades iniciales como gatos vectoriales por piezas. El piloto queda como opción para otras unidades.
+   - **Hecho sin IA:** la [`043`](specs/043-rig-de-personajes/) extiende las piezas a las 65 unidades y a sus formas.
 2. **Cola del catálogo de habilidades (`038`–`040`)** — con `TraitTargeting`, `Neutral`, `TraitResistance`, `MassiveDamage`, `TraitKiller`, `Shield`, `SummonOnDeath`, `Strengthen`, `Dodge`, `Survive`, `Knockback` y `ExtraMoney`, más los efectos `Curse`/`Weaken`/`Freeze`/`Slow` y los ataques `MultiHit`/`Critical`, quedan fuera unas 24 variantes del catálogo de referencia: Warp, Tóxico, Fuerte/Masivo/Resistente por rasgo adicionales, y las Killers de los demás rasgos (el motor ya las soporta: es solo contenido). Además, la ventana de evasión de Esquivar, el retroceso estándar por umbrales de vida, el valor de dinero propio de cada enemigo (que Dinero Extra multiplicaría) e inmunidades a más habilidades.
 3. **Calendario de eventos general (Fase 25 del plan técnico)** — eventos recurrentes (Meow Meow Day, eventos mensuales) más allá del banner único (`014`) y el Festival de Tesoros (`032`).
 4. **Contenido** — solo existe el Capítulo 1 de Imperio de los Gatos (`027`) y el nivel "Hacia el Futuro" (`011`); faltan los capítulos siguientes.
@@ -200,14 +201,14 @@ src/
 │   ├── animation.ts       # Funciones puras: Cat → VisualProfile, pose de animación por frame
 │   ├── eventAnimations.ts # Golpeado / Muerte / Aparición / Retroceso (specs/044)
 │   ├── motionPreference.ts # Lee «reducir movimiento» del sistema
-│   ├── spriteAssets.ts    # Manifest de rutas de textura idle/attack por spriteKey (hero_1..hero_12), con mipmaps
+│   ├── cats/              # Gatos por piezas: arte SVG, texturas compartidas, montaje, gestos y retratos
 │   ├── enemyEncounters.ts # Registro de enemigos vistos (alimenta EnemyGuideScreen)
 │   └── graphics/
 │       ├── unitFactory.ts # Texturas procedurales cartoon por (unidad, rol), a resolución 8
 │       ├── layout.ts      # Carril, suelo y getBattleVisualScale (specs/045)
 │       └── teamRing.ts / unitHpBar.ts / hitFlash.ts / baseTower.ts / teamColors.ts
 ├── data/
-│   ├── cats.ts             # Catálogo de gatos (stats + spriteKey)
+│   ├── cats.ts             # Catálogo de gatos (stats)
 │   ├── levels.ts           # Niveles (bases, energía, oleada enemiga, mapPosition en el mapa visual)
 │   ├── sagaArcs.ts         # Arcos de saga y agrupación de niveles
 │   ├── events.ts           # Eventos especiales / banners
@@ -277,7 +278,7 @@ Determinista y puro — `stepSimulation(state, deltaSeconds) → nextState`, sin
 ### Capa de render (`src/game/`)
 
 - `BattleStage.tsx`: monta el `<Application>` de Pixi (vía `@pixi/react`) y su `useTick` maestro llama a `useGameStore.getState().tick(deltaSeconds)` en cada frame. `BattleField` solo dispara `setState` de React (re-render) cuando cambia el **conjunto** de `instanceId`s activos (nace/muere una unidad) — nunca por su posición.
-- `UnitSprite.tsx`: por cada unidad activa, monta su sprite real (`spriteAssets.ts`, frames idle/attack por `spriteKey`) y en un `useTick` propio lee la unidad fresca directo de `useGameStore.getState()` por `instanceId` para mutar `position`/`scale`/frame vía `ref` — sin pasar por props ni re-render de React.
+- `UnitSprite.tsx`: por cada unidad activa, monta su gato por piezas (`cats/CatRig.ts`) o su diseño por código y en un `useTick` propio lee la unidad fresca directo de `useGameStore.getState()` por `instanceId` para mutar `position`/`scale`/frame vía `ref` — sin pasar por props ni re-render de React.
 - `DeathEchoSprite.tsx`: señal visual efímera al morir una unidad (specs/003 US3). Desde `specs/044` salta hacia su base, gira y se desvanece.
 - `eventAnimations.ts`: funciones puras para las reacciones Golpeado, Aparición y Retroceso y para la Muerte (`specs/044`). Con «reducir movimiento» activo no hay pulsos, y ninguna unidad destella más de 3 veces por segundo.
 - **Escala visual** (`specs/045`). El tamaño de mundo de cada unidad (`bodyWidth`/`bodyHeight`, que para el Gato Básico es 16×18,5 px) se multiplica al dibujarlo por `getBattleVisualScale(ancho, alto)`.
@@ -286,7 +287,7 @@ Determinista y puro — `stepSimulation(state, deltaSeconds) → nextState`, sin
   - **Qué no se escala:** las posiciones del carril, la colisión y los datos.
   - **Nitidez:** el `<Application>` se rasteriza a `devicePixelRatio` con `autoDensity`.
 - `animation.ts`: funciones puras — `getVisualProfile(cat)` deriva tamaño/ritmo de idle de los stats del gato; `getAnimationPose(...)` calcula la pose para un instante dado.
-- `spriteAssets.ts` / `graphics/unitFactory.ts`: manifest de texturas y construcción de `BattleUnit` a partir de `Cat` + contenido del nivel/evento activo.
+- `cats/catTextures.ts` / `graphics/unitFactory.ts`: texturas de los gatos por piezas y construcción de `BattleUnit` a partir de `Cat` + contenido del nivel/evento activo.
 
 ### Estado (Zustand)
 

@@ -134,12 +134,12 @@ describe('CATS — specs/040-dinero-extra-inmunidades', () => {
     expect(anchor?.abilities).toBeUndefined()
   })
 
-  it('FR-008: el jefe del Capítulo 1 es inmune a Golpe Letal, Killer y Retroceso y conserva el resto de sus datos', () => {
+  it('FR-008: el jefe del Capítulo 1 es inmune a Golpe Letal, Killer y Retroceso (vida y daño: specs/051)', () => {
     const boss = CATS.find((cat) => cat.id === 'enemy-la-mascara')
 
     expect(boss?.immuneAbilities).toEqual(['MassiveDamage', 'TraitKiller', 'Knockback'])
-    expect(boss?.hp).toBe(99999)
-    expect(boss?.damage).toBe(2000)
+    expect(boss?.hp).toBe(25000)
+    expect(boss?.damage).toBe(250)
   })
 
   it('FR-009: ningún otro gato del catálogo declara inmunidades a habilidades', () => {

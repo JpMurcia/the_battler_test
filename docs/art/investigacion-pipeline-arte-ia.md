@@ -326,7 +326,7 @@ La lógica de `getAnimationState` sigue leyendo `BattleUnit.state`; `Hit`, `Spaw
 | **043 Sistema de rig por plantillas** | `UnitArt`, `rigTemplates`, carga de atlas, respaldo procedural, extensión de `AnimationState`, desfase de reloj, reducido movimiento | 042 |
 | **044 Animaciones de evento** | Golpeado, Muerte nueva, Aparición, Retroceso (procedurales) | 043 |
 | **045 Pipeline de arte** (scripts, no juego) | S1–S8, QA, manifiesto | Biblia §8 |
-| **046 Reemplazo de héroes A** | Sustituir `hero_1..12` por gatos (R1 o R3) y conteo por unidad si se mantiene fotogramas | 043, 045 |
+| **050 Reemplazo de héroes A** (antes 046) | Sustituir `hero_1..12` por gatos (R1 o R3) y conteo por unidad si se mantiene fotogramas | 043, 045 |
 | **047 UI/UX** | Biblia §7, fondos, iconos, retratos | 045 |
 
 Dos tareas previas que **no** son specs de juego: completar la **biblia §8 (estándares de assets)** y resolver la **licencia del pack de fondos**.

@@ -10,10 +10,12 @@
 
 Todo lo que existe en el mundo del juego (unidades, enemigos, bases, terreno, atrezo) es de dibujos animados: contorno oscuro grueso y color plano. Todo lo que el jugador debe leer o decidir (equipo, vida, daño, rareza, estado de un nodo, botones) es neón: un color de la paleta `--bc-*` y, si necesita énfasis, un resplandor `--bc-glow-*`.
 
+> **Cambio 2026-12-03 (`specs/046`).** La interfaz deja de ser neón: sigue los temas de `src/theme/` (`--ui-*`) y la skill `ui-template-mlbb`. Donde esta biblia pida neón, paleta `--bc-*` o resplandor `--bc-glow-*` **para la interfaz**, prevalece el tema activo; el estado se distingue por color, borde e icono. Las reglas del mundo (contorno grueso, color plano, siluetas) no cambian.
+
 **Decisión de estilo (2026-10-10).** Se eligió «mundo cartoon con UI neón» entre tres vías: mundo neón geométrico, mundo cartoon con UI neón e híbrido acotado. Lo decidió el responsable del proyecto; el motivo no se registró.
 
 **Consecuencias asumidas.** Son deuda visual: esta sección las fija, pero no las resuelve.
-- Los 12 sprites actuales (`hero_1`…`hero_12`) ya hablan el idioma del mundo y son el patrón de referencia.
+- Las 65 unidades son personajes por piezas (`src/game/cats/`, specs/050 y 043): 46 gatos y 19 enemigos con cinco cuerpos (erguido, cuadrúpedo, reptante, flotante y alado). Los doce de la 050 siguen siendo el patrón de referencia.
 - 53 de 65 unidades (37 diseños procedurales y 16 cuerpos «cyber») se dibujan hoy con borde neón, visor y resplandor. Pasan a ser marcadores provisionales y deben adoptar contorno grueso y color plano. Eso exige cambiar código, así que irá en una spec.
 - La rejilla de suelo y el horizonte cian de `LaneBackground`, y la nebulosa de `.battle-stage`, dejan de ser el escenario de batalla (se define en la sección 6).
 - Lo que ya brilla bien se queda: la barra de vida con color de equipo, los destellos y números de daño dorados, los nodos del mapa y toda la UI.
@@ -95,7 +97,8 @@ El ánimo de cada estado se fija con **dos palancas**: la temperatura y el valor
 - **Contorno:** casi negro, equivalente a `--bc-bg-2` (`#0a0c14`).
 - **Relleno:** libre en matiz, pero **nunca más saturado ni más luminoso que el token de información del mismo matiz**. El neón es siempre lo más vivo de la escena.
 - **Valores espejo que se mantienen:** equipo aliado `0x22d3ee` = `--bc-cyan`, equipo enemigo `0xef4444` = `--bc-red`, impacto `0xfacc15` = `--bc-gold`.
-- **Deuda de color:** cuatro unidades usan *exactamente* un token de información como color de cuerpo: `cat-deidad` (dorado), `seed-cat-ranged` (cian), `seed-cat-titan` (rojo) y `enemy-saltarin-alado` (rosa). Deben bajar de saturación o de luminosidad. **Resuelta en la spec 042**, que además fija la regla verificable para colores nuevos de unidad: HSL S < 0,69 y L < 0,48, por debajo de los siete tokens (`tests/unit/data/unitDesigns.test.ts`).
+- **Colores:** los 65 principales son distintos y una prueba vigila sus límites (specs/043).
+- **Deuda de color:** (resuelta en specs/042) cuatro unidades usan *exactamente* un token de información como color de cuerpo: `cat-deidad` (dorado), `seed-cat-ranged` (cian), `seed-cat-titan` (rojo) y `enemy-saltarin-alado` (rosa). Deben bajar de saturación o de luminosidad. **Resuelta en la spec 042**, que además fija la regla verificable para colores nuevos de unidad: HSL S < 0,69 y L < 0,48, por debajo de los siete tokens (`tests/unit/data/unitDesigns.test.ts`).
 
 **Significado de cada color**
 
@@ -136,7 +139,7 @@ La rareza usa su propia escala de siete colores (`RARITY_TAG_CLASS` en `src/data
 
 | Nivel | Qué es | Regla |
 |---|---|---|
-| A. Sprite | gato cartoon animado por fotogramas (16 reposo + 12 ataque) | es el arte final |
+| A. Piezas | gato cartoon vectorial por piezas, animado por giros y desplazamientos (specs/050) | es el arte final |
 | B. Procedural | cuerpo plano generado por código: contorno `#0a0c14`, relleno plano de `primaryColor`, orejas (aliado) y un rasgo | marcador provisional **sin borde neón, sin visor, sin placas brillantes** |
 | C. Cuerpo cyber | el cuerpo actual con degradado, anillos, visor y propulsor | **se retira como apariencia**: las 16 unidades que lo usan migran a B. **Hecho en la spec 042** (el módulo `cyberUnitBody.ts` ya no existe; los 12 sprites tienen además respaldo B) |
 
@@ -145,7 +148,7 @@ La rareza usa su propia escala de siete colores (`RARITY_TAG_CLASS` en `src/data
 - `ProceduralDesign`: `primaryColor` único en todo el catálogo, `size` = `Cat.width`, un rasgo por unidad.
 
 **Evolución** (`Cat.evolutions`: Base → Evolucionada → Verdadera)
-- No cambian la masa base ni el color principal. Cada forma **añade una pieza de equipo que sobresale de la silueta** (p. ej. casco → casco con cresta → capa). Hoy el arte no distingue formas; es objetivo futuro.
+- No cambian la masa base ni el color principal. Cada forma **añade una pieza de equipo que sobresale de la silueta** (p. ej. casco → casco con cresta → capa). Implementado en specs/043 (`catForms.ts`): la verdadera conserva la pieza de la segunda y suma la suya.
 
 **Rareza**
 - La rareza vive solo en la capa de información: etiqueta con color, marco de tarjeta y revelado de gacha. **El cuerpo en el mundo no lleva brillo ni aura por rareza.**

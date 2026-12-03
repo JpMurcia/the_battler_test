@@ -1,0 +1,328 @@
+/* specs/049: mapa de etapas. Colores del tema (--ui-*); espaciado y texto de theme.css. */
+.map-screen {
+  padding: max(var(--bc-space-4), env(safe-area-inset-top)) max(var(--bc-space-6), env(safe-area-inset-right)) max(var(--bc-space-4), env(safe-area-inset-bottom)) max(var(--bc-space-6), env(safe-area-inset-left));
+}
+
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bc-space-3);
+}
+
+.map-head h1 {
+  margin-right: auto;
+}
+
+.map-head .hud-chip {
+  font-size: var(--bc-text-sm);
+}
+
+.map-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--bc-space-4);
+}
+
+.region-tabs {
+  display: flex;
+  gap: var(--bc-space-3);
+  flex-wrap: wrap;
+}
+
+.region-tab {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-2) var(--bc-space-6);
+  border: var(--ui-border-w) solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-elevated);
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-bold) var(--bc-text-sm)/1.2 var(--ui-font-body);
+  cursor: pointer;
+}
+
+.region-tab--active {
+  background: var(--ui-text-primary);
+  color: var(--ui-surface-elevated);
+}
+
+.region-tab.stage-node--event {
+  border: 2px solid var(--ui-accent-gold);
+}
+
+.stage-map {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  border: var(--ui-border-w) solid var(--ui-border-accent);
+  border-radius: var(--ui-radius);
+}
+
+.stage-map__frame {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.stage-map__canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-map__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-map__link {
+  fill: none;
+  stroke: var(--ui-surface-elevated);
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.stage-map__link--edge {
+  stroke: var(--ui-line);
+  stroke-width: 14px;
+}
+
+.stage-map__link--open {
+  stroke: var(--ui-accent-gold);
+}
+
+.stage-map .stage-node {
+  position: absolute;
+  z-index: var(--bc-z-raised);
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 3px solid var(--ui-line);
+  border-radius: 50%;
+  background: var(--ui-surface-elevated);
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-black) var(--bc-text-md)/1 var(--ui-font-body);
+  cursor: pointer;
+  transition: transform var(--bc-duration-fast) var(--bc-ease-standard);
+}
+
+.stage-map .stage-node:hover,
+.stage-map .stage-node[aria-pressed='true'] {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.stage-map .stage-node:focus-visible {
+  outline: 3px solid var(--ui-accent-info);
+  outline-offset: 3px;
+}
+
+.stage-map .stage-node--completed {
+  box-shadow: inset 0 0 0 var(--bc-space-1) var(--ui-accent-success);
+}
+
+.stage-map .stage-node--locked {
+  border-style: dashed;
+  border-color: var(--ui-border-strong);
+  color: var(--ui-text-secondary);
+}
+
+.stage-map .stage-node--boss {
+  border-radius: var(--ui-radius);
+}
+
+.stage-map .stage-node--current {
+  background: var(--ui-cta-grad);
+  color: var(--ui-cta-text);
+}
+
+.stage-node__badge {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  border-radius: 50%;
+  background: var(--ui-accent-success);
+  color: var(--ui-text-on-accent);
+  stroke-width: 3;
+}
+
+.stage-node__flag {
+  position: absolute;
+  top: -22px;
+  left: 16px;
+  color: var(--ui-line);
+  fill: var(--ui-accent-gold);
+}
+
+/* — detalle de etapa — */
+.stage-detail-panel {
+  width: min(320px, 44%);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bc-space-4);
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--bc-space-5);
+  border: var(--ui-border-w) solid var(--ui-border-accent);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-elevated);
+  color: var(--ui-text-primary);
+  outline: none;
+}
+
+.stage-detail-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bc-space-3);
+}
+
+.stage-detail-panel__title {
+  align-self: center;
+  font: var(--bc-weight-bold) var(--bc-text-md)/1.2 var(--ui-font-display);
+}
+
+.stage-detail-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--bc-space-3);
+}
+
+.stage-detail-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-6);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-detail-panel__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+}
+
+.screen .stage-detail-panel h2 {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-sm);
+}
+
+.stage-rewards,
+.stage-enemies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-3) var(--bc-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--bc-text-sm);
+}
+
+.stage-rewards li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+}
+
+.stage-rewards__cat,
+.stage-enemies li {
+  position: relative;
+  width: 44px;
+  height: 40px;
+}
+
+.stage-enemies li {
+  border-radius: var(--ui-radius);
+  background: var(--ui-tint-strong);
+}
+
+.entry-note {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  margin: 0;
+  color: var(--ui-text-primary);
+  font-size: var(--bc-text-sm);
+  font-weight: var(--bc-weight-semibold);
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .map-body {
+    flex-direction: column;
+  }
+
+  .stage-detail-panel {
+    width: auto;
+    max-height: 54%;
+  }
+}
+
+@media (max-height: 430px) {
+  .map-screen {
+    gap: var(--bc-space-3);
+  }
+
+  .stage-detail-panel {
+    gap: var(--bc-space-2);
+    padding: var(--bc-space-4);
+  }
+}
+
+@media (max-width: 700px) {
+  .region-tab {
+    padding: var(--bc-space-2) var(--bc-space-4);
+  }
+
+  .region-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .region-tab {
+    flex: none;
+    max-width: 62vw;
+  }
+
+  .map-festival strong {
+    display: none;
+  }
+}
+
+/* Con muy poca altura, abrir una etapa cede la fila de sagas al panel. */
+@media (max-height: 430px) {
+  .map-screen:has(.stage-detail-panel) .region-tabs {
+    display: none;
+  }
+}
+
+@media (max-height: 340px) {
+  .map-festival {
+    display: none;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 480px) {
+  .map-screen:has(.stage-detail-panel) .map-festival,
+  .map-screen:has(.stage-detail-panel) .region-tabs {
+    display: none;
+  }
+
+  .stage-detail-panel {
+    max-height: 64%;
+  }
+}

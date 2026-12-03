@@ -31,3 +31,6 @@ export type PanelId =
   | 'OtotoCorps'
   /** specs/037-tienda. */
   | 'Shop'
+  /** specs/047-lobby-mlbb-y-portada-animada. */
+  | 'Prep'
+  | 'LobbySettings'

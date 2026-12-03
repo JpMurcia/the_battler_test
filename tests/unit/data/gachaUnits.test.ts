@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { GACHA_UNITS } from '../../../src/data/gachaUnits'
+import { resolveUnitDesign } from '../../../src/data/unitDesigns'
 
 // specs/024-sistema-gacha (FR-013, US5). Auditoría de los 4 gatos gacha-exclusivos: Constitución § III (nunca
-// estático — sin spriteKey, caen en el fallback Graphics animado) y § IV (stats en datos, no hardcodeadas).
+// estático — sin arte por piezas, usan su diseño por código animado) y § IV (stats en datos, no hardcodeadas).
 describe('GACHA_UNITS', () => {
   it('tiene exactamente 2 Legendario y 2 Colaboración', () => {
     const rarities = GACHA_UNITS.map((cat) => cat.rarity)
@@ -10,9 +11,9 @@ describe('GACHA_UNITS', () => {
     expect(rarities.filter((rarity) => rarity === 'Colaboración')).toHaveLength(2)
   })
 
-  it('ninguna unidad declara spriteKey (research.md Decisión 2 — fallback Graphics genérico)', () => {
+  it('ninguna unidad tiene arte por piezas: todas tienen su diseño por código', () => {
     for (const cat of GACHA_UNITS) {
-      expect(cat.spriteKey).toBeUndefined()
+      expect(resolveUnitDesign(cat.id), cat.id).toBeDefined()
     }
   })
 
