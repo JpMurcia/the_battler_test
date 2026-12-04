@@ -1,5 +1,9 @@
+import type { CSSProperties } from 'react'
 import type { ClassificationType } from '../../engine/types'
+import { useTranslation } from '../../i18n/useTranslation'
 import { useBrand } from '../../theme/useBrand'
+import { RarityBadge } from '../heroes/heroIcons'
+import { rarityColor } from '../heroes/heroTypes'
 import { RARITY_TAG_CLASS, type RarityType } from '../../data/cats'
 import { EMPTY_CAT_FILTER, type CatFilterAbility, type CatFilterState } from '../../data/catFilter'
 
@@ -20,65 +24,46 @@ interface CatFilterControlsProps {
 }
 
 export function CatFilterControls({ filter, onChange, sortByLevel, onToggleSort }: CatFilterControlsProps) {
+  const { t } = useTranslation()
   const { rarity: rarityLabel } = useBrand()
   const toggleRarity = (rarity: RarityType) => {
     const rarities = filter.rarities.includes(rarity) ? filter.rarities.filter((r) => r !== rarity) : [...filter.rarities, rarity]
     onChange({ ...filter, rarities })
   }
 
+  const select = (label: string, value: string, options: { value: string; label: string }[], pick: (value: string) => void) => (
+    <select aria-label={label} value={value} onChange={(event) => pick(event.target.value)}>
+      <option value="">{label}</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  )
+
   return (
-    <div className="glass-panel cat-filter" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-4)' }}>
-      <div style={{ display: 'flex', gap: 'var(--bc-space-3)', flexWrap: 'wrap' }}>
+    <div className="hero-filters lobby-glass">
+      <div className="hero-filters__chips">
         {ALL_RARITIES.map((rarity) => (
-          <label key={rarity} style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-2)', cursor: 'pointer' }}>
-            <input type="checkbox" checked={filter.rarities.includes(rarity)} onChange={() => toggleRarity(rarity)} />
+          <label key={rarity} className="hero-chip filter-chip" style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
+            <input className="sr-only" type="checkbox" checked={filter.rarities.includes(rarity)} onChange={() => toggleRarity(rarity)} />
+            <RarityBadge rarity={rarity} />
             {rarityLabel(rarity)}
           </label>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 'var(--bc-space-5)', flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-2)' }}>
-          Rasgo objetivo
-          <select
-            aria-label="Rasgo objetivo"
-            value={filter.trait ?? ''}
-            onChange={(event) => onChange({ ...filter, trait: (event.target.value || null) as ClassificationType | null })}
-          >
-            <option value="">(cualquiera)</option>
-            {ALL_TRAITS.map((trait) => (
-              <option key={trait} value={trait}>
-                {trait}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-2)' }}>
-          Habilidad
-          <select
-            aria-label="Habilidad"
-            value={filter.ability ?? ''}
-            onChange={(event) => onChange({ ...filter, ability: (event.target.value || null) as CatFilterAbility | null })}
-          >
-            <option value="">(cualquiera)</option>
-            {ALL_ABILITIES.map((ability) => (
-              <option key={ability} value={ability}>
-                {ability}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => onChange({ ...filter, mode: filter.mode === 'AND' ? 'OR' : 'AND' })}
-        >
+      <div className="hero-filters__row">
+        {select('Rasgo objetivo', filter.trait ?? '', ALL_TRAITS.map((trait) => ({ value: trait, label: t(`trait.${trait}`) })), (value) => onChange({ ...filter, trait: (value || null) as ClassificationType | null }))}
+        {select('Habilidad', filter.ability ?? '', ALL_ABILITIES.map((ability) => ({ value: ability, label: t(`ability.${ability}`) })), (value) => onChange({ ...filter, ability: (value || null) as CatFilterAbility | null }))}
+        <button type="button" className="btn" onClick={() => onChange({ ...filter, mode: filter.mode === 'AND' ? 'OR' : 'AND' })}>
           Modo: {filter.mode === 'AND' ? 'Y (ambos)' : 'O (cualquiera)'}
         </button>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--bc-space-2)', cursor: 'pointer' }}>
-          <input type="checkbox" checked={sortByLevel} onChange={onToggleSort} />
+        <label className="hero-chip filter-chip">
+          <input className="sr-only" type="checkbox" checked={sortByLevel} onChange={onToggleSort} />
           Ordenar por nivel
         </label>
-        <button type="button" className="btn btn-ghost" onClick={() => onChange(EMPTY_CAT_FILTER)}>
+        <button type="button" className="btn" onClick={() => onChange(EMPTY_CAT_FILTER)}>
           Limpiar filtro
         </button>
       </div>

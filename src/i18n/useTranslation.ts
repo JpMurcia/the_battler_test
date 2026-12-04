@@ -14,5 +14,5 @@ export function useLocale(): Locale {
 export function useTranslation() {
   const locale = useLocale()
 
-  return { t: (key: TranslationKey) => translate(translations, key, locale) }
+  return { locale, t: (key: TranslationKey) => translate(translations, key, locale) }
 }

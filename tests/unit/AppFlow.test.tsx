@@ -64,9 +64,9 @@ describe('Flujo de navegación completo (spec.md US3)', () => {
 
     // Equipo (panel superpuesto sobre Mejorar, specs/026-navegacion-hub-mockup FR-013) vuelve a mostrar
     // Mejorar al cerrarse, y desde ahí de regreso al Hub.
-    fireEvent.click(screen.getByRole('button', { name: /Volver/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar Equipar' }))
     expect(await screen.findByRole('heading', { name: 'Base' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Volver/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar Mejorar' }))
     expect(await screen.findByRole('heading', { name: 'Base de Gatos' })).toBeInTheDocument()
 
     // 4. Hub → Selección de Nivel: el nivel de demostración semilla está disponible (FR-002, research.md Decisión 3).

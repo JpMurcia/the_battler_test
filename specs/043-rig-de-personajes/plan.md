@@ -46,4 +46,4 @@ El suavizado múltiple (MSAA) del lienzo costaba más que los personajes, cuyas 
 
 Sin ese cambio, las piezas siguen costando más que las figuras (enemigos 1–10 sin MSAA: 14,8 → 17,5 ms). Con GPU de escritorio y MSAA activo: 0,16 → 0,20 ms (aliados) y 0,21 → 0,23 ms (enemigos), de 16,7 disponibles; ahí el porcentaje pasa del 5 %, así que FR-014 no se cumple en términos relativos; son centésimas de milisegundo y el autor aceptó la excepción el 2026-12-03.
 
-Código de personajes: 40 KB comprimido, sin imágenes nuevas. Sin medir en un móvil real.
+Código de personajes: 40 KB comprimido, sin imágenes nuevas. Probado en un móvil real por el autor el 2026-12-03 («funciona bien»), sin medir milisegundos.

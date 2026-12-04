@@ -1,38 +1,68 @@
-import { useEffect } from 'react'
-import { useBrand } from '../theme/useBrand'
+import { useEffect, useState } from 'react'
 import { NEWS_ENTRIES } from '../data/news'
+import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
+import { useBrand } from '../theme/useBrand'
+import type { PanelId } from '../types/screen'
+import { UiIcon, type UiIconName } from './lobby/UiIcon'
+import './shared/sheets.css'
+import './shared/panels.css'
 
-/** specs/026-navegacion-hub-mockup (FR-008/FR-009). Lista NEWS_ENTRIES (más reciente primero) y marca todas
- * como leídas al montar — `markNewsRead` ya es idempotente, sin necesidad de filtrar aquí. */
-export function NewsPanel() {
+/** Ilustración y destino de cada noticia; las demás usan el periódico. */
+const LOOK: Record<string, { icon: UiIconName; tile: string; panel?: PanelId }> = {
+  'news-cat-combos': { icon: 'prep', tile: 'sky', panel: 'Equip' },
+  'news-gacha': { icon: 'capsule', tile: 'lilac', panel: 'Gacha' },
+  'news-mapa-etapas': { icon: 'flag', tile: 'straw' },
+  'news-reskin-cyber-modern': { icon: 'photo', tile: 'water' },
+}
+const SORTED = [...NEWS_ENTRIES].sort((a, b) => (a.date < b.date ? 1 : -1))
+
+/** specs/026-navegacion-hub-mockup (FR-008/FR-009), rehecha en specs/053. La más reciente va destacada; todas quedan
+ * leídas al montar, pero la marca de novedad se mantiene mientras el panel está abierto. */
+export function NewsPanel({ onOpen }: { onOpen?: (id: PanelId) => void }) {
+  const { t, locale } = useTranslation()
   const { fill } = useBrand()
   const markNewsRead = useMetaStore((state) => state.markNewsRead)
-
-  const sorted = [...NEWS_ENTRIES].sort((a, b) => (a.date < b.date ? 1 : -1))
+  const [unread] = useState(() => {
+    const read = useMetaStore.getState().readNewsIds
+    return new Set(SORTED.filter(({ id }) => !read.includes(id)).map(({ id }) => id))
+  })
 
   useEffect(() => {
-    for (const entry of sorted) {
-      void markNewsRead(entry.id)
-    }
-    // Solo al montar (FR-009) — `sorted`/`markNewsRead` son estables entre renders de este panel.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    for (const { id } of SORTED) void markNewsRead(id)
+  }, [markNewsRead])
 
   return (
-    <div className="screen-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-5)' }}>
+    <div className="sheet">
       <h1>Buzón de Noticias</h1>
-      <ul className="list-card">
-        {sorted.map((entry) => (
-          <li key={entry.id} className="list-card__row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--bc-space-2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-              <span className="list-card__title">{fill(entry.title)}</span>
-              <span className="list-card__meta">{entry.date}</span>
-            </div>
-            <p style={{ margin: 0 }}>{fill(entry.body)}</p>
-          </li>
-        ))}
-      </ul>
+      <div className="sheet__body">
+        <ul className="news">
+          {SORTED.map((entry, index) => {
+            const look = LOOK[entry.id] ?? { icon: 'news' as const, tile: 'peach' }
+            const panel = look.panel
+            return (
+              <li key={entry.id} className={`news__entry${index === 0 ? ' news__entry--lead' : ''}`}>
+                <span className={`tile tile--${look.tile}`}>
+                  <UiIcon name={look.icon} size={index === 0 ? 112 : 64} />
+                </span>
+                <div>
+                  <p className="inline sheet__dim">
+                    <time dateTime={entry.date}>{new Date(`${entry.date}T00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+                    {unread.has(entry.id) && <em className="news__new">{t('news.new')}</em>}
+                  </p>
+                  <h2>{fill(entry.title)}</h2>
+                  <p>{fill(entry.body)}</p>
+                  {onOpen && panel && (
+                    <button className="btn" onClick={() => onOpen(panel)} aria-label={`${t('news.open')}: ${fill(entry.title)}`}>
+                      {t('news.open')}
+                    </button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </div>
   )
 }

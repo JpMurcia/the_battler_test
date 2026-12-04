@@ -1,6 +1,6 @@
-import { ArrowUpCircle, BookOpen, ChartColumn, ImageIcon, Images, Lock, Star, type LucideIcon } from 'lucide-react'
+import { ImageIcon } from 'lucide-react'
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { CATS, RARITY_TAG_CLASS, type EvolutionStage } from '../../data/cats'
+import { CATS, type EvolutionStage } from '../../data/cats'
 import { countNewScenes, getPresentation, scenesOpenedAt, type PresentationScene } from '../../data/unitPresentation'
 import { BACKDROP_IDS } from '../../game/lobby/backdrops'
 import { canRenderStage } from '../../game/lobby/canRenderStage'
@@ -12,8 +12,10 @@ import { useTheme } from '../../theme/useTheme'
 import { ComicViewer } from '../heroes/ComicViewer'
 import { ExtrasTab, GalleryTab, StatsTab, StoryTab } from '../heroes/HeroTabs'
 import { FORM_ORDER, formsOf, rarityColor, type HeroSide } from '../heroes/heroTypes'
+import { RarityBadge } from '../heroes/heroIcons'
 import { UpgradeView } from '../heroes/UpgradeView'
 import { useUpgrade } from '../heroes/useUpgrade'
+import { UiIcon, type UiIconName } from '../lobby/UiIcon'
 import { useLobby } from '../lobby/useLobby'
 import { LazyStage } from './LazyStage'
 import { PanelOverlay } from './PanelOverlay'
@@ -27,11 +29,11 @@ import '../heroes/heroes.css'
  */
 
 type TabId = 'stats' | 'story' | 'gallery' | 'extras'
-const TABS: { id: TabId; icon: LucideIcon }[] = [
-  { id: 'stats', icon: ChartColumn },
-  { id: 'story', icon: BookOpen },
-  { id: 'gallery', icon: Images },
-  { id: 'extras', icon: Star },
+const TABS: { id: TabId; icon: UiIconName }[] = [
+  { id: 'stats', icon: 'chart' },
+  { id: 'story', icon: 'book' },
+  { id: 'gallery', icon: 'photo' },
+  { id: 'extras', icon: 'star' },
 ]
 const POSES: ShowcasePoseName[] = ['idle', 'attack', 'hit', 'spawn']
 const NO_SCENES: string[] = []
@@ -138,7 +140,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
   const rarityLabel = isAlly && cat.rarity ? rarity(cat.rarity) : null
 
   return (
-    <PanelOverlay full labelledBy={cat.name} onClose={onClose}>
+    <PanelOverlay page labelledBy={cat.name} onClose={onClose}>
       <LazyStage
         scene={{ kind: 'showcase', catId: cat.id, role: side, form: FORM_ORDER.indexOf(form), hueShift }}
         backdropId={backdropId}
@@ -151,7 +153,12 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
       <div className="hero-sheet" style={{ '--hero-rarity': isAlly ? rarityColor(cat.rarity) : 'var(--ui-accent-danger)' } as CSSProperties}>
         <header className="hero-sheet__head">
           <h2>{cat.name}</h2>
-          {rarityLabel && cat.rarity && <span className={`tag ${RARITY_TAG_CLASS[cat.rarity]}`}>{rarityLabel}</span>}
+          {rarityLabel && cat.rarity && (
+            <span className="hero-sheet__rarity">
+              <RarityBadge rarity={cat.rarity} />
+              {rarityLabel}
+            </span>
+          )}
           {isAlly && (
             <div className="hero-sheet__actions">
               <button className="btn" disabled={lobby.mode === 'hero' && lobby.heroCatId === cat.id} onClick={() => saveLobby({ heroCatId: cat.id, mode: 'hero' })}>
@@ -196,15 +203,19 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
                 return (
                   <button
                     key={id}
-                    className={`btn hero-form${form === id ? ' btn-primary' : ''}`}
+                    className={`hero-form${form === id ? ' hero-form--on' : ''}`}
                     aria-pressed={open ? form === id : undefined}
                     aria-label={open ? name : `${name}, ${t('hero.formLocked')}`}
                     onClick={() => (open ? setForm(id) : openUpgrade())}
                   >
-                    <span className={open ? undefined : 'hero-silhouette'}>
+                    <span className={open ? 'hero-form__art' : 'hero-form__art hero-silhouette'}>
                       <UnitPortrait catId={cat.id} role="ally" form={id} />
                     </span>
-                    {!open && <Lock size={14} aria-hidden="true" />}
+                    {!open && (
+                      <span className="hero-form__lock">
+                        <UiIcon name="lock" size={26} />
+                      </span>
+                    )}
                     {name}
                   </button>
                 )
@@ -215,7 +226,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
 
         <section className="hero-info lobby-glass">
           <div className="hero-tabs" role="tablist" aria-label={cat.name} onKeyDown={handleTabKeys}>
-            {TABS.map(({ id, icon: Icon }) => {
+            {TABS.map(({ id, icon }) => {
               const selected = !upgrading && tab === id
               return (
                 <button
@@ -230,7 +241,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
                   tabIndex={tab === id ? 0 : -1}
                   onClick={() => show(id)}
                 >
-                  <Icon size={20} aria-hidden="true" />
+                  <UiIcon name={icon} size={28} />
                   <span>{t(`hero.tab.${id}`)}</span>
                   {id === 'gallery' && newScenes > 0 && (
                     <span className="hub-dock__badge">
@@ -266,7 +277,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
             ) : (
               <button className="lobby-cta hero-cta" onClick={openUpgrade}>
                 <span>
-                  {ready && <ArrowUpCircle size={20} aria-hidden="true" />} {t('hero.upgrade')}
+                  <UiIcon name="up" size={26} /> {t('hero.upgrade')}
                 </span>
                 <small>{ready ? t('hero.upgradeReady') : `${t('heroes.level')} ${upgrade.level}`}</small>
               </button>

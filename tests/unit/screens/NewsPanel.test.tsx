@@ -16,7 +16,7 @@ describe('NewsPanel (specs/026-navegacion-hub-mockup, FR-008/FR-009)', () => {
     const sortedByDateDesc = [...NEWS_ENTRIES].sort((a, b) => (a.date < b.date ? 1 : -1))
     for (const entry of sortedByDateDesc) {
       expect(screen.getByText(entry.title)).toBeInTheDocument()
-      expect(screen.getByText(entry.date)).toBeInTheDocument()
+      expect(document.querySelector(`time[datetime="${entry.date}"]`)).not.toBeNull()
       expect(screen.getByText(entry.body)).toBeInTheDocument()
     }
     expect(titles[0]).toContain(sortedByDateDesc[0].title)

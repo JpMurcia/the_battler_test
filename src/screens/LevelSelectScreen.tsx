@@ -208,8 +208,8 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
       </div>
 
       {showTreasures && (
-        <PanelOverlay labelledBy="Menú de Tesoros" onClose={() => setShowTreasures(false)}>
-          <TreasureMenuScreen onNavigate={() => setShowTreasures(false)} />
+        <PanelOverlay labelledBy="Menú de Tesoros" onClose={() => setShowTreasures(false)} wide>
+          <TreasureMenuScreen />
         </PanelOverlay>
       )}
     </main>

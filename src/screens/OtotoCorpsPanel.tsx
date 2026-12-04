@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
-import { useBrand } from '../theme/useBrand'
-import type { ClassificationType, EffectType } from '../engine/types'
+import { useState } from 'react'
 import {
   CANNON_HEAD_LABELS,
   CANNON_HEAD_OPTIONS,
   OTOTO_BUILDINGS,
   getConstructionRemainingMs,
-  isConstructionReady,
   type CannonHeadEffect,
   type OtotoBuildingId,
 } from '../data/ototoCorps'
+import type { ClassificationType, EffectType } from '../engine/types'
+import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
+import { useBrand } from '../theme/useBrand'
+import { UiIcon, type UiIconName } from './lobby/UiIcon'
+import { formatDuration } from './shared/formatDuration'
+import { useNow } from './shared/useNow'
+import './shared/sheets.css'
+import './shared/panels.css'
 
 const TRAIT_OPTIONS: ClassificationType[] = ['Red', 'Floating', 'Black', 'Angel', 'Alien', 'Zombie', 'Relic', 'Traitless']
 const DEBUFF_OPTIONS: EffectType[] = ['Weaken', 'Freeze', 'Slow', 'Curse']
@@ -21,97 +26,103 @@ const OPTIONS_BY_BUILDING: Record<OtotoBuildingId, string[]> = {
   style: DEBUFF_OPTIONS,
   cannonHead: CANNON_HEAD_OPTIONS,
 }
-
-/** Texto de una elección: la Cabeza de Cañón se muestra en español; Base y Estilo, como hasta ahora. */
-function describeChoice(building: OtotoBuildingId, choice: string): string {
-  return building === 'cannonHead' ? CANNON_HEAD_LABELS[choice as CannonHeadEffect] ?? choice : choice
+const LOOK: Record<OtotoBuildingId, { icon: UiIconName; tile: string }> = {
+  foundation: { icon: 'brick', tile: 'peach' },
+  style: { icon: 'prep', tile: 'sky' },
+  cannonHead: { icon: 'cannon', tile: 'lilac' },
 }
 
-function formatCountdown(totalMs: number): string {
-  const totalSeconds = Math.max(0, Math.ceil(totalMs / 1000))
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-/** specs/035-ototo-corps (US1/US2). Mismo patrón de countdown que `GamatotoPanel` (specs/034). */
+/** specs/035-ototo-corps (US1/US2), rehecha en specs/053. */
 export function OtotoCorpsPanel() {
+  const { t } = useTranslation()
   const { brand, text } = useBrand()
-  const ototoConstruction = useMetaStore((state) => state.ototoConstruction)
-  const ototoBuildings = useMetaStore((state) => state.ototoBuildings)
-  const gamatotoMaterials = useMetaStore((state) => state.gamatotoMaterials)
-  const startOtotoConstruction = useMetaStore((state) => state.startOtotoConstruction)
-  const claimOtotoConstruction = useMetaStore((state) => state.claimOtotoConstruction)
+  const construction = useMetaStore((state) => state.ototoConstruction)
+  const buildings = useMetaStore((state) => state.ototoBuildings)
+  const materials = useMetaStore((state) => state.gamatotoMaterials)
+  const start = useMetaStore((state) => state.startOtotoConstruction)
+  const claim = useMetaStore((state) => state.claimOtotoConstruction)
   const [choices, setChoices] = useState<Record<OtotoBuildingId, string>>({
     foundation: TRAIT_OPTIONS[0],
     style: DEBUFF_OPTIONS[0],
     cannonHead: CANNON_HEAD_OPTIONS[0],
   })
-  const [, setTick] = useState(0)
+  const now = useNow()
 
-  useEffect(() => {
-    const id = setInterval(() => setTick((value) => value + 1), 1000)
-    return () => clearInterval(id)
-  }, [])
-
-  const activeDefinition = ototoConstruction ? OTOTO_BUILDINGS.find((def) => def.id === ototoConstruction.building) : undefined
-  const ready = ototoConstruction && activeDefinition ? isConstructionReady(ototoConstruction, activeDefinition, Date.now()) : false
+  const describe = (building: OtotoBuildingId, choice: string): string => {
+    if (building === 'cannonHead') return CANNON_HEAD_LABELS[choice as CannonHeadEffect] ?? choice
+    return building === 'foundation' ? t(`trait.${choice as ClassificationType}`) : t(`ability.${choice as EffectType}`)
+  }
+  const active = construction ? OTOTO_BUILDINGS.find(({ id }) => id === construction.building) : undefined
+  const remainingMs = construction && active ? getConstructionRemainingMs(construction, active, now) : 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-5)' }}>
+    <div className="sheet">
       <h1>{text(brand.sections.workshop)}</h1>
-      <span className="hud-chip">Materiales: {gamatotoMaterials}</span>
-
-      {ototoConstruction && activeDefinition ? (
-        <div className="glass-panel">
-          <p>
-            {activeDefinition.name} — {describeChoice(activeDefinition.id, ototoConstruction.choice)}
-          </p>
-          {ready ? (
-            <button className="btn btn-primary" onClick={() => claimOtotoConstruction()}>
-              Reclamar
-            </button>
-          ) : (
-            <p>Tiempo restante: {formatCountdown(getConstructionRemainingMs(ototoConstruction, activeDefinition, Date.now()))}</p>
-          )}
-        </div>
-      ) : (
-        <ul className="list-card">
-          {OTOTO_BUILDINGS.map((definition) => {
-            const options = OPTIONS_BY_BUILDING[definition.id]
-            const currentBuilt = ototoBuildings[definition.id]
-            const disabled = gamatotoMaterials < definition.materialsCost
-            return (
-              <li key={definition.id} className="list-card__row">
-                <div className="list-card__main">
-                  <span className="list-card__title">{definition.name}</span>
-                  <span className="list-card__meta">
-                    {definition.materialsCost} materiales{currentBuilt ? ` — actual: ${describeChoice(definition.id, currentBuilt)}` : ''}
-                  </span>
-                </div>
-                <select
-                  aria-label={`Elegir para ${definition.name}`}
-                  value={choices[definition.id]}
-                  onChange={(event) => setChoices((current) => ({ ...current, [definition.id]: event.target.value }))}
-                >
-                  {options.map((option) => (
-                    <option key={option} value={option}>
-                      {describeChoice(definition.id, option)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="btn btn-primary"
-                  disabled={disabled}
-                  onClick={() => startOtotoConstruction(definition.id, choices[definition.id])}
-                >
-                  Construir
+      <div className="sheet__body">
+        <p className="sheet__wallet">
+          <UiIcon name="brick" size={24} /> {t('panel.materials')}: {materials}
+        </p>
+        {construction && active ? (
+          <section className="ribbon">
+            <span className={`tile tile--${LOOK[active.id].tile}`}>
+              <UiIcon name={LOOK[active.id].icon} size={72} />
+            </span>
+            <div>
+              <h2>
+                {active.name} — {describe(active.id, construction.choice)}
+              </h2>
+              <span className="lobby-bar" aria-hidden="true">
+                <i style={{ width: `${(1 - remainingMs / active.durationMs) * 100}%` }} />
+              </span>
+              <p>
+                <UiIcon name={remainingMs > 0 ? 'hour' : 'star'} size={20} /> {remainingMs > 0 ? `${t('workshop.building')}: ${formatDuration(remainingMs / 1000)}` : t('workshop.done')}
+              </p>
+              {remainingMs <= 0 && (
+                <button className="btn btn-primary" onClick={() => claim()}>
+                  Reclamar
                 </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+              )}
+            </div>
+          </section>
+        ) : (
+          <ul className="wares wares--workshop">
+            {OTOTO_BUILDINGS.map((building) => {
+              const missing = Math.max(0, building.materialsCost - materials)
+              const built = buildings[building.id]
+              return (
+                <li key={building.id} className="ware">
+                  <span className={`tile ware__pic tile--${LOOK[building.id].tile}`}>
+                    <UiIcon name={LOOK[building.id].icon} size={72} />
+                  </span>
+                  <b>{building.name}</b>
+                  <span className="sheet__dim">{t(`workshop.${building.id}`)}</span>
+                  {built && <span className="chip-ok">{`actual: ${describe(building.id, built)}`}</span>}
+                  <select
+                    aria-label={`Elegir para ${building.name}`}
+                    value={choices[building.id]}
+                    onChange={(event) => setChoices((current) => ({ ...current, [building.id]: event.target.value }))}
+                  >
+                    {OPTIONS_BY_BUILDING[building.id].map((choice) => (
+                      <option key={choice} value={choice}>
+                        {describe(building.id, choice)}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="inline">
+                    <UiIcon name="brick" size={22} /> {building.materialsCost}
+                    <UiIcon name="hour" size={18} /> {formatDuration(building.durationMs / 1000)}
+                  </span>
+                  {missing > 0 && <span className="sheet__dim">{`${t('workshop.missing')}: ${missing}`}</span>}
+                  <button className="btn btn-primary ware__buy" disabled={missing > 0} onClick={() => start(building.id, choices[building.id])}>
+                    Construir
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        <p className="sheet__dim">{t('workshop.hint')}</p>
+      </div>
     </div>
   )
 }

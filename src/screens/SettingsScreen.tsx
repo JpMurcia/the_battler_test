@@ -1,4 +1,4 @@
-import { ArrowLeft, Check } from 'lucide-react'
+import { Check, Languages, Music, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
@@ -6,6 +6,8 @@ import { resolveTheme, THEMES } from '../theme/presets'
 import { useTheme } from '../theme/useTheme'
 import { useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
+import './shared/sheets.css'
+import './shared/panels.css'
 
 interface SettingsScreenProps {
   onNavigate: (screen: Screen) => void
@@ -39,16 +41,15 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
   }
 
   return (
-    <main className="screen">
+    <div className="sheet">
       <h1>{t('settings.heading')}</h1>
-
-      <div className="glass-panel screen-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bc-space-8)' }}>
-        <fieldset className="theme-picker">
+      <div className="sheet__body">
+        <fieldset className="box theme-picker">
           <legend>{t('settings.theme')}</legend>
           {THEMES.map(({ id, name, tokens }) => (
             <label key={id} className="theme-option">
-              <span className="theme-option__swatches" aria-hidden="true">
-                {[tokens.bgCanvas, tokens.surfaceElevated, tokens.borderAccent, tokens.accentInfo].map((color) => (
+              <span className="theme-option__preview" aria-hidden="true" style={{ background: tokens.bgCanvas }}>
+                {[tokens.surfaceElevated, tokens.borderAccent, tokens.accentInfo].map((color) => (
                   <i key={color} style={{ background: color }} />
                 ))}
               </span>
@@ -67,40 +68,21 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
             </label>
           ))}
         </fieldset>
-
-        <div className="field">
-          <label htmlFor="musicVolume">{t('settings.musicVolume')}</label>
-          <input
-            id="musicVolume"
-            type="range"
-            min={0}
-            max={1}
-            step={0.1}
-            value={draft.musicVolume}
-            onChange={(e) => setDraft({ ...draft, musicVolume: Number(e.target.value) })}
-          />
-        </div>
-
-        <div className="field">
-          <label htmlFor="sfxVolume">{t('settings.sfxVolume')}</label>
-          <input
-            id="sfxVolume"
-            type="range"
-            min={0}
-            max={1}
-            step={0.1}
-            value={draft.sfxVolume}
-            onChange={(e) => setDraft({ ...draft, sfxVolume: Number(e.target.value) })}
-          />
-        </div>
-
-        <div className="field">
+        <fieldset className="box setting-group">
+          <legend>{t('settings.sound')}</legend>
+          {(['musicVolume', 'sfxVolume'] as const).map((key) => (
+            <div key={key} className="setting">
+              {key === 'musicVolume' ? <Music size={22} aria-hidden="true" /> : <Volume2 size={22} aria-hidden="true" />}
+              <label htmlFor={key}>{t(`settings.${key}`)}</label>
+              <input id={key} type="range" min={0} max={1} step={0.1} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value) })} />
+              <output htmlFor={key}>{Math.round(draft[key] * 100)} %</output>
+            </div>
+          ))}
+        </fieldset>
+        <div className="box setting">
+          <Languages size={22} aria-hidden="true" />
           <label htmlFor="language">{t('settings.language')}</label>
-          <select
-            id="language"
-            value={draft.language}
-            onChange={(e) => setDraft({ ...draft, language: e.target.value })}
-          >
+          <select id="language" value={draft.language} onChange={(e) => setDraft({ ...draft, language: e.target.value })}>
             {LOCALES.map((locale) => (
               <option key={locale.value} value={locale.value}>
                 {locale.label}
@@ -109,17 +91,14 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
           </select>
         </div>
       </div>
-
-      <div style={{ display: 'flex', gap: 'var(--bc-space-5)' }}>
-        <button className="btn btn-primary" onClick={handleApply}>
-          <Check size={16} aria-hidden="true" />
-          {t('settings.apply')}
-        </button>
-        <button className="btn btn-ghost" onClick={handleBack}>
-          <ArrowLeft size={16} aria-hidden="true" />
+      <div className="sheet__foot">
+        <button className="btn" onClick={handleBack}>
           {t('settings.back')}
         </button>
+        <button className="btn btn-primary" onClick={handleApply}>
+          <Check size={16} aria-hidden="true" /> {t('settings.apply')}
+        </button>
       </div>
-    </main>
+    </div>
   )
 }

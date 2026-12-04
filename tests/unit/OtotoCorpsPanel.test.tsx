@@ -108,9 +108,9 @@ describe('OtotoCorpsPanel — Cabeza de Cañón (specs/041-cabezas-de-canon US1)
 
     const base = screen.getByText('Base').closest('li')!
     const style = screen.getByText('Estilo').closest('li')!
-    expect(within(base).getByText(/actual: Floating/)).toBeInTheDocument()
-    expect(within(style).getByText(/actual: Freeze/)).toBeInTheDocument()
-    expect(within(base).getAllByRole('option').map((o) => o.textContent)).toContain('Floating')
-    expect(within(style).getAllByRole('option').map((o) => o.textContent)).toEqual(['Weaken', 'Freeze', 'Slow', 'Curse'])
+    expect(within(base).getByText(/actual: Flotante/)).toBeInTheDocument()
+    expect(within(style).getByText(/actual: Congelar/)).toBeInTheDocument()
+    expect(within(base).getAllByRole('option').map((o) => o.textContent)).toContain('Flotante')
+    expect(within(style).getAllByRole('option').map((o) => o.textContent)).toEqual(['Debilitar', 'Congelar', 'Ralentizar', 'Maldecir'])
   })
 })

@@ -1,59 +1,85 @@
-import { ArrowLeft, Gem, Info, Sparkles } from 'lucide-react'
+import { Info, Sparkles } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { GACHA_BANNERS, GACHA_MULTI_ROLL_COST, GACHA_POOL, GACHA_SINGLE_ROLL_COST, type GachaBanner } from '../data/gacha'
 import type { TranslationKey } from '../i18n/translations'
 import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
 import { useBrand } from '../theme/useBrand'
-import type { Screen } from '../types/screen'
-import { CapsuleGrid } from './capsule/CapsuleGrid'
-import { bannerBackdrop, catNameOf, featuredOf, markNew, type CapsuleRow } from './capsule/capsuleModel'
+import { catNameOf, featuredOf, markNew, type CapsuleRow } from './capsule/capsuleModel'
 import { RevealOverlay } from './capsule/RevealOverlay'
-import { RarityIcon } from './heroes/heroIcons'
+import { RarityBadge } from './heroes/heroIcons'
 import { rarityColor } from './heroes/heroTypes'
+import { UiIcon } from './lobby/UiIcon'
 import { PanelOverlay } from './shared/PanelOverlay'
+import { Purse } from './shared/Purse'
 import { ThemedBackdrop } from './shared/ThemedBackdrop'
 import { UnitPortrait } from './shared/UnitPortrait'
 import './lobby/lobby.css'
 import './heroes/heroes.css'
 import './shared/overlays.css'
+import './shared/sheets.css'
 import './capsule/capsule.css'
-
-interface GachaScreenProps {
-  onNavigate: (screen: Screen) => void
-  /** specs/026: el dock "Almacén" abre directamente esa pestaña. */
-  initialTab?: 'roll' | 'storage'
-}
 
 interface Reveal {
   rows: CapsuleRow[]
   isNew: boolean[]
 }
 
+const percent = (value: number) => `${Math.round(value * 100) / 100}%`
+
 function RatesDialog({ banner, onClose }: { banner: GachaBanner; onClose: () => void }) {
   const { t } = useTranslation()
   const { rarity } = useBrand()
+  const ownedCats = useMetaStore((state) => state.ownedCats)
+  const featured = featuredOf(banner).map(({ catId }) => catId)
   const odds = banner.odds.filter((entry) => entry.percent > 0 && GACHA_POOL[entry.rarity].length > 0)
   return (
-    <PanelOverlay labelledBy={t('gacha.rates')} onClose={onClose} compact>
-      <div className="capsule-rates">
-        <h2>{banner.name}</h2>
-        <p>{t('gacha.ratesNote')}</p>
-        {odds.map((entry) => (
-          <section key={entry.rarity} style={{ '--hero-rarity': rarityColor(entry.rarity) } as CSSProperties}>
-            <h3>
-              <RarityIcon rarity={entry.rarity} /> <span>{rarity(entry.rarity)}</span> <b>{entry.percent}%</b>
-            </h3>
-            <ul>
-              {GACHA_POOL[entry.rarity].map((catId) => (
-                <li key={catId} title={catNameOf(catId)}>
-                  <UnitPortrait catId={catId} role="ally" />
-                  <span className="sr-only">{catNameOf(catId)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+    <PanelOverlay labelledBy={t('gacha.rates')} onClose={onClose} wide>
+      <div className="sheet capsule-rates">
+        <h1>
+          {t('gacha.rates')}: {banner.name}
+        </h1>
+        <div className="sheet__body">
+          <div className="capsule-rates__split" aria-hidden="true">
+            {odds.map((entry) => (
+              <i key={entry.rarity} style={{ '--hero-rarity': rarityColor(entry.rarity), flexGrow: entry.percent } as CSSProperties} />
+            ))}
+          </div>
+          <div className="capsule-rates__groups">
+            {odds.map((entry) => {
+              const pool = GACHA_POOL[entry.rarity]
+              return (
+                <section key={entry.rarity} style={{ '--hero-rarity': rarityColor(entry.rarity) } as CSSProperties}>
+                  <header>
+                    <RarityBadge rarity={entry.rarity} />
+                    <h2>{rarity(entry.rarity)}</h2>
+                    <span>
+                      {pool.filter((catId) => catId in ownedCats).length} {t('heroes.of')} {pool.length} {t('gacha.obtained')}
+                    </span>
+                    <b>{percent(entry.percent)}</b>
+                  </header>
+                  <ul>
+                    {pool.map((catId) => {
+                      const owned = catId in ownedCats
+                      return (
+                        <li key={catId}>
+                          <span className="capsule-rates__art">
+                            <UnitPortrait catId={catId} role="ally" />
+                            {featured.includes(catId) && <em>{t('gacha.featuredTag')}</em>}
+                          </span>
+                          <b>{catNameOf(catId)}</b>
+                          {pool.length > 1 && <small>{percent(entry.percent / pool.length)}</small>}
+                          <small className={owned ? 'capsule-rates__owned' : undefined}>{t(owned ? 'hero.owned' : 'hero.missing')}</small>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+          <p className="sheet__dim">{t('gacha.ratesNote')}</p>
+        </div>
       </div>
     </PanelOverlay>
   )
@@ -98,13 +124,12 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
           </button>
         ))}
       </nav>
-      <section className="capsule-hero" aria-label={banner.name}>
-        <ThemedBackdrop id={bannerBackdrop(banner)} />
+      <section className={`capsule-hero capsule-hero--${banner.id}`} aria-label={banner.name}>
         <ul className="capsule-hero__cast" aria-label={t('gacha.featured')}>
           {featured.map(({ catId, rarity }, index) => (
             <li key={catId} className={index === 0 ? 'capsule-hero__main' : undefined} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
               <UnitPortrait catId={catId} role="ally" />
-              <span>{catNameOf(catId)}</span>
+              <span className="sr-only">{catNameOf(catId)}</span>
             </li>
           ))}
         </ul>
@@ -125,6 +150,7 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
                 <span key={cost}>
                   <button className={`btn${multi ? ' btn-primary' : ''}`} disabled={rolling || missing > 0} onClick={() => void roll(multi)}>
                     {multi ? t('gacha.multi') : t('gacha.single')} ({cost})
+                    <Sparkles size={16} aria-hidden="true" />
                   </button>
                   {missing > 0 && (
                     <small>
@@ -143,59 +169,26 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
   )
 }
 
-function StorageTab({ onRoll }: { onRoll: () => void }) {
-  const { t } = useTranslation()
-  const rows = useMetaStore((state) => state.gachaStorage)
-  const ownedCats = useMetaStore((state) => state.ownedCats)
-  if (rows.length === 0) {
-    return (
-      <div className="hero-empty">
-        <p>{t('gacha.empty')}</p>
-        <button className="btn btn-primary" onClick={onRoll}>
-          {t('gacha.roll')}
-        </button>
-      </div>
-    )
-  }
-  return <CapsuleGrid rows={rows} isNew={markNew(rows, Object.keys(ownedCats))} />
-}
-
-export function GachaScreen({ onNavigate, initialTab = 'roll' }: GachaScreenProps) {
+export function GachaScreen({ onOpenStorage }: { onOpenStorage?: () => void }) {
   const { t } = useTranslation()
   const { brand, text } = useBrand()
-  const credits = useMetaStore((state) => state.gachaCurrency)
-  const np = useMetaStore((state) => state.npCurrency)
   const pendingCount = useMetaStore((state) => state.gachaStorage.length)
-  const [tab, setTab] = useState(initialTab)
   const [reveal, setReveal] = useState<Reveal | null>(null)
 
   return (
-    <main className="screen capsule-screen">
-      <header className="capsule-head">
-        <button className="btn btn-ghost btn-icon" onClick={() => onNavigate('MainMenu')} aria-label={t('ui.back')}>
-          <ArrowLeft size={18} aria-hidden="true" />
-        </button>
+    <main className="page capsule-page">
+      <ThemedBackdrop id="ciudadela" />
+      <header className="page__head">
         <h1>{text(brand.sections.capsule)}</h1>
-        <span className="hud-chip" title={t('gacha.credits')}>
-          <Sparkles size={16} aria-hidden="true" color="var(--ui-accent-special)" />
-          <span className="sr-only">{t('gacha.credits')}: </span>
-          {credits}
-        </span>
-        <span className="hud-chip" title={text(brand.currencies.np)}>
-          <Gem size={16} aria-hidden="true" color="var(--ui-accent-gold)" />
-          <span className="sr-only">{text(brand.currencies.np)}: </span>
-          {np}
-        </span>
-        <span className="capsule-head__tabs">
-          <button className={`btn${tab === 'roll' ? ' btn-primary' : ''}`} aria-pressed={tab === 'roll'} onClick={() => setTab('roll')}>
-            {t('gacha.roll')}
-          </button>
-          <button className={`btn${tab === 'storage' ? ' btn-primary' : ''}`} aria-pressed={tab === 'storage'} onClick={() => setTab('storage')}>
+        {onOpenStorage && (
+          <button className="btn" onClick={onOpenStorage}>
+            <UiIcon name="storage" size={24} />
             {t('gacha.storage')} ({pendingCount})
           </button>
-        </span>
+        )}
+        <Purse items={['credits', 'np']} />
       </header>
-      {tab === 'roll' ? <RollTab onRevealed={setReveal} /> : <StorageTab onRoll={() => setTab('roll')} />}
+      <RollTab onRevealed={setReveal} />
       {reveal && <RevealOverlay {...reveal} onClose={() => setReveal(null)} />}
     </main>
   )

@@ -19,6 +19,8 @@ export type PanelId =
   | 'Upgrade'
   | 'Gacha'
   | 'Library'
+  /** specs/052. */
+  | 'Storage'
   | 'Settings'
   | 'TreasureMenu'
   | 'PlayerProfile'
@@ -34,3 +36,5 @@ export type PanelId =
   /** specs/047-lobby-mlbb-y-portada-animada. */
   | 'Prep'
   | 'LobbySettings'
+  /** specs/053. */
+  | 'Event'

@@ -7,7 +7,9 @@ import { prefersReducedMotion } from '../../game/motionPreference'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useMetaStore } from '../../state/useMetaStore'
 import { useBrand } from '../../theme/useBrand'
-import type { PanelId, Screen } from '../../types/screen'
+import type { PanelId } from '../../types/screen'
+import { featuredOf } from '../capsule/capsuleModel'
+import { UnitPortrait } from '../shared/UnitPortrait'
 import { formatDuration } from '../shared/formatDuration'
 import { useNow } from '../shared/useNow'
 import { UiIcon } from './UiIcon'
@@ -17,10 +19,9 @@ const EXPEDITION_PANEL: PanelId = 'Gamatoto'
 
 interface QuickRailProps {
   onOpen: (id: PanelId) => void
-  onNavigate: (screen: Screen) => void
 }
 
-function EventButtons({ onNavigate }: Pick<QuickRailProps, 'onNavigate'>) {
+function EventButtons({ onOpen }: QuickRailProps) {
   const now = useNow()
   const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
   const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now)).map((banner) => {
@@ -30,7 +31,7 @@ function EventButtons({ onNavigate }: Pick<QuickRailProps, 'onNavigate'>) {
   if (festival) events.push({ id: festival.id, name: festival.name, remainingMs: getFestivalTimeRemainingMs(festival, now) })
 
   return events.map((event) => (
-    <button key={event.id} className="lobby-glass lobby-rail__button" onClick={() => onNavigate('LevelSelect')}>
+    <button key={event.id} className="lobby-glass lobby-rail__button" onClick={() => onOpen('Event')}>
       <UiIcon name="festival" />
       <span className="lobby-rail__text">
         {event.name}
@@ -40,7 +41,7 @@ function EventButtons({ onNavigate }: Pick<QuickRailProps, 'onNavigate'>) {
   ))
 }
 
-function ExpeditionButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
+function ExpeditionButton({ onOpen }: QuickRailProps) {
   const { brand, text } = useBrand()
   const { t } = useTranslation()
   const expedition = useMetaStore((state) => state.gamatotoExpedition)
@@ -61,7 +62,7 @@ function ExpeditionButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
   )
 }
 
-function PromoButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
+function PromoButton({ onOpen }: QuickRailProps) {
   const [index, setIndex] = useState(0)
   const [held, setHeld] = useState(false)
 
@@ -84,11 +85,14 @@ function PromoButton({ onOpen }: Pick<QuickRailProps, 'onOpen'>) {
     >
       <UiIcon name="capsule" />
       <span className="lobby-rail__text">{GACHA_BANNERS[index].name}</span>
+      <span className="lobby-rail__promo">
+        <UnitPortrait catId={featuredOf(GACHA_BANNERS[index])[0].catId} role="ally" />
+      </span>
     </button>
   )
 }
 
-export function QuickRail({ onOpen, onNavigate }: QuickRailProps) {
+export function QuickRail({ onOpen }: QuickRailProps) {
   const { t } = useTranslation()
   return (
     <nav className="lobby-rail" aria-label={t('lobby.quickAccess')}>
@@ -96,7 +100,7 @@ export function QuickRail({ onOpen, onNavigate }: QuickRailProps) {
         <UiIcon name="shop" />
         <span className="lobby-rail__text">Tienda</span>
       </button>
-      <EventButtons onNavigate={onNavigate} />
+      <EventButtons onOpen={onOpen} />
       <ExpeditionButton onOpen={onOpen} />
       <PromoButton onOpen={onOpen} />
     </nav>

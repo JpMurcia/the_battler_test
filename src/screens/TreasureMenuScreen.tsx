@@ -1,42 +1,70 @@
-import { ArrowLeft } from 'lucide-react'
-import { TREASURE_SETS } from '../data/treasureSets'
+import { LEVELS } from '../data/levels'
+import { TREASURE_SETS, type TreasureSetPassiveBonus } from '../data/treasureSets'
+import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
-import type { Screen } from '../types/screen'
+import { useBrand } from '../theme/useBrand'
+import { UiIcon, type UiIconName } from './lobby/UiIcon'
+import './shared/sheets.css'
 
-interface TreasureMenuScreenProps {
-  onNavigate: (screen: Screen) => void
-}
+const ART: UiIconName[] = ['teapot', 'plate', 'key', 'bell', 'cup', 'ring', 'radar', 'crown', 'evo', 'hour', 'swords', 'flag']
+const SET_LOOK: { icon: UiIconName; tile: string }[] = [
+  { icon: 'plate', tile: 'peach' },
+  { icon: 'radar', tile: 'sky' },
+  { icon: 'crown', tile: 'lilac' },
+]
+const STAGE_OF = new Map(LEVELS.filter(({ treasureId }) => treasureId).map(({ treasureId, name }) => [treasureId!, name]))
 
-/** specs/018-bibliotecas-consulta (US3). Solo lectura — progreso por `TreasureSet` (FR-006). */
-export function TreasureMenuScreen({ onNavigate }: TreasureMenuScreenProps) {
+/** specs/018-bibliotecas-consulta (US3), rehecha en specs/052. Solo lectura: progreso por `TreasureSet` (FR-006). */
+export function TreasureMenuScreen() {
+  const { t } = useTranslation()
+  const { brand, text } = useBrand()
   const obtainedTreasureIds = useMetaStore((state) => state.obtainedTreasureIds)
   const grantedTreasureSetIds = useMetaStore((state) => state.grantedTreasureSetIds)
+  const bonusText = ({ type, value }: TreasureSetPassiveBonus) =>
+    `+${Math.round((value - 1) * 100)} % ${type === 'EnergyRegenMultiplier' ? t('hero.energyBonus') : text(brand.currencies.coin)}`
 
   return (
-    <main className="screen">
-      <h1>Menú de Tesoros</h1>
-      <ul className="list-card screen-scroll">
-        {TREASURE_SETS.map((set) => {
+    <div className="sheet">
+      <h1>{t('lobby.treasures')}</h1>
+      <div className="sheet__body">
+        {TREASURE_SETS.map((set, index) => {
+          const total = set.treasureIds.length
           const obtainedCount = set.treasureIds.filter((id) => obtainedTreasureIds.includes(id)).length
-          const isGranted = grantedTreasureSetIds.includes(set.id)
-          const pct = set.treasureIds.length > 0 ? Math.round((obtainedCount / set.treasureIds.length) * 100) : 0
+          const look = SET_LOOK[index % SET_LOOK.length]
           return (
-            <li key={set.id} className="list-card__row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--bc-space-3)' }}>
-              <span className="list-card__title">
-                {set.name}: {obtainedCount}/{set.treasureIds.length}
-                {isGranted ? ' (Bonificación otorgada)' : ''}
-              </span>
-              <div className="progress-bar">
-                <div className="progress-bar__fill progress-bar__fill--gold" style={{ width: `${pct}%` }} />
-              </div>
-            </li>
+            <section key={set.id} className="treasure-set">
+              <header>
+                <span className={`tile tile--${look.tile}`}>
+                  <UiIcon name={look.icon} size={44} />
+                </span>
+                <span className="treasure-set__main">
+                  <h2>{set.name}</h2>
+                  <span className="lobby-bar" aria-hidden="true">
+                    <i style={{ width: `${total > 0 ? (obtainedCount / total) * 100 : 0}%` }} />
+                  </span>
+                  <span className="sheet__dim">
+                    {grantedTreasureSetIds.includes(set.id) ? t('treasures.granted') : t('treasures.bonus')}: {bonusText(set.passiveBonus)}
+                  </span>
+                </span>
+                <b>{`${obtainedCount}/${total}`}</b>
+              </header>
+              <ul className="treasures">
+                {set.treasureIds.map((id, position) => {
+                  const has = obtainedTreasureIds.includes(id)
+                  return (
+                    <li key={id} className={has ? undefined : 'treasure--missing'}>
+                      <span>
+                        <UiIcon name={ART[(position + index * 5) % ART.length]} size={40} />
+                      </span>
+                      {has ? (STAGE_OF.get(id) ?? id) : t('treasures.missing')}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
           )
         })}
-      </ul>
-      <button className="btn btn-ghost" onClick={() => onNavigate('Upgrade')}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        Volver
-      </button>
-    </main>
+      </div>
+    </div>
   )
 }

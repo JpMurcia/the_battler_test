@@ -1,4 +1,5 @@
-import { Coins, Crosshair, Footprints, Heart, Hourglass, Lock, ShieldCheck, Sparkles, Swords, Target, Zap, type LucideIcon } from 'lucide-react'
+import { Lock } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { CATS, getEffectiveCatStats, type Cat, type EvolutionStage } from '../../data/cats'
 import { CAT_COMBOS, getComboMemberStatus } from '../../data/catCombos'
 import { getPresentation, isSceneOpen, type PresentationScene } from '../../data/unitPresentation'
@@ -9,7 +10,8 @@ import { useBrand } from '../../theme/useBrand'
 import { describeAbility, describeImmunities } from '../shared/abilityLabels'
 import { UnitPortrait } from '../shared/UnitPortrait'
 import { ComicPanel } from './ComicPanel'
-import { TraitIcon } from './heroIcons'
+import { UiIcon, type UiIconName } from '../lobby/UiIcon'
+import { AbilityIcon, isStandardTrait, TraitIcon, type AbilityIconName } from './heroIcons'
 import { FORM_ORDER, formsOf, type HeroSide } from './heroTypes'
 
 const round = (value: number) => Math.round(value * 10) / 10
@@ -19,12 +21,15 @@ const MAX = {
   damage: Math.max(...CATS.map((cat) => cat.damage)),
   range: Math.max(...CATS.map((cat) => cat.attackRange)),
   speed: Math.max(...CATS.map((cat) => cat.speed)),
+  dps: Math.max(...CATS.map((cat) => cat.damage / cat.attackIntervalSeconds)),
+  cost: Math.max(...CATS.map((cat) => cat.cost)),
+  cooldown: Math.max(...CATS.map((cat) => cat.cooldownSeconds)),
 }
 
-function Stat({ icon: Icon, name, value, ratio, id }: { icon: LucideIcon; name: string; value: string | number; ratio?: number; id?: string }) {
+function Stat({ icon, name, value, ratio, id }: { icon: ReactNode; name: string; value: string | number; ratio?: number; id?: string }) {
   return (
     <li className="hero-stat" data-testid={id}>
-      <Icon size={22} aria-hidden="true" />
+      {icon}
       <span>{name}</span>
       <b>{value}</b>
       {ratio !== undefined && (
@@ -37,56 +42,82 @@ function Stat({ icon: Icon, name, value, ratio, id }: { icon: LucideIcon; name: 
   )
 }
 
+const art = (name: UiIconName) => <UiIcon name={name} size={34} />
+
+function AbilityRow({ icon, name, description }: { icon: AbilityIconName; name: string; description: string }) {
+  return (
+    <li>
+      <AbilityIcon name={icon} />
+      <span>
+        <b>{name}</b>
+        <small>{description}</small>
+      </span>
+    </li>
+  )
+}
+
+/** Rasgos contra los que sus habilidades hacen más daño. */
+const targetsOf = (cat: Cat) => [
+  ...new Set((cat.abilities ?? []).flatMap((ability) => (ability.kind === 'TraitTargeting' || ability.kind === 'TraitKiller' ? ability.targetClassifications : []))),
+]
+
 export function StatsTab({ cat, form, side }: { cat: Cat; form: EvolutionStage; side: HeroSide }) {
   const owned = useMetaStore((state) => (side === 'ally' ? state.ownedCats[cat.id] : undefined))
   const { t } = useTranslation()
   const stats = getEffectiveCatStats(cat, form, effectiveLevelOf(owned))
   const dps = stats.damage / cat.attackIntervalSeconds
   const immunities = describeImmunities(cat.immuneAbilities)
+  const targets = targetsOf(cat)
+  const isAlly = side === 'ally'
   return (
     <>
       <ul className="hero-stats">
-        <Stat icon={Heart} id="detail-stat-hp" name={t('hero.stat.hp')} value={round(stats.hp)} ratio={stats.hp / MAX.hp} />
-        <Stat icon={Swords} id="detail-stat-damage" name={t('hero.stat.damage')} value={round(stats.damage)} ratio={stats.damage / MAX.damage} />
-        <Stat icon={Zap} name={t('hero.stat.dps')} value={dps.toFixed(1)} />
-        <Stat icon={Target} name={t('hero.stat.range')} value={cat.attackMinRange ? `${cat.attackRange} (${t('hero.stat.min')} ${cat.attackMinRange})` : cat.attackRange} ratio={MAX.range ? cat.attackRange / MAX.range : 0} />
-        <Stat icon={Footprints} name={t('hero.stat.speed')} value={cat.speed} ratio={cat.speed / MAX.speed} />
-        <Stat icon={Crosshair} name={t('hero.stat.attackType')} value={t(`ability.${cat.attackType}`)} />
-        {side === 'ally' && <Stat icon={Coins} name={t('hero.stat.cost')} value={cat.cost} />}
-        {side === 'ally' && <Stat icon={Hourglass} name={t('hero.stat.cooldown')} value={`${cat.cooldownSeconds}s`} />}
+        <Stat icon={art('heart')} id="detail-stat-hp" name={t('hero.stat.hp')} value={round(stats.hp)} ratio={stats.hp / MAX.hp} />
+        <Stat icon={art('swords')} id="detail-stat-damage" name={t('hero.stat.damage')} value={round(stats.damage)} ratio={stats.damage / MAX.damage} />
+        <Stat icon={art('burst')} name={t('hero.stat.dps')} value={dps.toFixed(1)} ratio={dps / MAX.dps} />
+        <Stat icon={art('target')} name={t('hero.stat.range')} value={cat.attackMinRange ? `${cat.attackRange} (${t('hero.stat.min')} ${cat.attackMinRange})` : cat.attackRange} ratio={MAX.range ? cat.attackRange / MAX.range : 0} />
+        <Stat icon={art('boot')} name={t('hero.stat.speed')} value={cat.speed} ratio={cat.speed / MAX.speed} />
+        {isAlly && <Stat icon={art('coin')} name={t('hero.stat.cost')} value={cat.cost} ratio={cat.cost / MAX.cost} />}
+        {isAlly && <Stat icon={art('hour')} name={t('hero.stat.cooldown')} value={`${cat.cooldownSeconds}s`} ratio={cat.cooldownSeconds / MAX.cooldown} />}
+        <Stat icon={<AbilityIcon name={cat.attackType} size={34} />} name={t('hero.stat.attackType')} value={t(`ability.${cat.attackType}`)} />
       </ul>
-      {side === 'enemy' && <p className="hero-note">{t('hero.baseData')}</p>}
-      <h3>{t('heroes.trait')}</h3>
-      <p className="hero-chips">
-        <span className="hero-chip">
-          <TraitIcon trait={cat.classification} />
-          {t(`trait.${cat.classification}`)}
-        </span>
-        {cat.specialClassification && <span className="hero-chip">{cat.specialClassification}</span>}
-      </p>
-      {((cat.abilities?.length ?? 0) > 0 || cat.appliesEffect) && (
+      {!isAlly && <p className="hero-note">{t('hero.baseData')}</p>}
+      <h3>{t('hero.abilities')}</h3>
+      <ul className="hero-abilities" aria-label={t('hero.abilities')}>
+        {cat.abilities?.map((ability) => (
+          <AbilityRow key={describeAbility(ability)} icon={ability.kind} name={describeAbility(ability)} description={t(`ability.desc.${ability.kind}`)} />
+        ))}
+        {cat.appliesEffect && (
+          <AbilityRow icon={cat.appliesEffect.type} name={`${t(`ability.${cat.appliesEffect.type}`)} (${cat.appliesEffect.durationSeconds}s)`} description={t(`ability.desc.${cat.appliesEffect.type}`)} />
+        )}
+        {immunities !== '' && <AbilityRow icon="Immune" name={`${t('hero.immune')}: ${immunities}`} description={t('ability.desc.Immune')} />}
+        {!cat.abilities?.length && !cat.appliesEffect && immunities === '' && <AbilityRow icon="None" name={t('hero.noAbilities')} description={t('ability.desc.None')} />}
+      </ul>
+      {isAlly && (
         <>
-          <h3>{t('hero.abilities')}</h3>
-          <ul className="hero-abilities" aria-label={t('hero.abilities')}>
-            {cat.abilities?.map((ability) => (
-              <li key={describeAbility(ability)}>
-                <Sparkles size={20} aria-hidden="true" />
-                {describeAbility(ability)}
-              </li>
+          <h3>{t('hero.strongVs')}</h3>
+          <p className="hero-chips">
+            {targets.length === 0 && <span className="hero-chip">{t('hero.noTarget')}</span>}
+            {targets.map((trait) => (
+              <span key={trait} className="hero-chip">
+                {isStandardTrait(trait) && <TraitIcon trait={trait} />}
+                {t(`trait.${trait}`)}
+              </span>
             ))}
-            {cat.appliesEffect && (
-              <li>
-                <Sparkles size={20} aria-hidden="true" />
-                {t(`ability.${cat.appliesEffect.type}`)} ({cat.appliesEffect.durationSeconds}s)
-              </li>
-            )}
-          </ul>
+          </p>
         </>
       )}
-      {immunities !== '' && (
-        <p className="hero-abilities__immune">
-          <ShieldCheck size={20} aria-hidden="true" /> {t('hero.immune')}: {immunities}
-        </p>
+      {(!isAlly || cat.classification !== 'Traitless' || cat.specialClassification) && (
+        <>
+          <h3>{t('heroes.trait')}</h3>
+          <p className="hero-chips">
+            <span className="hero-chip">
+              <TraitIcon trait={cat.classification} />
+              {t(`trait.${cat.classification}`)}
+            </span>
+            {cat.specialClassification && <span className="hero-chip">{t(`trait.${cat.specialClassification}`)}</span>}
+          </p>
+        </>
       )}
     </>
   )

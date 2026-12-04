@@ -1,6 +1,5 @@
 import { CATS, type RarityType } from '../../data/cats'
 import { GACHA_POOL, type GachaBanner } from '../../data/gacha'
-import type { BackdropId } from '../../game/lobby/backdrops'
 
 export interface CapsuleRow {
   id?: number
@@ -26,17 +25,15 @@ export function markNew(rows: CapsuleRow[], ownedIds: readonly string[], pending
   })
 }
 
-const LOOK: Record<string, { backdrop: BackdropId; offset: number }> = {
-  uberfest: { backdrop: 'cielo', offset: 0 },
-  epicfest: { backdrop: 'marcas', offset: 1 },
-  estandar: { backdrop: 'ciudadela', offset: 3 },
+const LOOK: Record<string, number> = {
+  uberfest: 0,
+  epicfest: 1,
+  estandar: 3,
 }
-
-export const bannerBackdrop = (banner: GachaBanner): BackdropId => LOOK[banner.id]?.backdrop ?? 'ciudadela'
 
 /** Hasta 3 personajes de las rarezas más altas del propio banner; el primero, el principal (FR-001). */
 export function featuredOf(banner: GachaBanner): { catId: string; rarity: RarityType }[] {
-  const offset = LOOK[banner.id]?.offset ?? 0
+  const offset = LOOK[banner.id] ?? 0
   const all = [...banner.odds]
     .sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity])
     .flatMap(({ rarity }) => {

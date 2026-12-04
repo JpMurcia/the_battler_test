@@ -268,7 +268,7 @@ describe('LevelSelectScreen — Menú de Tesoros como panel propio (specs/026-na
     // specs/027-capitulo-1-imperio-gatos añadió 48 tesoros nuevos al total global (2 → 50): 1/50 ≈ 2%, no 50%.
     fireEvent.click(screen.getByRole('button', { name: /Tesoros 2%/ }))
 
-    expect(screen.getByRole('heading', { name: 'Menú de Tesoros' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Tesoros' })).toBeInTheDocument()
     // El mapa de etapas sigue en el documento detrás del panel (FR-004, mismo criterio que HubScreen).
     expect(screen.getByRole('heading', { name: 'Selección de Nivel' })).toBeInTheDocument()
   })

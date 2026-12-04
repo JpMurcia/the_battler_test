@@ -14,6 +14,8 @@ import { TopBar } from './lobby/TopBar'
 import { useLobby } from './lobby/useLobby'
 import { LazyStage } from './shared/LazyStage'
 import './lobby/lobby.css'
+import { StoragePanel } from './capsule/StoragePanel'
+import { EventPanel } from './EventPanel'
 import { GachaScreen } from './GachaScreen'
 import { GamatotoPanel } from './GamatotoPanel'
 import { MissionsPanel } from './MissionsPanel'
@@ -37,16 +39,14 @@ interface HubScreenProps {
 
 interface OpenPanel {
   id: PanelId
-  /** specs/026-navegacion-hub-mockup (Assumptions). Solo relevante cuando `id === 'Gacha'` — el dock
-   * "Almacén" abre Cápsula de Gatos directamente en su pestaña Almacén (T024). */
-  gachaInitialTab?: 'roll' | 'storage'
   /** specs/048: pestaña inicial de Personajes. */
   librarySide?: HeroSide
 }
 
 /** Los nombres de marca (cápsula, expedición, taller) se completan con `useBrand` en el componente. */
-const PANEL_LABELS: Record<Exclude<PanelId, 'Gacha' | 'Gamatoto' | 'OtotoCorps' | 'Prep' | 'LobbySettings' | 'Library' | 'Settings'>, string> = {
+const PANEL_LABELS: Record<Exclude<PanelId, 'Gacha' | 'Gamatoto' | 'OtotoCorps' | 'Prep' | 'LobbySettings' | 'Library' | 'Settings' | 'Event'>, string> = {
   Equip: 'Equipar',
+  Storage: 'Almacén',
   Upgrade: 'Mejorar',
   TreasureMenu: 'Menú de Tesoros',
   PlayerProfile: 'Perfil de Jugador',
@@ -54,6 +54,10 @@ const PANEL_LABELS: Record<Exclude<PanelId, 'Gacha' | 'Gamatoto' | 'OtotoCorps' 
   Missions: 'Misiones',
   Shop: 'Tienda',
 }
+
+/** specs/052: hojas del tamaño de su contenido y páginas completas. */
+const SHEETS: PanelId[] = ['Shop', 'Missions', 'TreasureMenu', 'Storage', 'News', 'Gamatoto', 'OtotoCorps', 'PlayerProfile', 'Settings', 'Prep', 'LobbySettings', 'Event']
+const PAGES: PanelId[] = ['Gacha', 'Library', 'Equip', 'Upgrade']
 
 /** specs/026-navegacion-hub-mockup (FR-001..FR-004). Sustituye a `MainMenuScreen`: lobby por zonas
  * (specs/047) sobre una escena decorativa, con Equipar/Mejorar/Cápsula/Biblioteca/Ajustes/Menú de Tesoros abriéndose
@@ -64,7 +68,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
   const expeditionName = text(brand.sections.expedition)
   const workshopName = text(brand.sections.workshop)
   const capsuleName = text(brand.sections.capsule)
-  const panelLabels: Record<PanelId, string> = { ...PANEL_LABELS, Gacha: capsuleName, Gamatoto: expeditionName, OtotoCorps: workshopName, Prep: t('lobby.prep'), LobbySettings: t('lobby.customize'), Library: t('lobby.heroes'), Settings: t('settings.heading') }
+  const panelLabels: Record<PanelId, string> = { ...PANEL_LABELS, Gacha: capsuleName, Gamatoto: expeditionName, OtotoCorps: workshopName, Prep: t('lobby.prep'), LobbySettings: t('lobby.customize'), Library: t('lobby.heroes'), Settings: t('settings.heading'), Event: t('event.title') }
   const { theme } = useTheme()
   const { lobby, sagas, saga, ownedCatIds, saveLobby } = useLobby()
   const zoneRef = useRef<HTMLDivElement>(null)
@@ -92,25 +96,28 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
       panelContent = <SettingsScreen onNavigate={() => close()} />
       break
     case 'Equip':
-      panelContent = <TeamScreen onNavigate={() => close()} />
+      panelContent = <TeamScreen />
       break
     case 'Upgrade':
       panelContent = <UpgradeScreen onNavigate={handleUpgradeNavigate} />
       break
     case 'Gacha':
-      panelContent = <GachaScreen onNavigate={() => close()} initialTab={active.gachaInitialTab ?? 'roll'} />
+      panelContent = <GachaScreen onOpenStorage={() => open('Storage')} />
+      break
+    case 'Storage':
+      panelContent = <StoragePanel onRoll={() => setOpenPanels([{ id: 'Gacha' }])} />
       break
     case 'Library':
       panelContent = <LibraryPanel initialSide={active.librarySide} />
       break
     case 'TreasureMenu':
-      panelContent = <TreasureMenuScreen onNavigate={() => close()} />
+      panelContent = <TreasureMenuScreen />
       break
     case 'PlayerProfile':
-      panelContent = <PlayerProfilePanel onOpenSettings={() => open('Settings')} />
+      panelContent = <PlayerProfilePanel onOpenSettings={() => open('Settings')} onCustomize={() => open('LobbySettings')} />
       break
     case 'News':
-      panelContent = <NewsPanel />
+      panelContent = <NewsPanel onOpen={open} />
       break
     case 'Missions':
       panelContent = <MissionsPanel />
@@ -123,6 +130,9 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
       break
     case 'Shop':
       panelContent = <ShopPanel />
+      break
+    case 'Event':
+      panelContent = <EventPanel onMap={() => onNavigate('LevelSelect')} />
       break
     case 'Prep':
       panelContent = <PrepPanel onOpen={open} />
@@ -147,7 +157,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
       />
       <div className="lobby">
         <TopBar avatarCatId={lobby.heroCatId} onOpen={open} />
-        <QuickRail onOpen={open} onNavigate={onNavigate} />
+        <QuickRail onOpen={open} />
         <StageControls
           zoneRef={zoneRef}
           mode={lobby.mode}
@@ -166,7 +176,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
       </div>
 
       {active && (
-        <PanelOverlay labelledBy={panelLabels[active.id]} onClose={close}>
+        <PanelOverlay key={active.id} labelledBy={panelLabels[active.id]} onClose={close} wide={SHEETS.includes(active.id)} page={PAGES.includes(active.id)}>
           {panelContent}
         </PanelOverlay>
       )}

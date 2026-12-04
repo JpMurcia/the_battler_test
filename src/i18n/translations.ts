@@ -271,6 +271,94 @@ export type TranslationKey =
   | 'ability.Single'
   | 'ability.Area'
   | 'ability.LongRange'
+  | 'shop.have'
+  | 'shop.evolution'
+  | 'shop.item.speed-boost'
+  | 'shop.item.extra-energy'
+  | 'shop.item.treasure-radar'
+  | 'missions.claimed'
+  | 'missions.renew'
+  | 'missions.ongoing'
+  | 'treasures.missing'
+  | 'treasures.bonus'
+  | 'treasures.granted'
+  | 'gacha.storageHint'
+  | 'gacha.isNew'
+  | 'gacha.isDuplicate'
+  | 'gacha.levelPlus'
+  | 'gacha.obtained'
+  | 'gacha.featuredTag'
+  | 'heroes.anyRarity'
+  | 'heroes.anyAbility'
+  | 'heroes.undiscovered'
+  | 'hero.strongVs'
+  | 'hero.noTarget'
+  | 'hero.noAbilities'
+  | 'ability.desc.None'
+  | 'ability.desc.Neutral'
+  | 'ability.desc.TraitTargeting'
+  | 'ability.desc.TraitResistance'
+  | 'ability.desc.MassiveDamage'
+  | 'ability.desc.TraitKiller'
+  | 'ability.desc.Shield'
+  | 'ability.desc.SummonOnDeath'
+  | 'ability.desc.Strengthen'
+  | 'ability.desc.Dodge'
+  | 'ability.desc.Survive'
+  | 'ability.desc.Knockback'
+  | 'ability.desc.ExtraMoney'
+  | 'ability.desc.Weaken'
+  | 'ability.desc.Freeze'
+  | 'ability.desc.Slow'
+  | 'ability.desc.Curse'
+  | 'ability.desc.Immune'
+  | 'panel.materials'
+  | 'expedition.camp'
+  | 'expedition.back'
+  | 'expedition.onWay'
+  | 'expedition.choose'
+  | 'expedition.loot'
+  | 'expedition.group'
+  | 'workshop.foundation'
+  | 'workshop.style'
+  | 'workshop.cannonHead'
+  | 'workshop.missing'
+  | 'workshop.hint'
+  | 'workshop.building'
+  | 'workshop.done'
+  | 'profile.portrait'
+  | 'profile.nextRank'
+  | 'profile.cats'
+  | 'profile.stages'
+  | 'profile.treasures'
+  | 'profile.evolved'
+  | 'profile.scenes'
+  | 'profile.path'
+  | 'profile.team'
+  | 'profile.locked'
+  | 'news.new'
+  | 'news.open'
+  | 'event.x'
+  | 'event.stage'
+  | 'event.left'
+  | 'event.map'
+  | 'event.title'
+  | 'event.none'
+  | 'prep.items'
+  | 'prep.upgradeHint'
+  | 'prep.workshopHint'
+  | 'team.saved'
+  | 'team.unsaved'
+  | 'team.remove'
+  | 'team.pick'
+  | 'settings.sound'
+  | 'base.cannonPower'
+  | 'base.cannonRange'
+  | 'base.cannonCharge'
+  | 'base.baseDefense'
+  | 'base.research'
+  | 'base.accounting'
+  | 'base.energyCap'
 
 export const translations: Record<TranslationKey, TranslationEntry> = {
   'ui.close': { es: 'Cerrar', en: 'Close', zh: '关闭', fr: 'Fermer' },
@@ -532,4 +620,92 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'ability.Single': { es: 'Un objetivo', en: 'Single target', zh: '单体', fr: 'Cible unique' },
   'ability.Area': { es: 'Área', en: 'Area', zh: '范围', fr: 'Zone' },
   'ability.LongRange': { es: 'Largo alcance', en: 'Long range', zh: '远程', fr: 'Longue portée' },
+  'shop.have': { es: 'Tienes', en: 'You have', zh: '拥有', fr: 'Vous avez' },
+  'shop.evolution': { es: 'Ítems de evolución', en: 'Evolution items', zh: '进化道具', fr: 'Objets d’évolution' },
+  'shop.item.speed-boost': { es: 'La batalla va más rápido', en: 'Battle runs faster', zh: '战斗加速', fr: 'Combat plus rapide' },
+  'shop.item.extra-energy': { es: 'Empieza con energía extra', en: 'Start with extra energy', zh: '开局额外能量', fr: 'Énergie bonus au départ' },
+  'shop.item.treasure-radar': { es: 'Un tesoro extra al ganar', en: 'An extra treasure when you win', zh: '胜利时额外宝物', fr: 'Un trésor en plus en gagnant' },
+  'missions.claimed': { es: 'cobradas', en: 'claimed', zh: '已领取', fr: 'récupérées' },
+  'missions.renew': { es: 'Se renuevan en', en: 'Renew in', zh: '刷新倒计时', fr: 'Renouvelées dans' },
+  'missions.ongoing': { es: 'En curso', en: 'In progress', zh: '进行中', fr: 'En cours' },
+  'treasures.missing': { es: 'Por hallar', en: 'Not found', zh: '未发现', fr: 'À trouver' },
+  'treasures.bonus': { es: 'Al completar', en: 'When complete', zh: '集齐后', fr: 'Une fois complet' },
+  'treasures.granted': { es: 'Bonificación otorgada', en: 'Bonus granted', zh: '已获得加成', fr: 'Bonus accordé' },
+  'gacha.storageHint': { es: 'Activa cada cápsula o cámbiala por recursos.', en: 'Activate each capsule or swap it for resources.', zh: '激活扭蛋或换取资源。', fr: 'Activez chaque capsule ou échangez-la.' },
+  'gacha.isNew': { es: 'Nuevo', en: 'New', zh: '新', fr: 'Nouveau' },
+  'gacha.isDuplicate': { es: 'Duplicado', en: 'Duplicate', zh: '重复', fr: 'Doublon' },
+  'gacha.levelPlus': { es: 'Nivel +1', en: 'Level +1', zh: '等级 +1', fr: 'Niveau +1' },
+  'gacha.obtained': { es: 'obtenidos', en: 'obtained', zh: '已获得', fr: 'obtenus' },
+  'gacha.featuredTag': { es: 'Destacado', en: 'Featured', zh: '精选', fr: 'En vedette' },
+  'heroes.anyRarity': { es: 'Toda rareza', en: 'Any rarity', zh: '全部稀有度', fr: 'Toute rareté' },
+  'heroes.anyAbility': { es: 'Toda habilidad', en: 'Any ability', zh: '全部能力', fr: 'Toute capacité' },
+  'heroes.undiscovered': { es: 'Por descubrir', en: 'Undiscovered', zh: '未发现', fr: 'À découvrir' },
+  'hero.strongVs': { es: 'Fuerte contra', en: 'Strong against', zh: '克制', fr: 'Fort contre' },
+  'hero.noTarget': { es: 'Ninguno', en: 'None', zh: '无', fr: 'Aucun' },
+  'hero.noAbilities': { es: 'Sin habilidades', en: 'No abilities', zh: '无能力', fr: 'Aucune capacité' },
+  'ability.desc.None': { es: 'Pelea sin efectos especiales', en: 'Fights without special effects', zh: '没有特殊效果', fr: 'Combat sans effet spécial' },
+  'ability.desc.Neutral': { es: 'Golpea más fuerte a todos', en: 'Hits everyone harder', zh: '对所有敌人伤害更高', fr: 'Frappe plus fort tout le monde' },
+  'ability.desc.TraitTargeting': { es: 'Hace más daño a ese rasgo', en: 'Deals more damage to that trait', zh: '对该属性伤害更高', fr: 'Plus de dégâts à ce trait' },
+  'ability.desc.TraitResistance': { es: 'Recibe menos daño de ese rasgo', en: 'Takes less damage from that trait', zh: '受该属性伤害更低', fr: 'Subit moins de dégâts de ce trait' },
+  'ability.desc.MassiveDamage': { es: 'A veces golpea con enorme fuerza', en: 'Sometimes hits with huge force', zh: '有时造成巨大伤害', fr: 'Frappe parfois très fort' },
+  'ability.desc.TraitKiller': { es: 'Puede eliminar de un golpe a su rasgo', en: 'Can defeat its trait in one hit', zh: '可一击消灭该属性', fr: 'Peut éliminer son trait d’un coup' },
+  'ability.desc.Shield': { es: 'Absorbe daño antes que la vida', en: 'Absorbs damage before health', zh: '先于生命吸收伤害', fr: 'Absorbe les dégâts avant la vie' },
+  'ability.desc.SummonOnDeath': { es: 'Llama refuerzos al caer', en: 'Calls reinforcements when defeated', zh: '倒下时召唤援军', fr: 'Appelle des renforts en tombant' },
+  'ability.desc.Strengthen': { es: 'Pega más fuerte si está herido', en: 'Hits harder when wounded', zh: '受伤时更强', fr: 'Frappe plus fort blessé' },
+  'ability.desc.Dodge': { es: 'A veces evita el golpe', en: 'Sometimes avoids the hit', zh: '有时闪避攻击', fr: 'Évite parfois le coup' },
+  'ability.desc.Survive': { es: 'Puede resistir un golpe mortal', en: 'Can survive a lethal hit', zh: '可承受致命一击', fr: 'Peut survivre à un coup mortel' },
+  'ability.desc.Knockback': { es: 'Empuja al enemigo', en: 'Pushes the enemy back', zh: '击退敌人', fr: 'Repousse l’ennemi' },
+  'ability.desc.ExtraMoney': { es: 'Más energía al derrotar enemigos', en: 'More energy when defeating enemies', zh: '击败敌人获得更多能量', fr: 'Plus d’énergie en battant des ennemis' },
+  'ability.desc.Weaken': { es: 'Reduce el ataque enemigo', en: 'Lowers enemy attack', zh: '降低敌人攻击', fr: 'Réduit l’attaque ennemie' },
+  'ability.desc.Freeze': { es: 'Detiene al enemigo', en: 'Stops the enemy', zh: '使敌人停止', fr: 'Arrête l’ennemi' },
+  'ability.desc.Slow': { es: 'Frena a los enemigos', en: 'Slows enemies', zh: '减速敌人', fr: 'Ralentit les ennemis' },
+  'ability.desc.Curse': { es: 'Anula habilidades un momento', en: 'Briefly cancels abilities', zh: '短暂封印能力', fr: 'Annule un moment les capacités' },
+  'ability.desc.Immune': { es: 'Ignora ese efecto', en: 'Ignores that effect', zh: '免疫该效果', fr: 'Ignore cet effet' },
+  'panel.materials': { es: 'Materiales', en: 'Materials', zh: '材料', fr: 'Matériaux' },
+  'expedition.camp': { es: 'El grupo descansa en el campamento', en: 'The group is resting at camp', zh: '队伍正在营地休息', fr: 'Le groupe se repose au camp' },
+  'expedition.back': { es: 'El grupo ha vuelto con el botín', en: 'The group is back with the loot', zh: '队伍带着战利品回来了', fr: 'Le groupe est revenu avec le butin' },
+  'expedition.onWay': { es: 'De camino', en: 'On the way', zh: '行进中', fr: 'En route' },
+  'expedition.choose': { es: 'Elige una ruta', en: 'Choose a route', zh: '选择路线', fr: 'Choisissez une route' },
+  'expedition.loot': { es: 'Botín previsto', en: 'Expected loot', zh: '预计战利品', fr: 'Butin prévu' },
+  'expedition.group': { es: 'Grupo', en: 'Group', zh: '队伍', fr: 'Groupe' },
+  'workshop.foundation': { es: 'La base resiste a los enemigos del rasgo elegido', en: 'The base resists enemies with the chosen trait', zh: '基地抵抗所选属性的敌人', fr: 'La base résiste aux ennemis du trait choisi' },
+  'workshop.style': { es: 'La base resiste el efecto elegido', en: 'The base resists the chosen effect', zh: '基地抵抗所选效果', fr: 'La base résiste à l’effet choisi' },
+  'workshop.cannonHead': { es: 'El cañón añade el efecto elegido', en: 'The cannon adds the chosen effect', zh: '大炮附加所选效果', fr: 'Le canon ajoute l’effet choisi' },
+  'workshop.missing': { es: 'Faltan materiales', en: 'Missing materials', zh: '缺少材料', fr: 'Matériaux manquants' },
+  'workshop.hint': { es: 'Los materiales se consiguen en la expedición.', en: 'Materials come from expeditions.', zh: '材料来自远征。', fr: 'Les matériaux viennent des expéditions.' },
+  'workshop.building': { es: 'En construcción', en: 'Under construction', zh: '建造中', fr: 'En construction' },
+  'workshop.done': { es: 'Obra terminada', en: 'Construction finished', zh: '建造完成', fr: 'Construction terminée' },
+  'profile.portrait': { es: 'Cambiar retrato', en: 'Change portrait', zh: '更换头像', fr: 'Changer le portrait' },
+  'profile.nextRank': { es: 'Para la próxima recompensa faltan', en: 'Until next reward', zh: '距离下个奖励还差', fr: 'Avant la prochaine récompense' },
+  'profile.cats': { es: 'Personajes', en: 'Characters', zh: '角色', fr: 'Personnages' },
+  'profile.stages': { es: 'Etapas', en: 'Stages', zh: '关卡', fr: 'Étapes' },
+  'profile.treasures': { es: 'Tesoros', en: 'Treasures', zh: '宝物', fr: 'Trésors' },
+  'profile.evolved': { es: 'Evolucionados', en: 'Evolved', zh: '已进化', fr: 'Évolués' },
+  'profile.scenes': { es: 'Escenas vistas', en: 'Scenes seen', zh: '已看场景', fr: 'Scènes vues' },
+  'profile.path': { es: 'Camino de rango', en: 'Rank path', zh: '等级之路', fr: 'Parcours de rang' },
+  'profile.team': { es: 'Equipo destacado', en: 'Featured team', zh: '主力队伍', fr: 'Équipe vedette' },
+  'profile.locked': { es: 'Bloqueado', en: 'Locked', zh: '未解锁', fr: 'Verrouillé' },
+  'news.new': { es: 'Nuevo', en: 'New', zh: '新', fr: 'Nouveau' },
+  'news.open': { es: 'Ir a verlo', en: 'Take me there', zh: '前往查看', fr: 'Y aller' },
+  'event.x': { es: 'Las monedas de cada victoria se multiplican por', en: 'Coins from each victory are multiplied by', zh: '每次胜利的金币乘以', fr: 'Les pièces de chaque victoire sont multipliées par' },
+  'event.stage': { es: 'Hay una etapa especial abierta en el mapa.', en: 'A special stage is open on the map.', zh: '地图上开放了特殊关卡。', fr: 'Une étape spéciale est ouverte sur la carte.' },
+  'event.left': { es: 'Termina en', en: 'Ends in', zh: '剩余时间', fr: 'Se termine dans' },
+  'event.map': { es: 'Ir al mapa', en: 'Go to the map', zh: '前往地图', fr: 'Aller à la carte' },
+  'event.title': { es: 'Eventos', en: 'Events', zh: '活动', fr: 'Événements' },
+  'event.none': { es: 'No hay eventos activos ahora.', en: 'No active events right now.', zh: '当前没有活动。', fr: 'Aucun événement en cours.' },
+  'prep.items': { es: 'Objetos de batalla', en: 'Battle items', zh: '战斗道具', fr: 'Objets de bataille' },
+  'prep.upgradeHint': { es: 'Sube de nivel a tus gatos y la base', en: 'Level up your cats and base', zh: '提升猫与基地等级', fr: 'Améliorez vos chats et la base' },
+  'prep.workshopHint': { es: 'Refuerza la base y el cañón', en: 'Reinforce the base and cannon', zh: '强化基地与大炮', fr: 'Renforcez la base et le canon' },
+  'team.saved': { es: 'Equipo guardado', en: 'Team saved', zh: '队伍已保存', fr: 'Équipe enregistrée' },
+  'team.unsaved': { es: 'Cambios sin confirmar', en: 'Unconfirmed changes', zh: '更改未确认', fr: 'Modifications non confirmées' },
+  'team.remove': { es: 'Quitar', en: 'Remove', zh: '移除', fr: 'Retirer' },
+  'team.pick': { es: 'Elige hasta 10 gatos', en: 'Choose up to 10 cats', zh: '最多选择10只猫', fr: 'Choisissez jusqu’à 10 chats' },
+  'settings.sound': { es: 'Sonido', en: 'Sound', zh: '声音', fr: 'Son' },
+  'base.cannonPower': { es: 'Daño del cañón', en: 'Cannon damage', zh: '大炮伤害', fr: 'Dégâts du canon' },
+  'base.cannonRange': { es: 'Alcance del cañón', en: 'Cannon range', zh: '大炮射程', fr: 'Portée du canon' },
+  'base.cannonCharge': { es: 'Segundos de recarga', en: 'Recharge seconds', zh: '装填秒数', fr: 'Secondes de recharge' },
+  'base.baseDefense': { es: 'Vida de la base', en: 'Base health', zh: '基地生命', fr: 'Vie de la base' },
+  'base.research': { es: 'Segundos de espera por unidad', en: 'Unit cooldown seconds', zh: '单位冷却秒数', fr: 'Secondes d’attente par unité' },
+  'base.accounting': { es: 'Monedas por victoria', en: 'Coins per victory', zh: '胜利金币', fr: 'Pièces par victoire' },
+  'base.energyCap': { es: 'Energía máxima', en: 'Maximum energy', zh: '最大能量', fr: 'Énergie maximale' },
 }

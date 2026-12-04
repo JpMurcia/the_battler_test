@@ -218,6 +218,18 @@
   border-color: var(--ui-border-accent);
 }
 
+.lobby-rail__promo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+}
+
+.lobby-rail__promo .unit-portrait {
+  width: 100%;
+  height: 100%;
+}
+
 .lobby-rail__text {
   min-width: 0;
   font-size: var(--bc-text-sm);

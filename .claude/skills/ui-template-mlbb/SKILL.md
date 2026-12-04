@@ -63,6 +63,8 @@ Diseña para teléfono en ambas orientaciones. Cortes del prototipo: vertical �
 - `047` hecha: lobby y portada en `src/screens/lobby/` y `src/game/lobby/`. Todas las pantallas funcionan en vertical y horizontal.
 - `048` hecha: galería y ficha en `src/screens/heroes/` y `UnitDetailPanel`; textos y escenas en `src/data/presentation/`; viñetas en `src/game/comic/`. Los diálogos a pantalla completa usan `PanelOverlay full`.
 - `049` hecha: Cápsula en `src/screens/capsule/`, mapa en `src/screens/map/`, batalla, pausa y resultado en `src/screens/battle/`. Entrar a una etapa siempre con `enterStage`; `PanelOverlay compact` para diálogos pequeños; `ThemedBackdrop` para fondos sin lienzo.
+- `052` hecha: hojas `PanelOverlay wide` + `.sheet` y páginas `PanelOverlay page` + `.page` en `src/screens/shared/sheets.css`; iconos ilustrados en `public/ui/` (`UiIcon`, `AbilityIcon`, `TraitIcon`, `RarityBadge`). Tokens de ilustración `--bc-art-*`, `--bc-tile-*`, `--bc-banner-*`.
+- `053` hecha: cajas, casillas (`UnitSlots`), opciones y rejillas de elección en `src/screens/shared/panels.css`; `EventPanel`, `RankPath`, `BattleItemSelector`. El mockup cubre todas las pantallas del juego.
 - Rarezas: la app usa `Megarraro`; el plan dice «Uber Raro». Usa los valores del código; la etiqueta visible sale de `brandConfig`.
 
 ## 8. Cierre de cada tarea

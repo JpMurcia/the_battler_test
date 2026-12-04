@@ -1,4 +1,4 @@
-import { ArrowRight, Coins, Crown, Gem, Map as MapIcon, Package, RotateCcw, Skull, Trophy, Users, Zap } from 'lucide-react'
+import { ArrowRight, Map as MapIcon, RotateCcw, Users, Zap } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { BATTLE_ITEMS } from '../data/battleItems'
 import { CATS } from '../data/cats'
@@ -10,12 +10,16 @@ import { TREASURE_SETS } from '../data/treasureSets'
 import { useTranslation } from '../i18n/useTranslation'
 import { enterStage, getNextLevelId } from '../state/stageEntry'
 import { useGameStore } from '../state/useGameStore'
+import { useMetaStore } from '../state/useMetaStore'
 import { useBrand } from '../theme/useBrand'
 import type { Screen } from '../types/screen'
+import { RARITY_RANK } from './capsule/capsuleModel'
+import { UiIcon } from './lobby/UiIcon'
 import { regionBackdrop } from './map/mapModel'
 import { EntryNote } from './shared/EntryNote'
 import { PanelOverlay } from './shared/PanelOverlay'
 import { ThemedBackdrop } from './shared/ThemedBackdrop'
+import { ITEM_LOOK } from './shared/itemLook'
 import { UnitPortrait } from './shared/UnitPortrait'
 import { useEntryBlock } from './shared/useEntryBlock'
 import { LibraryPanel } from './panels/LibraryPanel'
@@ -43,7 +47,9 @@ function Loot() {
     <ul className="result-loot" aria-label={t('result.reward')}>
       {summary.coins > 0 && (
         <li>
-          <Coins size={20} aria-hidden="true" /> +{summary.coins} {text(brand.currencies.coin)}
+          <UiIcon name="coin" size={44} />
+          <b>+{summary.coins}</b>
+          <span>{text(brand.currencies.coin)}</span>
         </li>
       )}
       {summary.catIds.map((id) => (
@@ -51,30 +57,58 @@ function Loot() {
           <span className="result-loot__cat">
             <UnitPortrait catId={id} role="ally" />
           </span>
-          {t('result.newCat')}: {CATS.find((cat) => cat.id === id)?.name ?? id}
+          <b>{CATS.find((cat) => cat.id === id)?.name ?? id}</b>
+          <span>{t('result.newCat')}</span>
         </li>
       ))}
       {summary.treasureIds.map((id) => (
         <li key={id}>
-          <Gem size={20} aria-hidden="true" /> {[t('map.treasure'), treasureName(id)].filter(Boolean).join(': ')}
+          <UiIcon name="cup" size={44} />
+          <b>{treasureName(id) ?? t('map.treasure')}</b>
+          <span>{t('map.treasure')}</span>
         </li>
       ))}
       {summary.items.map(({ itemId, count }) => (
         <li key={itemId}>
-          <Package size={20} aria-hidden="true" /> {BATTLE_ITEMS.find((item) => item.id === itemId)?.name ?? itemId} ×{count}
+          <UiIcon name={ITEM_LOOK[itemId]?.icon ?? 'star'} size={44} />
+          <b>×{count}</b>
+          <span>{BATTLE_ITEMS.find((item) => item.id === itemId)?.name ?? itemId}</span>
         </li>
       ))}
       {summary.arcIds.map((id) => (
         <li key={id}>
-          <Crown size={20} aria-hidden="true" /> {t('result.arc')}: {SAGA_ARCS.find((arc) => arc.id === id)?.name ?? id}
+          <UiIcon name="crown" size={44} />
+          <b>{SAGA_ARCS.find((arc) => arc.id === id)?.name ?? id}</b>
+          <span>{t('result.arc')}</span>
         </li>
       ))}
       {summary.treasureSetIds.map((id) => (
         <li key={id}>
-          <Gem size={20} aria-hidden="true" /> {t('result.set')}: {TREASURE_SETS.find((set) => set.id === id)?.name ?? id}
+          <UiIcon name="treasures" size={44} />
+          <b>{TREASURE_SETS.find((set) => set.id === id)?.name ?? id}</b>
+          <span>{t('result.set')}</span>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Los tres del equipo con más rareza; el mejor, en el centro. */
+function Crew() {
+  const teamIds = useMetaStore((state) => state.activeTeamCatIds)
+  const rank = (id: string) => RARITY_RANK[CATS.find((cat) => cat.id === id)?.rarity ?? 'Normal']
+  const [main, left, right] = [...teamIds].sort((a, b) => rank(b) - rank(a))
+  return (
+    <div className="result-crew" aria-hidden="true">
+      {[left, main, right].map(
+        (id) =>
+          id && (
+            <span key={id} className={id === main ? 'result-crew__main' : undefined}>
+              <UnitPortrait catId={id} role="ally" />
+            </span>
+          ),
+      )}
+    </div>
   )
 }
 
@@ -111,11 +145,12 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
   const note = nextId ? (nextBlock ?? replayBlock) : replayBlock
 
   return (
-    <main className="screen result-screen">
+    <main className={`screen result-screen result-screen--${isVictory ? 'win' : 'lose'}`}>
       <ThemedBackdrop id={regionBackdrop(level?.region)} />
+      <span className="result-rays" aria-hidden="true" />
       <section className="result-card" aria-live="polite">
-        {isVictory ? <Trophy size={48} aria-hidden="true" color="var(--ui-accent-gold)" /> : <Skull size={48} aria-hidden="true" color="var(--ui-accent-danger)" />}
-        <h1>{t(isVictory ? 'result.victory' : 'result.defeat')}</h1>
+        <Crew />
+        <h1 className="result-ribbon">{t(isVictory ? 'result.victory' : 'result.defeat')}</h1>
         {level && <p>{level.name}</p>}
         {isVictory ? <Loot /> : <p>{t('result.defeatHint')}</p>}
         <EntryNote block={note} />
@@ -141,10 +176,10 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
         </div>
       </section>
       {panel && (
-        <PanelOverlay labelledBy={t('result.upgrade')} onClose={() => setPanel(panel === 'Upgrade' ? null : 'Upgrade')} full>
-          {panel === 'Upgrade' && <UpgradeScreen onNavigate={(to) => setPanel(to === 'MainMenu' ? null : to)} />}
-          {panel === 'Team' && <TeamScreen onNavigate={() => setPanel('Upgrade')} />}
-          {panel === 'TreasureMenu' && <TreasureMenuScreen onNavigate={() => setPanel('Upgrade')} />}
+        <PanelOverlay key={panel} labelledBy={t('result.upgrade')} onClose={() => setPanel(panel === 'Upgrade' ? null : 'Upgrade')} page={panel !== 'TreasureMenu'} wide={panel === 'TreasureMenu'}>
+          {panel === 'Upgrade' && <UpgradeScreen onNavigate={setPanel} />}
+          {panel === 'Team' && <TeamScreen />}
+          {panel === 'TreasureMenu' && <TreasureMenuScreen />}
           {(panel === 'CatGuide' || panel === 'EnemyGuide') && <LibraryPanel initialSide={panel === 'EnemyGuide' ? 'enemy' : 'ally'} />}
         </PanelOverlay>
       )}

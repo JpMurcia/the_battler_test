@@ -112,6 +112,32 @@
   --bc-tint: var(--ui-tint); /* relleno de controles en reposo */
   --bc-tint-strong: var(--ui-tint-strong); /* relleno en hover y pistas de barra */
   --bc-border-strong: var(--ui-border-strong); /* borde de un control en hover */
+
+  /* specs/052: fondos de ilustración, iguales en los tres temas como el propio dibujo. */
+  --bc-art-light: #fff8e8;
+  --bc-art-ink: #1a1c34;
+  --bc-art-text: #ffffff;
+  --bc-art-scrim: rgba(14, 12, 28, 0.86);
+  --bc-art-own: #1c6b41;
+  --bc-tile-peach: #f2c7a0;
+  --bc-tile-water: #b9e0e6;
+  --bc-tile-straw: #f3dc9a;
+  --bc-tile-lilac: #d9c8f0;
+  --bc-tile-rose: #f0bcae;
+  --bc-tile-sky: #b9d3e6;
+  --bc-art-gold: #ffd04a;
+  --bc-profile: linear-gradient(110deg, #35608f, #6a4f92);
+  --bc-result-win: radial-gradient(circle at 50% 40%, rgba(122, 74, 28, 0.92), rgba(42, 26, 60, 0.96) 75%);
+  --bc-result-lose: linear-gradient(rgba(36, 52, 79, 0.94), rgba(20, 26, 44, 0.97));
+  --bc-result-rays: repeating-conic-gradient(rgba(255, 214, 110, 0.2) 0 9deg, transparent 9deg 18deg);
+  --bc-ribbon: linear-gradient(100deg, #ffe6a3, #f2a65c);
+  --bc-ribbon-text: #3a1d08;
+  --bc-ribbon-bar: #b8321f;
+  --bc-ribbon-track: rgba(58, 29, 8, 0.2);
+  --bc-banner-uberfest: linear-gradient(160deg, #33205f, #83407f 58%, #c86a4a);
+  --bc-banner-epicfest: linear-gradient(160deg, #0f3a5c, #1f6f86 58%, #4d9a7c);
+  --bc-banner-estandar: linear-gradient(160deg, #27345f, #45568f 58%, #7a6a9c);
+  --bc-art-text-shadow: 0 2px 8px rgba(14, 12, 28, 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {

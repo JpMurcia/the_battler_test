@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from '../../i18n/useTranslation'
 
@@ -13,6 +14,10 @@ interface PanelOverlayProps {
   full?: boolean
   /** specs/049: diálogo del tamaño de su contenido, sobre toda la pantalla. */
   compact?: boolean
+  /** specs/052: hoja ancha del tamaño de su contenido. */
+  wide?: boolean
+  /** specs/052: página completa; el cierre es la flecha de volver. */
+  page?: boolean
 }
 
 const FOCUSABLE_SELECTOR =
@@ -20,7 +25,7 @@ const FOCUSABLE_SELECTOR =
 
 /** specs/026-navegacion-hub-mockup (contracts/panel-shell.md). Contenedor de overlay reutilizable: fondo
  * oscurecido sobre la vista de base, focus trap y devolución de foco al cerrar — sin lógica de negocio. */
-export function PanelOverlay({ labelledBy, onClose, children, full = false, compact = false }: PanelOverlayProps) {
+export function PanelOverlay({ labelledBy, onClose, children, full = false, compact = false, wide = false, page = false }: PanelOverlayProps) {
   const { t } = useTranslation()
   const sheetRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
@@ -75,8 +80,10 @@ export function PanelOverlay({ labelledBy, onClose, children, full = false, comp
     }
   }
 
+  const fullSize = full || page
+  const sheet = compact || wide
   const overlay = (
-    <div className={`panel-overlay${full ? ' panel-overlay--full' : ''}${compact ? ' panel-overlay--compact' : ''}`}>
+    <div className={`panel-overlay${fullSize ? ' panel-overlay--full' : ''}${page ? ' panel-overlay--page' : ''}${sheet ? ' panel-overlay--compact' : ''}${wide ? ' panel-overlay--wide' : ''}`}>
       <div
         ref={sheetRef}
         className="panel-overlay__sheet"
@@ -88,12 +95,12 @@ export function PanelOverlay({ labelledBy, onClose, children, full = false, comp
       >
         <div className="panel-overlay__header">
           <button className="panel-overlay__close" onClick={onClose} aria-label={`${t('ui.close')} ${labelledBy}`}>
-            ✕
+            {page ? <ChevronLeft size={24} aria-hidden="true" /> : '✕'}
           </button>
         </div>
         <div className="panel-overlay__body">{children}</div>
       </div>
     </div>
   )
-  return full || compact ? createPortal(overlay, document.body) : overlay
+  return fullSize || sheet ? createPortal(overlay, document.body) : overlay
 }

@@ -17,7 +17,7 @@ describe('PlayerProfilePanel (specs/026-navegacion-hub-mockup, FR-007)', () => {
 
     // characterLevelOf: (3+0) + (2+1) = 6
     expect(screen.getByText(/Rango 6/)).toBeInTheDocument()
-    expect(screen.getByText(new RegExp(`2/${CATS.length} gatos poseídos`))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`^2/${CATS.length}$`))).toBeInTheDocument()
   })
 
   it('el botón de Ajustes invoca onOpenSettings', () => {

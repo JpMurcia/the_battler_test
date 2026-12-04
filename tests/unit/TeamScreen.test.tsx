@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { TeamScreen } from '../../src/screens/TeamScreen'
 import { useMetaStore } from '../../src/state/useMetaStore'
 
-const noop = () => {}
 
 beforeEach(() => {
   useMetaStore.setState({
@@ -19,7 +18,7 @@ beforeEach(() => {
 
 describe('TeamScreen', () => {
   it('deseleccionar todos deshabilita Confirmar equipo', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByLabelText('Gato Básico'))
     fireEvent.click(screen.getByLabelText('Gato Tanque'))
@@ -28,7 +27,7 @@ describe('TeamScreen', () => {
   })
 
   it('confirmar con selección no vacía llama setActiveTeam', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByLabelText('Gato Tanque'))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar equipo' }))
@@ -52,7 +51,7 @@ describe('TeamScreen — tope de equipo equipable (specs/022-datos-semilla-flujo
       ),
       activeTeamCatIds: ELEVEN_OWNED_CAT_IDS.slice(0, 6),
     })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const seventhCatCheckbox = screen.getByRole('checkbox', { name: /Gato Escarcha/ })
     expect(seventhCatCheckbox).not.toBeDisabled()
@@ -65,7 +64,7 @@ describe('TeamScreen — tope de equipo equipable (specs/022-datos-semilla-flujo
       ),
       activeTeamCatIds: ELEVEN_OWNED_CAT_IDS.slice(0, 10),
     })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const eleventhCatCheckbox = screen.getByRole('checkbox', { name: /Gato Triple Golpe/ })
     expect(eleventhCatCheckbox).toBeDisabled()
@@ -76,14 +75,14 @@ describe('TeamScreen — tope de equipo equipable (specs/022-datos-semilla-flujo
 describe('TeamScreen — Cat Combos (specs/025-cat-combos US2)', () => {
   it('lista los Cat Combos definidos con nombre y estado agregado', () => {
     // beforeEach ya deja basic-cat + tank-cat poseídos y activeTeamCatIds: [] → selectedIds inicial = ownedCats (ambos)
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     expect(screen.getByText('Núcleo Original')).toBeInTheDocument()
     expect(screen.getByText('Especialistas de Control')).toBeInTheDocument()
   })
 
   it('con ambos miembros poseídos y seleccionados, combo-nucleo-original se muestra completo', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const comboRow = screen.getByText('Núcleo Original').closest('li')!
     expect(within(comboRow).getByText('Completo')).toBeInTheDocument()
@@ -94,7 +93,7 @@ describe('TeamScreen — Cat Combos (specs/025-cat-combos US2)', () => {
       ownedCats: { 'basic-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' } },
       activeTeamCatIds: [],
     })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const comboRow = screen.getByText('Núcleo Original').closest('li')!
     expect(within(comboRow).getByText('Incompleto')).toBeInTheDocument()
@@ -109,7 +108,7 @@ describe('TeamScreen — Cat Combos (specs/025-cat-combos US2)', () => {
       },
       activeTeamCatIds: ['basic-cat'], // tank-cat poseído pero fuera de la formación
     })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const comboRow = screen.getByText('Núcleo Original').closest('li')!
     expect(within(comboRow).getByText(/Gato Tanque.*no está en el equipo/)).toBeInTheDocument()
@@ -123,7 +122,7 @@ describe('TeamScreen — Cat Combos (specs/025-cat-combos US2)', () => {
       },
       activeTeamCatIds: ['basic-cat'],
     })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     let comboRow = screen.getByText('Núcleo Original').closest('li')!
     expect(within(comboRow).getByText('Incompleto')).toBeInTheDocument()
@@ -140,7 +139,7 @@ describe('TeamScreen — Cat Combos (specs/025-cat-combos US2)', () => {
 describe('TeamScreen — objetos de batalla (specs/017-objetos-de-batalla US1)', () => {
   it('con un objeto en inventario, seleccionarlo lo marca elegido', () => {
     useMetaStore.setState({ battleItemInventory: { 'speed-boost': 1 } })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     const checkbox = screen.getByLabelText(/Aceleración de Velocidad/)
     expect(checkbox).not.toBeChecked()
@@ -152,14 +151,14 @@ describe('TeamScreen — objetos de batalla (specs/017-objetos-de-batalla US1)',
   })
 
   it('sin inventario, el objeto se renderiza deshabilitado, sin error', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     expect(screen.getByLabelText(/Aceleración de Velocidad/)).toBeDisabled()
   })
 
   it('deseleccionar un objeto ya elegido lo libera', () => {
     useMetaStore.setState({ battleItemInventory: { 'speed-boost': 1 }, selectedBattleItemIds: ['speed-boost'] })
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByLabelText(/Aceleración de Velocidad/))
 
@@ -180,7 +179,7 @@ describe('TeamScreen — filtro de gatos (specs/030-filtro-detalle-unidad US1)',
   })
 
   it('sin criterios, muestra todos los gatos poseídos', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     expect(screen.getByLabelText('Gato Básico')).toBeInTheDocument()
     expect(screen.getByLabelText('Gato Tanque')).toBeInTheDocument()
@@ -188,7 +187,7 @@ describe('TeamScreen — filtro de gatos (specs/030-filtro-detalle-unidad US1)',
   })
 
   it('marcar una rareza reduce la lista a esa rareza', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Especial' }))
 
@@ -198,7 +197,7 @@ describe('TeamScreen — filtro de gatos (specs/030-filtro-detalle-unidad US1)',
   })
 
   it('ordenar por nivel reordena la lista sin cambiar qué gatos aparecen', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ordenar por nivel' }))
 
@@ -209,7 +208,7 @@ describe('TeamScreen — filtro de gatos (specs/030-filtro-detalle-unidad US1)',
 
 describe('TeamScreen — panel de detalle de unidad (specs/030-filtro-detalle-unidad US2)', () => {
   it('tocar un gato abre el panel de detalle con sus stats', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
 
     fireEvent.click(screen.getByRole('button', { name: /Ver detalle de Gato Básico/ }))
 
@@ -218,7 +217,7 @@ describe('TeamScreen — panel de detalle de unidad (specs/030-filtro-detalle-un
   })
 
   it('cerrar el panel vuelve a la lista con el filtro todavía aplicado', () => {
-    render(<TeamScreen onNavigate={noop} />)
+    render(<TeamScreen />)
     fireEvent.click(screen.getByRole('checkbox', { name: 'Normal' }))
 
     fireEvent.click(screen.getByRole('button', { name: /Ver detalle de Gato Básico/ }))

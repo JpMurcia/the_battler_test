@@ -6,7 +6,7 @@ import type { PanelId } from '../../types/screen'
 import { UiIcon, type UiIconName } from './UiIcon'
 
 interface DockProps {
-  onOpen: (id: PanelId, opts?: { gachaInitialTab?: 'roll' | 'storage' }) => void
+  onOpen: (id: PanelId) => void
 }
 
 export function Dock({ onOpen }: DockProps) {
@@ -24,7 +24,7 @@ export function Dock({ onOpen }: DockProps) {
     { icon: 'heroes', label: t('lobby.heroes'), open: () => onOpen('Library') },
     { icon: 'capsule', label: text(brand.sections.capsule), open: () => onOpen('Gacha') },
     { icon: 'treasures', label: t('lobby.treasures'), open: () => onOpen('TreasureMenu') },
-    { icon: 'storage', label: 'Almacén', badge: storedCapsules, open: () => onOpen('Gacha', { gachaInitialTab: 'storage' }) },
+    { icon: 'storage', label: 'Almacén', badge: storedCapsules, open: () => onOpen('Storage') },
   ]
 
   return (

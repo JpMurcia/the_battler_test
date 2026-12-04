@@ -31,7 +31,7 @@ describe('marca (specs/046 FR-010)', () => {
       <BrandContext value={BRANDS.zarpaReal}>
         <TitleScreen onNavigate={() => {}} />
         <HubScreen onNavigate={() => {}} />
-        <GachaScreen onNavigate={() => {}} />
+        <GachaScreen />
         <NewsPanel />
         <MissionsPanel />
         <ShopPanel />

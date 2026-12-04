@@ -46,7 +46,7 @@ describe('lobby: destinos en dos toques como máximo (FR-002)', () => {
     [['Personajes'], 'Personajes'],
     [[/^Gamatoto/], 'Gamatoto'],
     [['Cápsula de Gatos'], 'Cápsula de Gatos'],
-    [[/^Almacén/], 'Cápsula de Gatos'],
+    [[/^Almacén/], 'Almacén'],
     [['Tienda'], 'Tienda'],
     [[/^Misiones/], 'Misiones'],
     [['Tesoros'], 'Menú de Tesoros'],
@@ -91,6 +91,7 @@ describe('lobby: recursos e indicaciones', () => {
     const event = button(new RegExp(banner.name))
     expect(event).toHaveTextContent('0:02')
     fireEvent.click(event)
+    press('Ir al mapa')
     expect(onNavigate).toHaveBeenCalledWith('LevelSelect')
     act(() => vi.advanceTimersByTime(3000))
     expect(screen.queryByRole('button', { name: new RegExp(banner.name) })).not.toBeInTheDocument()

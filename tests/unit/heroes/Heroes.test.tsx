@@ -55,8 +55,7 @@ describe('galería (US1)', () => {
 
   it('los filtros sobreviven a abrir y cerrar una ficha; el aviso vacío permite limpiar', () => {
     render(<LibraryPanel />)
-    press('Filtros')
-    press('Normal')
+    fireEvent.change(screen.getByRole('combobox', { name: 'Toda rareza' }), { target: { value: 'Normal' } })
     const count = screen.getByRole('status').textContent
     const card = button(/Gato Yunque/)
     card.focus()

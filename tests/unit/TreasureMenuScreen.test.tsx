@@ -20,8 +20,6 @@ vi.mock('../../src/data/treasureSets', async (importOriginal) => {
 const { TreasureMenuScreen } = await import('../../src/screens/TreasureMenuScreen')
 const { useMetaStore } = await import('../../src/state/useMetaStore')
 
-const noop = () => {}
-
 beforeEach(() => {
   useMetaStore.setState({ obtainedTreasureIds: [], grantedTreasureSetIds: [] })
 })
@@ -30,9 +28,10 @@ describe('TreasureMenuScreen (specs/018-bibliotecas-consulta US3)', () => {
   it('FR-006: un set con tesoros parciales muestra el conteo correcto', () => {
     useMetaStore.setState({ obtainedTreasureIds: ['treasure-a'] })
 
-    render(<TreasureMenuScreen onNavigate={noop} />)
+    render(<TreasureMenuScreen />)
 
-    expect(screen.getByText('Set de Prueba: 1/2')).toBeInTheDocument()
+    expect(screen.getByText('1/2')).toBeInTheDocument()
+    expect(screen.getAllByText('Por hallar')).toHaveLength(1)
   })
 
   it('un set completo muestra la bonificación como otorgada', () => {
@@ -41,14 +40,15 @@ describe('TreasureMenuScreen (specs/018-bibliotecas-consulta US3)', () => {
       grantedTreasureSetIds: ['test-set'],
     })
 
-    render(<TreasureMenuScreen onNavigate={noop} />)
+    render(<TreasureMenuScreen />)
 
-    expect(screen.getByText('Set de Prueba: 2/2 (Bonificación otorgada)')).toBeInTheDocument()
+    expect(screen.getByText('2/2')).toBeInTheDocument()
+    expect(screen.getByText(/Bonificación otorgada: \+50 % de energía/)).toBeInTheDocument()
   })
 
   it('un set sin ningún tesoro obtenido muestra 0/N sin error', () => {
-    render(<TreasureMenuScreen onNavigate={noop} />)
+    render(<TreasureMenuScreen />)
 
-    expect(screen.getByText('Set de Prueba: 0/2')).toBeInTheDocument()
+    expect(screen.getByText('0/2')).toBeInTheDocument()
   })
 })
