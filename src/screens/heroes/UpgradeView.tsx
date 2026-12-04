@@ -85,7 +85,7 @@ export function UpgradeView({ cat, upgrade, onEvolve }: { cat: Cat; upgrade: Upg
               <p>
                 {t('hero.stat.hp')} {round(current.hp)} → <b>{round(next.hp)}</b> · {t('hero.stat.damage')} {round(current.damage)} → <b>{round(next.damage)}</b>
               </p>
-              <button className="btn btn-primary" disabled={!canEvolve} onClick={onEvolve}>
+              <button data-sfx="upgrade" className="btn btn-primary" disabled={!canEvolve} onClick={onEvolve}>
                 {t('hero.evolveTo')} {t(`hero.form.${nextStage}`)}
               </button>
               {!canEvolve && (

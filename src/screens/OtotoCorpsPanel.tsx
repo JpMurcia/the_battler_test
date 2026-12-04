@@ -79,7 +79,7 @@ export function OtotoCorpsPanel() {
                 <UiIcon name={remainingMs > 0 ? 'hour' : 'star'} size={20} /> {remainingMs > 0 ? `${t('workshop.building')}: ${formatDuration(remainingMs / 1000)}` : t('workshop.done')}
               </p>
               {remainingMs <= 0 && (
-                <button className="btn btn-primary" onClick={() => claim()}>
+                <button data-sfx="claim" className="btn btn-primary" onClick={() => claim()}>
                   {t('ui.claim')}
                 </button>
               )}
@@ -114,7 +114,7 @@ export function OtotoCorpsPanel() {
                     <UiIcon name="hour" size={18} /> {formatDuration(building.durationMs / 1000)}
                   </span>
                   {missing > 0 && <span className="sheet__dim">{`${t('workshop.missing')}: ${missing}`}</span>}
-                  <button className="btn btn-primary ware__buy" disabled={missing > 0} onClick={() => start(building.id, choices[building.id])}>
+                  <button data-sfx="buy" className="btn btn-primary ware__buy" disabled={missing > 0} onClick={() => start(building.id, choices[building.id])}>
                     {t('ui.build')}
                   </button>
                 </li>

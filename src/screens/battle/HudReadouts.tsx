@@ -65,7 +65,7 @@ export function CannonControl() {
   const head = useMetaStore((state) => state.ototoBuildings.cannonHead)
   const effect = head && t(head === 'Knockback' ? 'ability.kind.Knockback' : `ability.${head}`)
   return (
-    <button className={`btn battle-cannon${ready ? ' btn-primary' : ''}`} disabled={!ready} onClick={() => useGameStore.getState().activateSpecialCannon()}>
+    <button data-sfx="none" className={`btn battle-cannon${ready ? ' btn-primary' : ''}`} disabled={!ready} onClick={() => useGameStore.getState().activateSpecialCannon()}>
       <Target size={16} aria-hidden="true" />
       <span>{effect ? `${t('battle.cannon')} · ${effect}` : t('battle.cannon')}</span>
       <Bar value={pct} max={100} tone=" progress-bar__fill--gold" />

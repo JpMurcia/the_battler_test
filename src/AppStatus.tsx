@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { audio } from './audio/audioEngine'
 import { translate, translations, type Locale, type TranslationKey } from './i18n/translations'
 import { useMetaStore } from './state/useMetaStore'
 
@@ -46,6 +47,9 @@ export class AppErrorBoundary extends Component<{ children: ReactNode; onReset: 
 
   componentDidCatch(error: unknown) {
     console.error('[specs/054] error de render', error)
+    // specs/055: la pantalla de recuperación no tiene música ni efectos.
+    audio.setMusic(null)
+    audio.stopSfx()
   }
 
   render() {
@@ -53,6 +57,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode; onReset: 
     const reset = () => {
       this.props.onReset()
       this.setState({ failed: false })
+      audio.setMusic('lobby')
     }
     return <StatusScreen title="app.crash" hint="app.crashHint" action={{ label: 'app.toTitle', run: reset }} />
   }

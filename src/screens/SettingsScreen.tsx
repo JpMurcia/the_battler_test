@@ -1,5 +1,6 @@
 import { Check, Languages, Music, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { audio } from '../audio/audioEngine'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
 import { resolveTheme, THEMES } from '../theme/presets'
@@ -30,6 +31,14 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
 
   // Salir sin aplicar (Volver, cerrar o Escape desmontan la pantalla) descarta la previsualización.
   useEffect(() => () => preview(null), [preview])
+  // specs/055 (FR-003): el volumen se oye mientras se ajusta; sin aplicar, vuelve al guardado.
+  useEffect(() => () => audio.previewVolumes(null), [])
+  const changeVolume = (key: 'musicVolume' | 'sfxVolume', value: number) => {
+    const next = { ...draft, [key]: value }
+    setDraft(next)
+    audio.previewVolumes({ music: next.musicVolume, sfx: next.sfxVolume })
+    if (key === 'sfxVolume') audio.play('tap')
+  }
 
   const handleApply = () => {
     updateSettings(draft)
@@ -74,7 +83,7 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
             <div key={key} className="setting">
               {key === 'musicVolume' ? <Music size={22} aria-hidden="true" /> : <Volume2 size={22} aria-hidden="true" />}
               <label htmlFor={key}>{t(`settings.${key}`)}</label>
-              <input id={key} type="range" min={0} max={1} step={0.1} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value) })} />
+              <input id={key} type="range" min={0} max={1} step={0.1} value={draft[key]} onChange={(e) => changeVolume(key, Number(e.target.value))} />
               <output htmlFor={key}>{Math.round(draft[key] * 100)} %</output>
             </div>
           ))}

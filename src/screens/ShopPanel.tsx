@@ -33,7 +33,7 @@ export function ShopPanel() {
     )
 
   const buyButton = (name: string, price: number, disabled: boolean, buy: () => void) => (
-    <button className="btn ware__buy" disabled={disabled} onClick={buy} aria-label={`${t('shop.buy')} ${name}: ${price} ${coin}`}>
+    <button data-sfx="buy" className="btn ware__buy" disabled={disabled} onClick={buy} aria-label={`${t('shop.buy')} ${name}: ${price} ${coin}`}>
       {price.toLocaleString('es')} <UiIcon name="coin" size={22} />
     </button>
   )

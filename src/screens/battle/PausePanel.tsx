@@ -1,3 +1,4 @@
+import { audio } from '../../audio/audioEngine'
 import { tn } from '../../i18n/content'
 import { useState } from 'react'
 import { resolveLevel } from '../../data/events'
@@ -60,7 +61,11 @@ export function PausePanel({ onLeave }: { onLeave: () => void }) {
                 {(['musicVolume', 'sfxVolume'] as const).map((key) => (
                   <label key={key} className="pause-panel__volume">
                     {t(`settings.${key}`)}
-                    <input type="range" min={0} max={1} step={0.1} value={settings[key]} onChange={(event) => updateSettings({ [key]: Number(event.target.value) })} />
+                    <input type="range" min={0} max={1} step={0.1} value={settings[key]} onChange={(event) => {
+                        updateSettings({ [key]: Number(event.target.value) })
+                        // specs/055: muestra del volumen de efectos (la pausa corta los de la batalla, no este).
+                        if (key === 'sfxVolume') audio.play('tap')
+                      }} />
                   </label>
                 ))}
               </div>

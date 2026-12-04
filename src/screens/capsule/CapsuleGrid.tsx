@@ -106,13 +106,13 @@ export function CapsuleGrid({ rows, isNew, outcomes = {}, onResolved, animated =
                 <button className="btn" onClick={() => setConfirm(null)} autoFocus>
                   {t('ui.cancel')}
                 </button>
-                <button className="btn" onClick={() => void exchange(confirm, selected.id!)}>
+                <button data-sfx="claim" className="btn" onClick={() => void exchange(confirm, selected.id!)}>
                   {t('ui.confirm')} (+{GACHA_CAPSULE_EXCHANGE_VALUE})
                 </button>
               </div>
             ) : (
               <div className="capsule-actions__row">
-                <button className="btn btn-primary" disabled={busy} onClick={() => void run([selected.id!], 'activated', activateCapsule)}>
+                <button data-sfx="claim" className="btn btn-primary" disabled={busy} onClick={() => void run([selected.id!], 'activated', activateCapsule)}>
                   <Plus size={16} aria-hidden="true" />
                   {t('gacha.activate')}
                 </button>
@@ -127,7 +127,7 @@ export function CapsuleGrid({ rows, isNew, outcomes = {}, onResolved, animated =
                   </button>
                 )}
                 {pending.length > 1 && (
-                  <button className="btn" disabled={busy} onClick={() => void run(pending.map((row) => row.id!), 'activated', activateCapsule)}>
+                  <button data-sfx="claim" className="btn" disabled={busy} onClick={() => void run(pending.map((row) => row.id!), 'activated', activateCapsule)}>
                     {t('gacha.activateAll')} ({pending.length})
                   </button>
                 )}

@@ -33,7 +33,7 @@ export function RankPath() {
               </span>
               <b>{`${t('rank.label')} ${goal}: ${tn(BATTLE_ITEMS.find((item) => item.id === reward.itemId)?.name) ?? reward.itemId} ×${reward.count}${claimed ? t('ui.claimedTag') : ''}`}</b>
               {!claimed && (
-                <button className={`btn${reached ? ' btn-primary' : ''}`} disabled={!reached} onClick={() => claim(goal)} aria-describedby={reached ? undefined : `rank-${goal}`}>
+                <button data-sfx="claim" className={`btn${reached ? ' btn-primary' : ''}`} disabled={!reached} onClick={() => claim(goal)} aria-describedby={reached ? undefined : `rank-${goal}`}>
                   {t('ui.claim')}
                 </button>
               )}

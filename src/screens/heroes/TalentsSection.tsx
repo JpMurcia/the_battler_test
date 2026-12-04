@@ -51,6 +51,7 @@ export function TalentsSection({ catId }: { catId: string }) {
             </select>
           )}
           <button
+            data-sfx="upgrade"
             className="btn btn-primary"
             disabled={debuffMaxed || npCurrency < debuffCost}
             onClick={() => investDebuffResistanceTalent(catId, debuffResistance?.effect ?? debuffChoice)}
@@ -64,6 +65,7 @@ export function TalentsSection({ catId }: { catId: string }) {
             <span className="list-card__meta">{statBoost.hp}/{MAX_TALENT_POINTS} {t('talent.points')}</span>
           </div>
           <button
+            data-sfx="upgrade"
             className="btn btn-primary"
             disabled={statBoost.hp >= MAX_TALENT_POINTS || npCurrency < getTalentPointCost(statBoost.hp)}
             onClick={() => investStatBoostTalent(catId, 'hp')}
@@ -77,6 +79,7 @@ export function TalentsSection({ catId }: { catId: string }) {
             <span className="list-card__meta">{statBoost.damage}/{MAX_TALENT_POINTS} {t('talent.points')}</span>
           </div>
           <button
+            data-sfx="upgrade"
             className="btn btn-primary"
             disabled={statBoost.damage >= MAX_TALENT_POINTS || npCurrency < getTalentPointCost(statBoost.damage)}
             onClick={() => investStatBoostTalent(catId, 'damage')}
@@ -99,6 +102,7 @@ export function TalentsSection({ catId }: { catId: string }) {
             </select>
           )}
           <button
+            data-sfx="upgrade"
             className="btn btn-primary"
             disabled={orbMaxed || npCurrency < orbCost}
             onClick={() => investOrbTalent(catId, orb?.classification ?? orbChoice)}

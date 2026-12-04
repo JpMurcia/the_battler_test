@@ -61,6 +61,7 @@ export function StoragePanel({ onRoll }: { onRoll: () => void }) {
                 <button
                   className="btn"
                   disabled={busy}
+                  data-sfx="claim"
                   onClick={() => void run(rows.map((row) => row.id!), `${t('gacha.activatedCount')}: ${rows.length}`, activateCapsule)}
                 >
                   {t('gacha.activateAll')} ({rows.length})
@@ -89,13 +90,14 @@ export function StoragePanel({ onRoll }: { onRoll: () => void }) {
                         <button className="btn" onClick={() => setConfirm(null)} autoFocus>
                           {t('ui.cancel')}
                         </button>
-                        <button className="btn" onClick={() => void exchange(id, confirm.kind)}>
+                        <button data-sfx="claim" className="btn" onClick={() => void exchange(id, confirm.kind)}>
                           {t('ui.confirm')}
                         </button>
                       </div>
                     ) : (
                       <div className="ware__acts">
                         <button
+                          data-sfx="claim"
                           className="btn btn-primary"
                           disabled={busy}
                           aria-label={`${isNew ? t('gacha.activate') : t('gacha.levelPlus')}: ${name}`}

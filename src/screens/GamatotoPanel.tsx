@@ -98,7 +98,7 @@ export function GamatotoPanel() {
               </section>
             </div>
             {ready && (
-              <button className="btn btn-primary" onClick={() => claim()}>
+              <button data-sfx="claim" className="btn btn-primary" onClick={() => claim()}>
                 {t('ui.claim')} ({option.materialsReward} {t('panel.materials').toLowerCase()})
               </button>
             )}

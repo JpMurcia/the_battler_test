@@ -269,7 +269,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
           </div>
           {isAlly &&
             (upgrading ? (
-              <button className="lobby-cta hero-cta" disabled={!upgrade.canLevel} onClick={levelUp}>
+              <button data-sfx="upgrade" className="lobby-cta hero-cta" disabled={!upgrade.canLevel} onClick={levelUp}>
                 {t('hero.levelUp')}
                 <small>
                   {upgrade.atCap ? t('hero.maxLevel') : upgrade.canLevel ? `${upgrade.cost} ${text(brand.currencies.coin)}` : `${t('hero.notEnough')}: ${upgrade.cost} ${text(brand.currencies.coin)}`}

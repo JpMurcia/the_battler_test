@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { audio } from '../../audio/audioEngine'
+import { revealSfx } from '../../audio/sfx'
 import { OPENING_SECONDS } from '../../game/capsule/timeline'
 import { getScenePalette, mixHex } from '../../game/lobby/backdrops'
 import { canRenderStage } from '../../game/lobby/canRenderStage'
@@ -39,6 +41,12 @@ export function RevealOverlay({ rows, isNew, onClose }: RevealOverlayProps) {
     const id = setTimeout(phase === 'opening' ? showCards : () => setPhase('done'), phase === 'opening' ? seconds * 1000 + 1000 : flipMs(rows.length))
     return () => clearTimeout(id)
   }, [phase, rows.length, seconds, showCards])
+
+  // specs/055 (FR-008): la apertura suena mientras se abre y el revelado crece con la rareza más alta.
+  const revealed = phase !== 'opening'
+  useEffect(() => {
+    audio.play(revealed ? revealSfx(RARITY_RANK[top]) : 'capsuleOpen')
+  }, [revealed, top])
 
   const skip = () => setPhase('done')
   return (

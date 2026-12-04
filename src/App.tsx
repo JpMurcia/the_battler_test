@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AppErrorBoundary, StatusScreen } from './AppStatus'
+import { useAudioSync } from './audio/useAudioSync'
 import { BattleScreen } from './screens/BattleScreen'
 import { HubScreen } from './screens/HubScreen'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
@@ -37,6 +38,9 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
+
+  // specs/055: música de la vista actual; sin música mientras carga o si falla la carga.
+  useAudioSync(loadFailed || !isHydrated ? null : screen)
 
   if (loadFailed) return <StatusScreen title="app.loadError" hint="app.loadErrorHint" action={{ label: 'ui.retry', run: load }} />
   if (!isHydrated) return <StatusScreen title="app.loading" />

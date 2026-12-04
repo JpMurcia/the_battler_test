@@ -79,7 +79,7 @@ export function MissionsPanel() {
                 {claimed ? (
                   <span className="mission__state">{t('ui.claimed')}</span>
                 ) : completed ? (
-                  <button className="btn btn-primary" onClick={() => claimMission(mission.id)}>
+                  <button data-sfx="claim" className="btn btn-primary" onClick={() => claimMission(mission.id)}>
                     {t('ui.claim')}
                   </button>
                 ) : (

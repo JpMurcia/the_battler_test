@@ -70,7 +70,7 @@ function BaseUpgradesSection() {
               <span className="sheet__dim">{`${t('ui.levelOf')} ${level}/${maxLevel}${atMax ? ` (${t('ui.max')})` : ''}`}</span>
             </span>
             {!atMax && <Cost value={cost} />}
-            <button className="btn btn-primary" disabled={atMax || currency < cost} onClick={() => upgradeBaseUpgrade(id)}>
+            <button data-sfx="upgrade" className="btn btn-primary" disabled={atMax || currency < cost} onClick={() => upgradeBaseUpgrade(id)}>
               {t('ui.upgrade')}
             </button>
           </li>
@@ -156,7 +156,7 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
                       <span className="sheet__dim">{atCap ? `${t('ui.capNow')}: ${cap}` : `${owned.level}/${cap}`}</span>
                     </span>
                     {!atCap && <Cost value={cost} />}
-                    <button className="btn btn-primary" disabled={atCap || currency < cost} onClick={() => upgradeCat(cat.id)}>
+                    <button data-sfx="upgrade" className="btn btn-primary" disabled={atCap || currency < cost} onClick={() => upgradeCat(cat.id)}>
                       {t('ui.upgrade')}
                     </button>
                   </li>

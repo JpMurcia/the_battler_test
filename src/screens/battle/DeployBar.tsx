@@ -1,6 +1,7 @@
 import { tn } from '../../i18n/content'
 import { Info, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { audio } from '../../audio/audioEngine'
 import { CATS, type Cat } from '../../data/cats'
 import { getDeployCost } from '../../data/deployCost'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -28,6 +29,7 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
   const cancelHold = () => clearTimeout(timerRef.current)
   return (
     <button
+      data-sfx="none"
       className={`deploy-card${wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
       aria-label={[tn(cat.name), `${t('battle.cost')} ${cost}`, status].filter(Boolean).join(', ')}
       aria-disabled={!ready && !infoMode}
@@ -51,7 +53,8 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
           return
         }
         if (infoMode) onInfo()
-        else if (ready) useGameStore.getState().deployUnit(cat.id)
+        // specs/055: el despliegue suena desde el store; el rechazo, aquí.
+        else if (!ready || !useGameStore.getState().deployUnit(cat.id)) audio.play('denied')
       }}
     >
       <span className="deploy-card__art">
