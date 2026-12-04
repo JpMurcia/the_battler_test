@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { BATTLE_ITEMS } from '../../data/battleItems'
 import { USER_RANK_THRESHOLDS } from '../../data/userRankThresholds'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -18,7 +19,7 @@ export function RankPath() {
       <header>
         <UiIcon name="star" size={30} />
         <h2>{t('profile.path')}</h2>
-        <b>{`Rango de Usuario: ${rank}`}</b>
+        <b>{`${t('rank.user')}: ${rank}`}</b>
       </header>
       <ul className="track">
         {USER_RANK_THRESHOLDS.map(({ rank: goal, reward }) => {
@@ -30,10 +31,10 @@ export function RankPath() {
               <span className={`tile tile--${look?.tile ?? 'lilac'}`}>
                 <UiIcon name={look?.icon ?? 'star'} size={44} />
               </span>
-              <b>{`Rango ${goal}: ${BATTLE_ITEMS.find((item) => item.id === reward.itemId)?.name ?? reward.itemId} ×${reward.count}${claimed ? ' (Reclamado)' : ''}`}</b>
+              <b>{`${t('rank.label')} ${goal}: ${tn(BATTLE_ITEMS.find((item) => item.id === reward.itemId)?.name) ?? reward.itemId} ×${reward.count}${claimed ? t('ui.claimedTag') : ''}`}</b>
               {!claimed && (
                 <button className={`btn${reached ? ' btn-primary' : ''}`} disabled={!reached} onClick={() => claim(goal)} aria-describedby={reached ? undefined : `rank-${goal}`}>
-                  Reclamar
+                  {t('ui.claim')}
                 </button>
               )}
               {!reached && (

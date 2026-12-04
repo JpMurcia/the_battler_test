@@ -55,3 +55,20 @@ code {
 .level-item--locked {
   opacity: 0.5;
 }
+
+/* specs/054 (FR-001): carga, fallo de carga y recuperación de errores. */
+.app-status {
+  align-items: center;
+  justify-content: center;
+  padding: var(--bc-space-6);
+  background: var(--ui-bg-canvas);
+  color: var(--ui-text-primary);
+}
+
+.app-status__card {
+  max-width: 28rem;
+  display: grid;
+  gap: var(--bc-space-4);
+  text-align: center;
+  justify-items: center;
+}

@@ -42,10 +42,11 @@ function EnergyRegenTimer() {
 }
 
 export function NewsButton({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation()
   const readNewsIds = useMetaStore((state) => state.readNewsIds)
   const hasUnread = NEWS_ENTRIES.some((entry) => !readNewsIds.includes(entry.id))
   return (
-    <button className="lobby-icon-button" onClick={onOpen} title="Buzón de Noticias" aria-label="Buzón de Noticias">
+    <button className="lobby-icon-button" onClick={onOpen} title={t('panel.news')} aria-label={t('panel.news')}>
       <Mail size={20} aria-hidden="true" />
       {hasUnread && <span className="hub-dock__badge">!</span>}
     </button>
@@ -74,10 +75,10 @@ export function TopBar({ avatarCatId, onOpen }: { avatarCatId: string | undefine
 
   return (
     <header className="lobby-top">
-      <button className="lobby-glass lobby-profile" onClick={() => onOpen('PlayerProfile')} aria-label="Perfil de Jugador" aria-describedby="lobby-rank">
+      <button className="lobby-glass lobby-profile" onClick={() => onOpen('PlayerProfile')} aria-label={t('panel.profile')} aria-describedby="lobby-rank">
         <span className="lobby-profile__avatar">{avatarCatId && <UnitPortrait catId={avatarCatId} />}</span>
         <span className="lobby-profile__info" id="lobby-rank">
-          <b>Rango {rank}</b>
+          <b>{t('rank.label')} {rank}</b>
           <span className="lobby-profile__next">{progress.next === null ? t('lobby.rankComplete') : `${rank}/${progress.next}`}</span>
           <span className="lobby-bar" aria-hidden="true">
             <i style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
@@ -86,7 +87,7 @@ export function TopBar({ avatarCatId, onOpen }: { avatarCatId: string | undefine
       </button>
 
       <div className="lobby-glass lobby-resources">
-        <Resource icon={<Zap size={16} aria-hidden="true" color="var(--ui-accent-info)" />} short={energy} label={`Energía de misión: ${energy}`}>
+        <Resource icon={<Zap size={16} aria-hidden="true" color="var(--ui-accent-info)" />} short={energy} label={`${t('lobby.missionEnergy')}: ${energy}`}>
           <EnergyRegenTimer />
         </Resource>
         <Resource icon={<Coins size={16} aria-hidden="true" color="var(--ui-accent-gold)" />} short={currency.toLocaleString('es')} label={`${text(brand.currencies.coin)}: ${currency}`} />

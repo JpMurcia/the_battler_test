@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { ChevronRight, Users } from 'lucide-react'
 import { useState } from 'react'
 import { CATS } from '../../data/cats'
@@ -20,7 +21,7 @@ function WorkshopStatus() {
   const definition = construction && OTOTO_BUILDINGS.find(({ id }) => id === construction.building)
   if (construction && definition) {
     const remainingMs = getConstructionRemainingMs(construction, definition, now)
-    return <>{`${definition.name}: ${remainingMs > 0 ? formatDuration(remainingMs / 1000) : t('lobby.ready')}`}</>
+    return <>{`${tn(definition.name)}: ${remainingMs > 0 ? formatDuration(remainingMs / 1000) : t('lobby.ready')}`}</>
   }
   return <>{`${Object.values(buildings).filter(Boolean).length}/${OTOTO_BUILDINGS.length}`}</>
 }
@@ -54,7 +55,7 @@ export function FormationDrawer({ onOpen }: { onOpen: (id: PanelId) => void }) {
           ) : (
             <ul className="lobby-drawer__slots">
               {teamIds.map((catId) => {
-                const name = CATS.find((cat) => cat.id === catId)?.name ?? catId
+                const name = tn(CATS.find((cat) => cat.id === catId)?.name) ?? catId
                 return (
                   <li key={catId} title={name} aria-label={name}>
                     <UnitPortrait catId={catId} />
@@ -64,7 +65,7 @@ export function FormationDrawer({ onOpen }: { onOpen: (id: PanelId) => void }) {
             </ul>
           )}
           <p>
-            <b>{text(brand.sections.combos)}</b> {combos.length > 0 ? combos.map((combo) => combo.name).join(', ') : t('lobby.noCombos')}
+            <b>{text(brand.sections.combos)}</b> {combos.length > 0 ? combos.map((combo) => tn(combo.name)).join(', ') : t('lobby.noCombos')}
           </p>
           <p>
             <b>{t('lobby.workshop')}</b> <WorkshopStatus />

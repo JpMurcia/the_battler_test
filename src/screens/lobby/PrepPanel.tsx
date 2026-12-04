@@ -15,7 +15,7 @@ export function PrepPanel({ onOpen }: { onOpen: (id: PanelId) => void }) {
   const { brand, text } = useBrand()
   const teamIds = useMetaStore((state) => state.activeTeamCatIds)
   const links = [
-    { id: 'Upgrade' as const, icon: 'up' as const, label: 'Mejorar', hint: t('prep.upgradeHint') },
+    { id: 'Upgrade' as const, icon: 'up' as const, label: t('ui.upgrade'), hint: t('prep.upgradeHint') },
     { id: 'OtotoCorps' as const, icon: 'cannon' as const, label: text(brand.sections.workshop), hint: t('prep.workshopHint') },
   ]
   return (
@@ -33,7 +33,7 @@ export function PrepPanel({ onOpen }: { onOpen: (id: PanelId) => void }) {
             </header>
             <UnitSlots catIds={teamIds} size={MAX_TEAM_ROSTER_SIZE} />
             <button className="btn" onClick={() => onOpen('Equip')}>
-              Equipar
+              {t('ui.equip')}
             </button>
           </section>
           <div className="box-links">

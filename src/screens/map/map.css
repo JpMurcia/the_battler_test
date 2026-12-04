@@ -281,6 +281,20 @@
     gap: var(--bc-space-2);
     padding: var(--bc-space-4);
   }
+
+  /* specs/054 (FR-005): con poca altura, el detalle gana el espacio del aviso del festival. */
+  .map-screen:has(.stage-detail-panel) .map-festival {
+    display: none;
+  }
+
+  .screen .stage-detail-panel h2 {
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .stage-detail-panel__body {
+    gap: var(--bc-space-2);
+  }
 }
 
 @media (max-width: 700px) {

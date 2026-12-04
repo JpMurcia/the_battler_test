@@ -1,3 +1,4 @@
+import { useBackHandler } from '../navigation/backStack'
 import { useEffect, useRef } from 'react'
 import { BattleStage } from '../game/BattleStage'
 import { grantVictory } from '../state/battleRewards'
@@ -50,6 +51,11 @@ function usePauseWhenHidden() {
 export function BattleScreen({ onNavigate }: BattleScreenProps) {
   const showPause = useGameStore((state) => state.paused && state.status === 'InProgress')
   usePauseWhenHidden()
+  // specs/054 (FR-002): Atrás pausa; con la pausa abierta, la cierra su propia ventana.
+  useBackHandler(() => {
+    const { status, setPaused } = useGameStore.getState()
+    if (status === 'InProgress') setPaused(true)
+  })
 
   const leave = () => {
     useMetaStore.getState().clearPendingTreasureRadar()

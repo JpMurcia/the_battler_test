@@ -65,6 +65,7 @@ Diseña para teléfono en ambas orientaciones. Cortes del prototipo: vertical �
 - `049` hecha: Cápsula en `src/screens/capsule/`, mapa en `src/screens/map/`, batalla, pausa y resultado en `src/screens/battle/`. Entrar a una etapa siempre con `enterStage`; `PanelOverlay compact` para diálogos pequeños; `ThemedBackdrop` para fondos sin lienzo.
 - `052` hecha: hojas `PanelOverlay wide` + `.sheet` y páginas `PanelOverlay page` + `.page` en `src/screens/shared/sheets.css`; iconos ilustrados en `public/ui/` (`UiIcon`, `AbilityIcon`, `TraitIcon`, `RarityBadge`). Tokens de ilustración `--bc-art-*`, `--bc-tile-*`, `--bc-banner-*`.
 - `053` hecha: cajas, casillas (`UnitSlots`), opciones y rejillas de elección en `src/screens/shared/panels.css`; `EventPanel`, `RankPath`, `BattleItemSelector`. El mockup cubre todas las pantallas del juego.
+- `054` hecha: todo texto visible pasa por `t()` (interfaz) o `tn()` (nombres del contenido, `src/i18n/content.ts`); nada en español escrito a mano en una pantalla. Toda ventana nueva usa `PanelOverlay` o `useBackHandler` para que Atrás la cierre. Lista que se desplaza: `useScrollCue`.
 - Rarezas: la app usa `Megarraro`; el plan dice «Uber Raro». Usa los valores del código; la etiqueta visible sale de `brandConfig`.
 
 ## 8. Cierre de cada tarea

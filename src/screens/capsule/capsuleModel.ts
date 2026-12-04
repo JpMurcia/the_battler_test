@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { CATS, type RarityType } from '../../data/cats'
 import { GACHA_POOL, type GachaBanner } from '../../data/gacha'
 
@@ -11,7 +12,7 @@ export type CapsuleOutcome = 'activated' | 'exchanged'
 
 export const RARITY_RANK: Record<RarityType, number> = { Normal: 0, Especial: 0, Colaboración: 0, Raro: 0, Superraro: 1, Megarraro: 2, Legendario: 3 }
 
-export const catNameOf = (catId: string): string => CATS.find((cat) => cat.id === catId)?.name ?? catId
+export const catNameOf = (catId: string): string => tn(CATS.find((cat) => cat.id === catId)?.name) ?? catId
 
 export const topRarity = (rows: CapsuleRow[]): RarityType => rows.reduce<RarityType>((top, row) => (RARITY_RANK[row.rarity] > RARITY_RANK[top] ? row.rarity : top), 'Raro')
 

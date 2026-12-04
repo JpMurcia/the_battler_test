@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { LEVELS } from '../data/levels'
 import { TREASURE_SETS, type TreasureSetPassiveBonus } from '../data/treasureSets'
 import { useTranslation } from '../i18n/useTranslation'
@@ -38,7 +39,7 @@ export function TreasureMenuScreen() {
                   <UiIcon name={look.icon} size={44} />
                 </span>
                 <span className="treasure-set__main">
-                  <h2>{set.name}</h2>
+                  <h2>{tn(set.name)}</h2>
                   <span className="lobby-bar" aria-hidden="true">
                     <i style={{ width: `${total > 0 ? (obtainedCount / total) * 100 : 0}%` }} />
                   </span>

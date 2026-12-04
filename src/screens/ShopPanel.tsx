@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { BATTLE_ITEMS } from '../data/battleItems'
 import { CATS } from '../data/cats'
 import { EVOLUTION_ITEM_PRICE, getBattleItemPrice } from '../data/shop'
@@ -32,14 +33,14 @@ export function ShopPanel() {
     )
 
   const buyButton = (name: string, price: number, disabled: boolean, buy: () => void) => (
-    <button className="btn ware__buy" disabled={disabled} onClick={buy} aria-label={`Comprar ${name}: ${price} ${coin}`}>
+    <button className="btn ware__buy" disabled={disabled} onClick={buy} aria-label={`${t('shop.buy')} ${name}: ${price} ${coin}`}>
       {price.toLocaleString('es')} <UiIcon name="coin" size={22} />
     </button>
   )
 
   return (
     <div className="sheet">
-      <h1>Tienda</h1>
+      <h1>{t('panel.shop')}</h1>
       <div className="sheet__body">
         <p className="sheet__wallet">
           <UiIcon name="coin" size={24} /> {t('shop.have')} {currency.toLocaleString('es')} {coin}
@@ -53,12 +54,12 @@ export function ShopPanel() {
                 <span className={`ware__pic tile tile--${look.tile}`}>
                   <UiIcon name={look.icon} size={84} />
                 </span>
-                <b>{item.name}</b>
+                <b>{tn(item.name)}</b>
                 <span className="sheet__dim">{item.id in ITEM_LOOK && t(`shop.item.${item.id}` as TranslationKey)}</span>
                 <span className="sheet__dim">
                   {t('shop.have')}: {battleItemInventory[item.id] ?? 0}
                 </span>
-                {buyButton(item.name, price, currency < price, () => purchaseBattleItem(item.id))}
+                {buyButton(tn(item.name), price, currency < price, () => purchaseBattleItem(item.id))}
               </li>
             )
           })}
@@ -76,11 +77,11 @@ export function ShopPanel() {
                     <UiIcon name="evo" size={34} />
                   </span>
                 </span>
-                <b>{cat.name}</b>
+                <b>{tn(cat.name)}</b>
                 <span className="sheet__dim">
                   {current}/{requiredItemCount} ítems
                 </span>
-                {buyButton(cat.name, EVOLUTION_ITEM_PRICE, current >= requiredItemCount || currency < EVOLUTION_ITEM_PRICE, () => purchaseEvolutionItem(catId))}
+                {buyButton(tn(cat.name), EVOLUTION_ITEM_PRICE, current >= requiredItemCount || currency < EVOLUTION_ITEM_PRICE, () => purchaseEvolutionItem(catId))}
               </li>
             )
           })}

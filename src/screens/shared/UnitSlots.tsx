@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { CATS } from '../../data/cats'
 import { UnitPortrait } from './UnitPortrait'
 import type { CSSProperties } from 'react'
@@ -12,7 +13,7 @@ export function UnitSlots({ catIds, size = 0, onPick, pickLabel }: { catIds: str
   return (
     <ul className="slots">
       {catIds.map((catId) => {
-        const name = catOf(catId)?.name ?? catId
+        const name = tn(catOf(catId)?.name) ?? catId
         return (
           <li key={catId} className="slot" style={rarityStyle(catId)} title={name}>
             {onPick ? (

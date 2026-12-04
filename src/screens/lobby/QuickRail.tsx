@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { tn } from '../../i18n/content'
+import { useEffect, useState, useRef } from 'react'
 import { EVENT_BANNERS, isEventActive } from '../../data/events'
 import { GACHA_BANNERS } from '../../data/gacha'
 import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs } from '../../data/gamatoto'
@@ -13,6 +14,8 @@ import { UnitPortrait } from '../shared/UnitPortrait'
 import { formatDuration } from '../shared/formatDuration'
 import { useNow } from '../shared/useNow'
 import { UiIcon } from './UiIcon'
+import { useScrollCue } from '../shared/useScrollCue'
+import '../shared/scroll-cue.css'
 
 const PROMO_ROTATION_MS = 6000
 const EXPEDITION_PANEL: PanelId = 'Gamatoto'
@@ -26,9 +29,9 @@ function EventButtons({ onOpen }: QuickRailProps) {
   const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
   const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now)).map((banner) => {
     const slot = banner.timeWindows.find(({ startMs, endMs }) => now >= startMs && now < endMs)
-    return { id: banner.id, name: banner.name, remainingMs: slot ? slot.endMs - now : 0 }
+    return { id: banner.id, name: tn(banner.name), remainingMs: slot ? slot.endMs - now : 0 }
   })
-  if (festival) events.push({ id: festival.id, name: festival.name, remainingMs: getFestivalTimeRemainingMs(festival, now) })
+  if (festival) events.push({ id: festival.id, name: tn(festival.name), remainingMs: getFestivalTimeRemainingMs(festival, now) })
 
   return events.map((event) => (
     <button key={event.id} className="lobby-glass lobby-rail__button" onClick={() => onOpen('Event')}>
@@ -84,7 +87,7 @@ function PromoButton({ onOpen }: QuickRailProps) {
       onPointerLeave={() => setHeld(false)}
     >
       <UiIcon name="capsule" />
-      <span className="lobby-rail__text">{GACHA_BANNERS[index].name}</span>
+      <span className="lobby-rail__text">{tn(GACHA_BANNERS[index].name)}</span>
       <span className="lobby-rail__promo">
         <UnitPortrait catId={featuredOf(GACHA_BANNERS[index])[0].catId} role="ally" />
       </span>
@@ -94,11 +97,13 @@ function PromoButton({ onOpen }: QuickRailProps) {
 
 export function QuickRail({ onOpen }: QuickRailProps) {
   const { t } = useTranslation()
+  const cueRef = useRef<HTMLElement>(null)
+  useScrollCue(cueRef)
   return (
-    <nav className="lobby-rail" aria-label={t('lobby.quickAccess')}>
+    <nav ref={cueRef} className="lobby-rail" aria-label={t('lobby.quickAccess')}>
       <button className="lobby-glass lobby-rail__button" onClick={() => onOpen('Shop')}>
         <UiIcon name="shop" />
-        <span className="lobby-rail__text">Tienda</span>
+        <span className="lobby-rail__text">{t('panel.shop')}</span>
       </button>
       <EventButtons onOpen={onOpen} />
       <ExpeditionButton onOpen={onOpen} />

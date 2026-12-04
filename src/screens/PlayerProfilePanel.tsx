@@ -41,14 +41,14 @@ export function PlayerProfilePanel({ onOpenSettings, onCustomize }: PlayerProfil
 
   return (
     <div className="sheet">
-      <h1>Perfil de Jugador</h1>
+      <h1>{t('panel.profile')}</h1>
       <div className="sheet__body">
         <section className="profile">
           <span className="profile__portrait">{lobby.heroCatId && <UnitPortrait catId={lobby.heroCatId} role="ally" />}</span>
           <div className="profile__info">
             <p className="profile__rank">
               <UiIcon name="medal" size={40} />
-              <b>Rango {rank}</b>
+              <b>{t('rank.label')} {rank}</b>
             </p>
             <span className="lobby-bar" aria-hidden="true">
               <i style={{ width: `${progress.fraction * 100}%` }} />
@@ -61,7 +61,7 @@ export function PlayerProfilePanel({ onOpenSettings, onCustomize }: PlayerProfil
                 </button>
               )}
               <button className="btn" onClick={onOpenSettings}>
-                <Settings size={16} aria-hidden="true" /> Ajustes
+                <Settings size={16} aria-hidden="true" /> {t('ui.settings')}
               </button>
             </div>
           </div>

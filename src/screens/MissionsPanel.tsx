@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { MISSIONS, type MissionMetric } from '../data/missions'
 import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
@@ -37,7 +38,7 @@ export function MissionsPanel() {
 
   return (
     <div className="sheet">
-      <h1>Misiones</h1>
+      <h1>{t('panel.missions')}</h1>
       <div className="sheet__body">
         <section className="ribbon">
           <UiIcon name="missions" size={72} />
@@ -64,7 +65,7 @@ export function MissionsPanel() {
                   <UiIcon name={look.icon} size={46} />
                 </span>
                 <span className="mission__main">
-                  <b>{mission.description}</b>
+                  <b>{tn(mission.description)}</b>
                   <span className="lobby-bar" aria-hidden="true">
                     <i style={{ width: `${(displayProgress / mission.target) * 100}%` }} />
                   </span>
@@ -76,10 +77,10 @@ export function MissionsPanel() {
                   {mission.currencyReward}
                 </span>
                 {claimed ? (
-                  <span className="mission__state">Reclamada</span>
+                  <span className="mission__state">{t('ui.claimed')}</span>
                 ) : completed ? (
                   <button className="btn btn-primary" onClick={() => claimMission(mission.id)}>
-                    Reclamar
+                    {t('ui.claim')}
                   </button>
                 ) : (
                   <span className="mission__state">{t('missions.ongoing')}</span>

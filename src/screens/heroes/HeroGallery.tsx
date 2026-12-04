@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { Users } from 'lucide-react'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { RARITY_TAG_CLASS, type Cat, type RarityType } from '../../data/cats'
@@ -53,7 +54,7 @@ function HeroCard({ entry, side, newScenes, onOpen }: { entry: HeroEntry; side: 
         <UnitPortrait catId={cat.id} role={side} />
       </span>
       <span className="hero-card__plate">
-        <strong>{cat.name}</strong>
+        <strong>{tn(cat.name)}</strong>
         {rarityName && <span className="sr-only">{rarityName}</span>}
         {newScenes > 0 && <em>{t('heroes.new')}</em>}
       </span>

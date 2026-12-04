@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { useEffect, useState } from 'react'
 import { NEWS_ENTRIES } from '../data/news'
 import { useTranslation } from '../i18n/useTranslation'
@@ -34,7 +35,7 @@ export function NewsPanel({ onOpen }: { onOpen?: (id: PanelId) => void }) {
 
   return (
     <div className="sheet">
-      <h1>Buzón de Noticias</h1>
+      <h1>{t('panel.news')}</h1>
       <div className="sheet__body">
         <ul className="news">
           {SORTED.map((entry, index) => {
@@ -50,10 +51,10 @@ export function NewsPanel({ onOpen }: { onOpen?: (id: PanelId) => void }) {
                     <time dateTime={entry.date}>{new Date(`${entry.date}T00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
                     {unread.has(entry.id) && <em className="news__new">{t('news.new')}</em>}
                   </p>
-                  <h2>{fill(entry.title)}</h2>
-                  <p>{fill(entry.body)}</p>
+                  <h2>{tn(fill(entry.title))}</h2>
+                  <p>{tn(fill(entry.body))}</p>
                   {onOpen && panel && (
-                    <button className="btn" onClick={() => onOpen(panel)} aria-label={`${t('news.open')}: ${fill(entry.title)}`}>
+                    <button className="btn" onClick={() => onOpen(panel)} aria-label={`${t('news.open')}: ${tn(fill(entry.title))}`}>
                       {t('news.open')}
                     </button>
                   )}

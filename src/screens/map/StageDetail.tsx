@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { Castle, Coins, Gem, Package, Star, Swords, X, Zap } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BATTLE_ITEMS } from '../../data/battleItems'
@@ -11,8 +12,10 @@ import { useBrand } from '../../theme/useBrand'
 import { EntryNote } from '../shared/EntryNote'
 import { UnitPortrait } from '../shared/UnitPortrait'
 import { useEntryBlock } from '../shared/useEntryBlock'
+import { useScrollCue } from '../shared/useScrollCue'
+import '../shared/scroll-cue.css'
 
-const nameOf = (catId: string) => CATS.find((cat) => cat.id === catId)?.name ?? catId
+const nameOf = (catId: string) => tn(CATS.find((cat) => cat.id === catId)?.name) ?? catId
 
 interface StageDetailProps {
   level: Level
@@ -22,6 +25,8 @@ interface StageDetailProps {
 
 /** Panel de etapa: qué cuesta, qué da, quién espera y por qué no se puede entrar (FR-013, FR-014). */
 export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
+  const cueRef = useRef<HTMLDivElement>(null)
+  useScrollCue(cueRef)
   const { t } = useTranslation()
   const { brand, text } = useBrand()
   const block = useEntryBlock(level.id)
@@ -35,14 +40,14 @@ export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
   const strength = findArcByLevelId(level.id)?.enemyStrengthMultiplier ?? 1
   const newCat = level.firstVictoryUnlockCatId
   return (
-    <aside className="stage-detail-panel" ref={ref} tabIndex={-1} aria-label={level.name}>
+    <aside className="stage-detail-panel" ref={ref} tabIndex={-1} aria-label={tn(level.name)}>
       <div className="stage-detail-panel__head">
-        <span className="stage-detail-panel__title">{level.name}</span>
-        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={`${t('ui.close')} ${level.name}`}>
+        <span className="stage-detail-panel__title">{tn(level.name)}</span>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={`${t('ui.close')} ${tn(level.name)}`}>
           <X size={18} aria-hidden="true" />
         </button>
       </div>
-      <div className="stage-detail-panel__body">
+      <div ref={cueRef} className="stage-detail-panel__body">
         <p className="stage-detail-panel__meta">
           <span title={t('map.difficulty')}>
             <Star size={16} aria-hidden="true" />
@@ -73,7 +78,7 @@ export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
           )}
           {level.battleItemRewards?.map(({ itemId, count }) => (
             <li key={itemId}>
-              <Package size={18} aria-hidden="true" /> {BATTLE_ITEMS.find((item) => item.id === itemId)?.name ?? itemId} ×{count}
+              <Package size={18} aria-hidden="true" /> {tn(BATTLE_ITEMS.find((item) => item.id === itemId)?.name) ?? itemId} ×{count}
             </li>
           ))}
           {newCat && !(newCat in ownedCats) && (

@@ -54,17 +54,17 @@ export function CatFilterControls({ filter, onChange, sortByLevel, onToggleSort 
         ))}
       </div>
       <div className="hero-filters__row">
-        {select('Rasgo objetivo', filter.trait ?? '', ALL_TRAITS.map((trait) => ({ value: trait, label: t(`trait.${trait}`) })), (value) => onChange({ ...filter, trait: (value || null) as ClassificationType | null }))}
-        {select('Habilidad', filter.ability ?? '', ALL_ABILITIES.map((ability) => ({ value: ability, label: t(`ability.${ability}`) })), (value) => onChange({ ...filter, ability: (value || null) as CatFilterAbility | null }))}
+        {select(t('filter.trait'), filter.trait ?? '', ALL_TRAITS.map((trait) => ({ value: trait, label: t(`trait.${trait}`) })), (value) => onChange({ ...filter, trait: (value || null) as ClassificationType | null }))}
+        {select(t('filter.ability'), filter.ability ?? '', ALL_ABILITIES.map((ability) => ({ value: ability, label: t(`ability.${ability}`) })), (value) => onChange({ ...filter, ability: (value || null) as CatFilterAbility | null }))}
         <button type="button" className="btn" onClick={() => onChange({ ...filter, mode: filter.mode === 'AND' ? 'OR' : 'AND' })}>
-          Modo: {filter.mode === 'AND' ? 'Y (ambos)' : 'O (cualquiera)'}
+          {t('filter.mode')}: {filter.mode === 'AND' ? t('filter.and') : t('filter.or')}
         </button>
         <label className="hero-chip filter-chip">
           <input className="sr-only" type="checkbox" checked={sortByLevel} onChange={onToggleSort} />
-          Ordenar por nivel
+          {t('filter.sortLevel')}
         </label>
         <button type="button" className="btn" onClick={() => onChange(EMPTY_CAT_FILTER)}>
-          Limpiar filtro
+          {t('filter.clear')}
         </button>
       </div>
     </div>

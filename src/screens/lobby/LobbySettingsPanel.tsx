@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { Check } from 'lucide-react'
 import type { LobbyPreferences } from '../../db'
 import { BACKDROPS } from '../../game/lobby/backdrops'
@@ -60,7 +61,7 @@ export function LobbySettingsPanel({ lobby, ownedCatIds, onChange }: LobbySettin
                   <UnitPortrait catId={catId} role="ally" />
                 </span>
                 <span className="hero-card__plate">
-                  <strong>{catOf(catId)?.name ?? catId}</strong>
+                  <strong>{tn(catOf(catId)?.name) ?? catId}</strong>
                 </span>
                 <Check className="pick__check" size={20} aria-hidden="true" />
               </label>

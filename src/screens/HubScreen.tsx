@@ -1,5 +1,7 @@
+import { tn } from '../i18n/content'
 import { useRef, useState, type ReactNode } from 'react'
 import { CATS } from '../data/cats'
+import type { TranslationKey } from '../i18n/translations'
 import { useBrand } from '../theme/useBrand'
 import { useTheme } from '../theme/useTheme'
 import { BattleCta } from './lobby/BattleCta'
@@ -44,15 +46,15 @@ interface OpenPanel {
 }
 
 /** Los nombres de marca (cápsula, expedición, taller) se completan con `useBrand` en el componente. */
-const PANEL_LABELS: Record<Exclude<PanelId, 'Gacha' | 'Gamatoto' | 'OtotoCorps' | 'Prep' | 'LobbySettings' | 'Library' | 'Settings' | 'Event'>, string> = {
-  Equip: 'Equipar',
-  Storage: 'Almacén',
-  Upgrade: 'Mejorar',
-  TreasureMenu: 'Menú de Tesoros',
-  PlayerProfile: 'Perfil de Jugador',
-  News: 'Buzón de Noticias',
-  Missions: 'Misiones',
-  Shop: 'Tienda',
+const PANEL_LABELS: Record<Exclude<PanelId, 'Gacha' | 'Gamatoto' | 'OtotoCorps' | 'Prep' | 'LobbySettings' | 'Library' | 'Settings' | 'Event'>, TranslationKey> = {
+  Equip: 'ui.equip',
+  Storage: 'panel.storage',
+  Upgrade: 'ui.upgrade',
+  TreasureMenu: 'panel.treasureMenu',
+  PlayerProfile: 'panel.profile',
+  News: 'panel.news',
+  Missions: 'panel.missions',
+  Shop: 'panel.shop',
 }
 
 /** specs/052: hojas del tamaño de su contenido y páginas completas. */
@@ -68,12 +70,12 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
   const expeditionName = text(brand.sections.expedition)
   const workshopName = text(brand.sections.workshop)
   const capsuleName = text(brand.sections.capsule)
-  const panelLabels: Record<PanelId, string> = { ...PANEL_LABELS, Gacha: capsuleName, Gamatoto: expeditionName, OtotoCorps: workshopName, Prep: t('lobby.prep'), LobbySettings: t('lobby.customize'), Library: t('lobby.heroes'), Settings: t('settings.heading'), Event: t('event.title') }
+  const panelLabels: Record<PanelId, string> = { ...(Object.fromEntries(Object.entries(PANEL_LABELS).map(([id, key]) => [id, t(key)])) as Record<keyof typeof PANEL_LABELS, string>), Gacha: capsuleName, Gamatoto: expeditionName, OtotoCorps: workshopName, Prep: t('lobby.prep'), LobbySettings: t('lobby.customize'), Library: t('lobby.heroes'), Settings: t('settings.heading'), Event: t('event.title') }
   const { theme } = useTheme()
   const { lobby, sagas, saga, ownedCatIds, saveLobby } = useLobby()
   const zoneRef = useRef<HTMLDivElement>(null)
   const pokeRef = useRef(0)
-  const heroName = CATS.find((cat) => cat.id === lobby.heroCatId)?.name
+  const heroName = tn(CATS.find((cat) => cat.id === lobby.heroCatId)?.name)
   const stepTo = (step: 1 | -1) => saveLobby({ regionId: stepSaga(sagas, lobby.regionId, step) })
 
   const [openPanels, setOpenPanels] = useState<OpenPanel[]>([])
@@ -161,7 +163,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
         <StageControls
           zoneRef={zoneRef}
           mode={lobby.mode}
-          title={lobby.mode === 'hero' ? heroName : saga?.name}
+          title={lobby.mode === 'hero' ? heroName : tn(saga?.name)}
           onPoke={() => {
             pokeRef.current += 1
           }}
@@ -171,7 +173,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
         <FormationDrawer onOpen={open} />
         <div className="lobby-foot">
           <Dock onOpen={open} />
-          <BattleCta sagaName={saga?.name ?? ''} canStep={sagas.length > 1} onStep={stepTo} onBattle={() => onNavigate('LevelSelect')} />
+          <BattleCta sagaName={tn(saga?.name) ?? ''} canStep={sagas.length > 1} onStep={stepTo} onBattle={() => onNavigate('LevelSelect')} />
         </div>
       </div>
 

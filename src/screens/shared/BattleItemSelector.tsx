@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { BATTLE_ITEMS, MAX_BATTLE_ITEMS_PER_BATTLE } from '../../data/battleItems'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useMetaStore } from '../../state/useMetaStore'
@@ -33,7 +34,7 @@ export function BattleItemSelector() {
               <label className="choice">
                 <input type="checkbox" checked={checked} disabled={!checked && blocked} onChange={() => (checked ? deselect(item.id) : select(item.id))} />
                 <UiIcon name={ITEM_LOOK[item.id]?.icon ?? 'star'} size={48} />
-                <b>{item.name}</b>
+                <b>{tn(item.name)}</b>
                 <span className="sheet__dim">
                   {t('shop.have')} {owned}
                 </span>

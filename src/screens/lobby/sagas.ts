@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import type { Level } from '../../data/levels'
 import { resolveUnitDesign } from '../../data/unitDesigns'
 
@@ -7,7 +8,7 @@ const REGION_LABELS: Record<string, string> = {
   'imperio-de-los-gatos-cap1': 'Capítulo 1',
 }
 
-export const regionLabel = (region: string): string => REGION_LABELS[region] ?? region
+export const regionLabel = (region: string): string => tn(REGION_LABELS[region] ?? region)
 
 export interface LobbySaga {
   id: string

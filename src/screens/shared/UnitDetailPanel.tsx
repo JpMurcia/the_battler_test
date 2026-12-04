@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { ImageIcon } from 'lucide-react'
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { CATS, type EvolutionStage } from '../../data/cats'
@@ -140,7 +141,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
   const rarityLabel = isAlly && cat.rarity ? rarity(cat.rarity) : null
 
   return (
-    <PanelOverlay page labelledBy={cat.name} onClose={onClose}>
+    <PanelOverlay page labelledBy={tn(cat.name)} onClose={onClose}>
       <LazyStage
         scene={{ kind: 'showcase', catId: cat.id, role: side, form: FORM_ORDER.indexOf(form), hueShift }}
         backdropId={backdropId}
@@ -152,7 +153,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
       />
       <div className="hero-sheet" style={{ '--hero-rarity': isAlly ? rarityColor(cat.rarity) : 'var(--ui-accent-danger)' } as CSSProperties}>
         <header className="hero-sheet__head">
-          <h2>{cat.name}</h2>
+          <h2>{tn(cat.name)}</h2>
           {rarityLabel && cat.rarity && (
             <span className="hero-sheet__rarity">
               <RarityBadge rarity={cat.rarity} />
@@ -171,7 +172,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
           )}
         </header>
 
-        <section className="hero-show" aria-label={cat.name}>
+        <section className="hero-show" aria-label={tn(cat.name)}>
           <div ref={zoneRef} className="hero-show__zone">
             {!stageOk && <UnitPortrait catId={cat.id} role={side} form={form} />}
             {celebration > 0 && <span key={celebration} className="hero-show__flash" aria-hidden="true" />}
@@ -225,7 +226,7 @@ function HeroSheet({ cat, side, onClose, onTeamChange }: { cat: (typeof CATS)[nu
         </section>
 
         <section className="hero-info lobby-glass">
-          <div className="hero-tabs" role="tablist" aria-label={cat.name} onKeyDown={handleTabKeys}>
+          <div className="hero-tabs" role="tablist" aria-label={tn(cat.name)} onKeyDown={handleTabKeys}>
             {TABS.map(({ id, icon }) => {
               const selected = !upgrading && tab === id
               return (

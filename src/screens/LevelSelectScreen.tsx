@@ -1,3 +1,5 @@
+import { tn } from '../i18n/content'
+import { useBackHandler } from '../navigation/backStack'
 import { ArrowLeft, Check, Flag, Gem, Lock, PartyPopper, Skull, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { EVENT_BANNERS, isEventActive, resolveLevel } from '../data/events'
@@ -38,7 +40,7 @@ function TreasureFestivalBanner() {
   return (
     <span className="hud-chip map-festival" data-testid="treasure-festival-banner">
       <PartyPopper size={16} aria-hidden="true" />
-      <strong>{festival.name}</strong>
+      <strong>{tn(festival.name)}</strong>
       <span>
         x{festival.currencyMultiplier} {text(brand.currencies.coin)}
       </span>
@@ -119,6 +121,8 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && selectedId) closeDetail()
   }
+  useBackHandler(() => onNavigate('MainMenu'))
+  useBackHandler(closeDetail, selectedId !== null)
   const attack = (levelId: string) => {
     if (enteringRef.current || !enterStage(levelId)) return
     enteringRef.current = true
@@ -161,9 +165,9 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
               </button>
             ))}
           {events.map(({ specialStage }) => (
-            <button key={specialStage.id} type="button" className="region-tab stage-node--event" aria-label={specialStage.name} aria-description={t('map.state.event')} onClick={(event) => select(specialStage.id, event.currentTarget)}>
+            <button key={specialStage.id} type="button" className="region-tab stage-node--event" aria-label={tn(specialStage.name)} aria-description={t('map.state.event')} onClick={(event) => select(specialStage.id, event.currentTarget)}>
               <PartyPopper size={18} aria-hidden="true" />
-              {specialStage.name}
+              {tn(specialStage.name)}
             </button>
           ))}
         </div>
@@ -190,7 +194,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
                     className={`stage-node stage-node--${state}${boss ? ' stage-node--boss' : ''}${current ? ' stage-node--current' : ''}`}
                     style={{ left: `${level.mapPosition.x}%`, top: `${level.mapPosition.y}%` }}
                     data-current={current || undefined}
-                    aria-label={level.name}
+                    aria-label={tn(level.name)}
                     aria-description={[t(current ? 'map.state.current' : `map.state.${state}`), boss ? t('map.boss') : ''].filter(Boolean).join(', ')}
                     aria-pressed={level.id === selectedId}
                     onClick={(event) => select(level.id, event.currentTarget)}
@@ -208,7 +212,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
       </div>
 
       {showTreasures && (
-        <PanelOverlay labelledBy="Menú de Tesoros" onClose={() => setShowTreasures(false)} wide>
+        <PanelOverlay labelledBy={t('panel.treasureMenu')} onClose={() => setShowTreasures(false)} wide>
           <TreasureMenuScreen />
         </PanelOverlay>
       )}

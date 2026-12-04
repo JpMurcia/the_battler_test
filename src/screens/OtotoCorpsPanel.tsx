@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { useState } from 'react'
 import {
   CANNON_HEAD_LABELS,
@@ -49,7 +50,7 @@ export function OtotoCorpsPanel() {
   const now = useNow()
 
   const describe = (building: OtotoBuildingId, choice: string): string => {
-    if (building === 'cannonHead') return CANNON_HEAD_LABELS[choice as CannonHeadEffect] ?? choice
+    if (building === 'cannonHead') return tn(CANNON_HEAD_LABELS[choice as CannonHeadEffect] ?? choice)
     return building === 'foundation' ? t(`trait.${choice as ClassificationType}`) : t(`ability.${choice as EffectType}`)
   }
   const active = construction ? OTOTO_BUILDINGS.find(({ id }) => id === construction.building) : undefined
@@ -69,7 +70,7 @@ export function OtotoCorpsPanel() {
             </span>
             <div>
               <h2>
-                {active.name} — {describe(active.id, construction.choice)}
+                {tn(active.name)} — {describe(active.id, construction.choice)}
               </h2>
               <span className="lobby-bar" aria-hidden="true">
                 <i style={{ width: `${(1 - remainingMs / active.durationMs) * 100}%` }} />
@@ -79,7 +80,7 @@ export function OtotoCorpsPanel() {
               </p>
               {remainingMs <= 0 && (
                 <button className="btn btn-primary" onClick={() => claim()}>
-                  Reclamar
+                  {t('ui.claim')}
                 </button>
               )}
             </div>
@@ -94,11 +95,11 @@ export function OtotoCorpsPanel() {
                   <span className={`tile ware__pic tile--${LOOK[building.id].tile}`}>
                     <UiIcon name={LOOK[building.id].icon} size={72} />
                   </span>
-                  <b>{building.name}</b>
+                  <b>{tn(building.name)}</b>
                   <span className="sheet__dim">{t(`workshop.${building.id}`)}</span>
                   {built && <span className="chip-ok">{`actual: ${describe(building.id, built)}`}</span>}
                   <select
-                    aria-label={`Elegir para ${building.name}`}
+                    aria-label={`${t('workshop.chooseFor')} ${tn(building.name)}`}
                     value={choices[building.id]}
                     onChange={(event) => setChoices((current) => ({ ...current, [building.id]: event.target.value }))}
                   >
@@ -114,7 +115,7 @@ export function OtotoCorpsPanel() {
                   </span>
                   {missing > 0 && <span className="sheet__dim">{`${t('workshop.missing')}: ${missing}`}</span>}
                   <button className="btn btn-primary ware__buy" disabled={missing > 0} onClick={() => start(building.id, choices[building.id])}>
-                    Construir
+                    {t('ui.build')}
                   </button>
                 </li>
               )

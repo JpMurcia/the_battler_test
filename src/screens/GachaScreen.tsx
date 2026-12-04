@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { Info, Sparkles } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { GACHA_BANNERS, GACHA_MULTI_ROLL_COST, GACHA_POOL, GACHA_SINGLE_ROLL_COST, type GachaBanner } from '../data/gacha'
@@ -37,7 +38,7 @@ function RatesDialog({ banner, onClose }: { banner: GachaBanner; onClose: () => 
     <PanelOverlay labelledBy={t('gacha.rates')} onClose={onClose} wide>
       <div className="sheet capsule-rates">
         <h1>
-          {t('gacha.rates')}: {banner.name}
+          {t('gacha.rates')}: {tn(banner.name)}
         </h1>
         <div className="sheet__body">
           <div className="capsule-rates__split" aria-hidden="true">
@@ -120,11 +121,11 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
       <nav className="capsule-banners" aria-label={t('gacha.banners')}>
         {GACHA_BANNERS.map((candidate) => (
           <button key={candidate.id} className="capsule-banner-tab" aria-pressed={candidate.id === banner.id} onClick={() => setBannerId(candidate.id)}>
-            {candidate.name}
+            {tn(candidate.name)}
           </button>
         ))}
       </nav>
-      <section className={`capsule-hero capsule-hero--${banner.id}`} aria-label={banner.name}>
+      <section className={`capsule-hero capsule-hero--${banner.id}`} aria-label={tn(banner.name)}>
         <ul className="capsule-hero__cast" aria-label={t('gacha.featured')}>
           {featured.map(({ catId, rarity }, index) => (
             <li key={catId} className={index === 0 ? 'capsule-hero__main' : undefined} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
@@ -134,7 +135,7 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
           ))}
         </ul>
         <div className="capsule-hero__text">
-          <h2>{banner.name}</h2>
+          <h2>{tn(banner.name)}</h2>
           <p>{t(`gacha.tagline.${banner.id}` as TranslationKey)}</p>
         </div>
         <div className="capsule-hero__foot">

@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from '../../i18n/useTranslation'
+import { useBackHandler } from '../../navigation/backStack'
 
 interface PanelOverlayProps {
   /** Nombre accesible del panel, anunciado al abrir (FR-014) — aplicado vía `aria-label`, sin depender
@@ -29,6 +30,7 @@ export function PanelOverlay({ labelledBy, onClose, children, full = false, comp
   const { t } = useTranslation()
   const sheetRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
+  useBackHandler(onClose)
 
   useEffect(() => {
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null

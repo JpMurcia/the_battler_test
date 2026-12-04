@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { AppErrorBoundary, StatusScreen } from './AppStatus'
 import { BattleScreen } from './screens/BattleScreen'
 import { HubScreen } from './screens/HubScreen'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
 import { ResultScreen } from './screens/ResultScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { useBrand } from './theme/useBrand'
+import { useLocale } from './i18n/useTranslation'
 import { useMetaStore } from './state/useMetaStore'
 import type { Screen } from './types/screen'
 
@@ -13,9 +15,16 @@ function App() {
   const isHydrated = useMetaStore((state) => state.isHydrated)
   const hydrate = useMetaStore((state) => state.hydrate)
 
-  useEffect(() => {
-    void hydrate()
+  const [loadFailed, setLoadFailed] = useState(false)
+  const load = useCallback(() => {
+    setLoadFailed(false)
+    hydrate().catch((error: unknown) => {
+      console.error('[specs/054] no se pudo cargar la partida', error)
+      setLoadFailed(true)
+    })
   }, [hydrate])
+
+  useEffect(load, [load])
 
   const { brand, text } = useBrand()
   const gameName = text(brand.gameName)
@@ -23,10 +32,23 @@ function App() {
     document.title = gameName
   }, [gameName])
 
-  if (!isHydrated) {
-    return <main>Cargando…</main>
-  }
+  // specs/054 (FR-004): lectores de pantalla y traductores del navegador leen el idioma elegido.
+  const locale = useLocale()
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
+  if (loadFailed) return <StatusScreen title="app.loadError" hint="app.loadErrorHint" action={{ label: 'ui.retry', run: load }} />
+  if (!isHydrated) return <StatusScreen title="app.loading" />
+
+  return (
+    <AppErrorBoundary key={screen} onReset={() => setScreen('Title')}>
+      {renderScreen(screen, setScreen)}
+    </AppErrorBoundary>
+  )
+}
+
+function renderScreen(screen: Screen, setScreen: (screen: Screen) => void) {
   switch (screen) {
     case 'Title':
       return <TitleScreen onNavigate={setScreen} />

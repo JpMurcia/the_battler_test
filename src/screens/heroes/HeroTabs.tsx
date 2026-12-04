@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CATS, getEffectiveCatStats, type Cat, type EvolutionStage } from '../../data/cats'
@@ -221,7 +222,7 @@ export function ExtrasTab({ cat, side, variantId, onVariant }: ExtrasTabProps) {
     <>
       {combos.map((combo) => (
         <section key={combo.id} className="hero-combo">
-          <h3>{combo.name}</h3>
+          <h3>{tn(combo.name)}</h3>
           <p>
             +{Math.round((combo.bonus.value - 1) * 100)} % {combo.bonus.type === 'EnergyRegenMultiplier' ? t('hero.energyBonus') : text(brand.currencies.coin)}
           </p>
@@ -230,7 +231,7 @@ export function ExtrasTab({ cat, side, variantId, onVariant }: ExtrasTabProps) {
               <li key={member.catId} className={member.owned ? undefined : 'hero-combo__missing'}>
                 <UnitPortrait catId={member.catId} />
                 <span>
-                  {CATS.find((candidate) => candidate.id === member.catId)?.name}
+                  {tn(CATS.find((candidate) => candidate.id === member.catId)?.name)}
                   <small>{member.selected ? t('hero.inTeam') : member.owned ? t('hero.owned') : t('hero.missing')}</small>
                 </span>
               </li>
@@ -244,7 +245,7 @@ export function ExtrasTab({ cat, side, variantId, onVariant }: ExtrasTabProps) {
           <div className="hero-chips">
             {variants.map((variant) => (
               <button key={variant.id} className="hero-chip" aria-pressed={variantId === variant.id} onClick={() => onVariant(variantId === variant.id ? null : variant.id)}>
-                {variant.name}
+                {tn(variant.name)}
               </button>
             ))}
           </div>

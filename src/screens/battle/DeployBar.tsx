@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { Info, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CATS, type Cat } from '../../data/cats'
@@ -28,7 +29,7 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
   return (
     <button
       className={`deploy-card${wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
-      aria-label={[cat.name, `${t('battle.cost')} ${cost}`, status].filter(Boolean).join(', ')}
+      aria-label={[tn(cat.name), `${t('battle.cost')} ${cost}`, status].filter(Boolean).join(', ')}
       aria-disabled={!ready && !infoMode}
       aria-keyshortcuts="i"
       onPointerDown={() => {
@@ -56,7 +57,7 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
       <span className="deploy-card__art">
         <UnitPortrait catId={cat.id} role="ally" />
       </span>
-      <span className="deploy-card__name">{cat.name}</span>
+      <span className="deploy-card__name">{tn(cat.name)}</span>
       <span className="deploy-card__cost">
         <Zap size={14} aria-hidden="true" />
         {cost}
@@ -87,10 +88,10 @@ function UnitInfo({ cat, onClose }: { cat: Cat; onClose: () => void }) {
       : []),
   ]
   return (
-    <section className="unit-info" aria-label={cat.name} role="status">
+    <section className="unit-info" aria-label={tn(cat.name)} role="status">
       <div className="unit-info__head">
-        <b>{cat.name}</b>
-        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={`${t('ui.close')} ${cat.name}`}>
+        <b>{tn(cat.name)}</b>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={`${t('ui.close')} ${tn(cat.name)}`}>
           <X size={18} aria-hidden="true" />
         </button>
       </div>

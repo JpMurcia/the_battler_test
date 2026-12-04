@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { EVENT_BANNERS, isEventActive } from '../data/events'
 import { getActiveTreasureFestival, getFestivalTimeRemainingMs, TREASURE_FESTIVALS } from '../data/treasureFestival'
 import { useTranslation } from '../i18n/useTranslation'
@@ -14,10 +15,10 @@ export function EventPanel({ onMap }: { onMap: () => void }) {
   const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
   const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now)).map((banner) => {
     const slot = banner.timeWindows.find(({ startMs, endMs }) => now >= startMs && now < endMs)
-    return { id: banner.id, name: banner.name, body: t('event.stage'), remainingMs: slot ? slot.endMs - now : 0, icon: 'swords' as const }
+    return { id: banner.id, name: tn(banner.name), body: t('event.stage'), remainingMs: slot ? slot.endMs - now : 0, icon: 'swords' as const }
   })
   const all = [
-    ...(festival ? [{ id: festival.id, name: festival.name, body: `${t('event.x')} ${festival.currencyMultiplier}.`, remainingMs: getFestivalTimeRemainingMs(festival, now), icon: 'festival' as const }] : []),
+    ...(festival ? [{ id: festival.id, name: tn(festival.name), body: `${t('event.x')} ${festival.currencyMultiplier}.`, remainingMs: getFestivalTimeRemainingMs(festival, now), icon: 'festival' as const }] : []),
     ...events,
   ]
 

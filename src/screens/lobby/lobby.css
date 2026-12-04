@@ -570,8 +570,9 @@
   }
 
   .lobby-dock__button {
-    min-width: 76px;
+    min-width: 72px;
     min-height: 50px;
+    padding-inline: var(--bc-space-2);
   }
 
   .lobby-dock .ui-icon {

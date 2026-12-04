@@ -1,0 +1,24 @@
+/* specs/054 (FR-005): el borde por el que sigue el contenido se difumina (ver useScrollCue). */
+[data-axis='y'][data-more='end'] {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--bc-space-12)), transparent);
+}
+
+[data-axis='y'][data-more='start'] {
+  mask-image: linear-gradient(to top, black calc(100% - var(--bc-space-12)), transparent);
+}
+
+[data-axis='y'][data-more='start end'] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--bc-space-12), black calc(100% - var(--bc-space-12)), transparent);
+}
+
+[data-axis='x'][data-more='end'] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--bc-space-12)), transparent);
+}
+
+[data-axis='x'][data-more='start'] {
+  mask-image: linear-gradient(to left, black calc(100% - var(--bc-space-12)), transparent);
+}
+
+[data-axis='x'][data-more='start end'] {
+  mask-image: linear-gradient(to right, transparent, black var(--bc-space-12), black calc(100% - var(--bc-space-12)), transparent);
+}

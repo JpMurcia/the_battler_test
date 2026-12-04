@@ -359,6 +359,65 @@ export type TranslationKey =
   | 'base.research'
   | 'base.accounting'
   | 'base.energyCap'
+  | 'app.loading'
+  | 'app.loadError'
+  | 'app.loadErrorHint'
+  | 'app.crash'
+  | 'app.crashHint'
+  | 'app.toTitle'
+  | 'ui.claim'
+  | 'ui.claimed'
+  | 'ui.claimedTag'
+  | 'ui.send'
+  | 'ui.build'
+  | 'ui.equip'
+  | 'ui.upgrade'
+  | 'ui.battle'
+  | 'ui.settings'
+  | 'ui.levelOf'
+  | 'ui.max'
+  | 'ui.capNow'
+  | 'panel.news'
+  | 'panel.profile'
+  | 'panel.missions'
+  | 'panel.storage'
+  | 'panel.shop'
+  | 'panel.treasureMenu'
+  | 'panel.team'
+  | 'panel.catGuide'
+  | 'panel.enemyGuide'
+  | 'panel.baseUpgrades'
+  | 'rank.label'
+  | 'rank.user'
+  | 'lobby.missionEnergy'
+  | 'team.confirm'
+  | 'team.complete'
+  | 'team.incomplete'
+  | 'team.notOwned'
+  | 'team.inTeam'
+  | 'team.notInTeam'
+  | 'team.details'
+  | 'filter.trait'
+  | 'filter.ability'
+  | 'filter.mode'
+  | 'filter.and'
+  | 'filter.or'
+  | 'filter.sortLevel'
+  | 'filter.clear'
+  | 'workshop.chooseFor'
+  | 'upgrade.characterLevel'
+  | 'talent.chooseDebuff'
+  | 'talent.chooseTrait'
+  | 'talent.hp'
+  | 'talent.damage'
+  | 'talent.title'
+  | 'talent.debuffRes'
+  | 'talent.orb'
+  | 'talent.points'
+  | 'talent.addPoint'
+  | 'upgrade.units'
+  | 'shop.buy'
+  | 'upgrade.base'
 
 export const translations: Record<TranslationKey, TranslationEntry> = {
   'ui.close': { es: 'Cerrar', en: 'Close', zh: '关闭', fr: 'Fermer' },
@@ -708,4 +767,63 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'base.research': { es: 'Segundos de espera por unidad', en: 'Unit cooldown seconds', zh: '单位冷却秒数', fr: 'Secondes d’attente par unité' },
   'base.accounting': { es: 'Monedas por victoria', en: 'Coins per victory', zh: '胜利金币', fr: 'Pièces par victoire' },
   'base.energyCap': { es: 'Energía máxima', en: 'Maximum energy', zh: '最大能量', fr: 'Énergie maximale' },
+  'app.loading': { es: 'Cargando…', en: 'Loading…', zh: '加载中…', fr: 'Chargement…' },
+  'app.loadError': { es: 'No se pudo abrir tu partida guardada', en: 'Your saved game could not be opened', zh: '无法打开存档', fr: 'Impossible d’ouvrir ta partie sauvegardée' },
+  'app.loadErrorHint': { es: 'El navegador puede estar en modo privado o sin espacio. Tu progreso no se ha borrado.', en: 'The browser may be in private mode or out of space. Your progress has not been deleted.', zh: '浏览器可能处于隐私模式或空间不足。你的进度没有被删除。', fr: 'Le navigateur est peut-être en navigation privée ou à court d’espace. Ta progression n’a pas été effacée.' },
+  'app.crash': { es: 'Algo salió mal en esta pantalla', en: 'Something went wrong on this screen', zh: '此画面出了点问题', fr: 'Un problème est survenu sur cet écran' },
+  'app.crashHint': { es: 'Tu progreso está guardado. Vuelve al inicio para seguir jugando.', en: 'Your progress is saved. Go back to the start to keep playing.', zh: '你的进度已保存。返回开始画面继续游戏。', fr: 'Ta progression est sauvegardée. Reviens à l’accueil pour continuer.' },
+  'app.toTitle': { es: 'Volver al inicio', en: 'Back to start', zh: '返回开始画面', fr: 'Retour à l’accueil' },
+  'ui.claim': { es: 'Reclamar', en: 'Claim', zh: '领取', fr: 'Récupérer' },
+  'ui.claimed': { es: 'Reclamada', en: 'Claimed', zh: '已领取', fr: 'Récupérée' },
+  'ui.claimedTag': { es: ' (Reclamado)', en: ' (claimed)', zh: '（已领取）', fr: ' (récupéré)' },
+  'ui.send': { es: 'Enviar', en: 'Send', zh: '派遣', fr: 'Envoyer' },
+  'ui.build': { es: 'Construir', en: 'Build', zh: '建造', fr: 'Construire' },
+  'ui.equip': { es: 'Equipar', en: 'Equip', zh: '编队', fr: 'Équiper' },
+  'ui.upgrade': { es: 'Mejorar', en: 'Upgrade', zh: '强化', fr: 'Améliorer' },
+  'ui.battle': { es: '¡Batalla!', en: 'Battle!', zh: '出战！', fr: 'Au combat !' },
+  'ui.settings': { es: 'Ajustes', en: 'Settings', zh: '设置', fr: 'Réglages' },
+  'ui.levelOf': { es: 'Nivel', en: 'Level', zh: '等级', fr: 'Niveau' },
+  'ui.max': { es: 'máximo', en: 'max', zh: '最高', fr: 'max' },
+  'ui.capNow': { es: 'nivel máximo actual', en: 'current max level', zh: '当前等级上限', fr: 'niveau max actuel' },
+  'panel.news': { es: 'Buzón de Noticias', en: 'News', zh: '新闻信箱', fr: 'Nouvelles' },
+  'panel.profile': { es: 'Perfil de Jugador', en: 'Player profile', zh: '玩家资料', fr: 'Profil du joueur' },
+  'panel.missions': { es: 'Misiones', en: 'Missions', zh: '任务', fr: 'Missions' },
+  'panel.storage': { es: 'Almacén', en: 'Storage', zh: '仓库', fr: 'Réserve' },
+  'panel.shop': { es: 'Tienda', en: 'Shop', zh: '商店', fr: 'Boutique' },
+  'panel.treasureMenu': { es: 'Menú de Tesoros', en: 'Treasures', zh: '宝物', fr: 'Trésors' },
+  'panel.team': { es: 'Equipo', en: 'Team', zh: '队伍', fr: 'Équipe' },
+  'panel.catGuide': { es: 'Guía de Gatos', en: 'Cat guide', zh: '猫咪图鉴', fr: 'Guide des chats' },
+  'panel.enemyGuide': { es: 'Guía de Enemigos', en: 'Enemy guide', zh: '敌人图鉴', fr: 'Guide des ennemis' },
+  'panel.baseUpgrades': { es: 'Mejoras de Base', en: 'Base upgrades', zh: '基地强化', fr: 'Améliorations de base' },
+  'rank.label': { es: 'Rango', en: 'Rank', zh: '等级', fr: 'Rang' },
+  'rank.user': { es: 'Rango de Usuario', en: 'Player rank', zh: '玩家等级', fr: 'Rang du joueur' },
+  'lobby.missionEnergy': { es: 'Energía de misión', en: 'Mission energy', zh: '任务能量', fr: 'Énergie de mission' },
+  'team.confirm': { es: 'Confirmar equipo', en: 'Confirm team', zh: '确认队伍', fr: 'Confirmer l’équipe' },
+  'team.complete': { es: 'Completo', en: 'Complete', zh: '已完成', fr: 'Complet' },
+  'team.incomplete': { es: 'Incompleto', en: 'Incomplete', zh: '未完成', fr: 'Incomplet' },
+  'team.notOwned': { es: 'no posee este gato', en: 'you don’t have this cat', zh: '尚未拥有此猫', fr: 'tu n’as pas ce chat' },
+  'team.inTeam': { es: 'en el equipo', en: 'in the team', zh: '在队伍中', fr: 'dans l’équipe' },
+  'team.notInTeam': { es: 'no está en el equipo', en: 'not in the team', zh: '不在队伍中', fr: 'pas dans l’équipe' },
+  'team.details': { es: 'Ver detalle de', en: 'See details of', zh: '查看详情：', fr: 'Voir le détail de' },
+  'filter.trait': { es: 'Rasgo objetivo', en: 'Target trait', zh: '目标属性', fr: 'Trait ciblé' },
+  'filter.ability': { es: 'Habilidad', en: 'Ability', zh: '能力', fr: 'Capacité' },
+  'filter.mode': { es: 'Modo', en: 'Mode', zh: '模式', fr: 'Mode' },
+  'filter.and': { es: 'Y (ambos)', en: 'AND (both)', zh: '且（两者）', fr: 'ET (les deux)' },
+  'filter.or': { es: 'O (cualquiera)', en: 'OR (either)', zh: '或（任一）', fr: 'OU (l’un ou l’autre)' },
+  'filter.sortLevel': { es: 'Ordenar por nivel', en: 'Sort by level', zh: '按等级排序', fr: 'Trier par niveau' },
+  'filter.clear': { es: 'Limpiar filtro', en: 'Clear filter', zh: '清除筛选', fr: 'Effacer le filtre' },
+  'workshop.chooseFor': { es: 'Elegir para', en: 'Choose for', zh: '选择：', fr: 'Choisir pour' },
+  'upgrade.characterLevel': { es: 'Nivel de personaje', en: 'Character level', zh: '角色等级', fr: 'Niveau de personnage' },
+  'talent.chooseDebuff': { es: 'Elegir debuff', en: 'Choose debuff', zh: '选择减益', fr: 'Choisir l’affaiblissement' },
+  'talent.chooseTrait': { es: 'Elegir rasgo', en: 'Choose trait', zh: '选择属性', fr: 'Choisir le trait' },
+  'talent.hp': { es: 'Aumento de HP', en: 'HP boost', zh: 'HP提升', fr: 'Bonus de PV' },
+  'talent.damage': { es: 'Aumento de Daño', en: 'Damage boost', zh: '伤害提升', fr: 'Bonus de dégâts' },
+  'talent.title': { es: 'Talentos', en: 'Talents', zh: '天赋', fr: 'Talents' },
+  'talent.debuffRes': { es: 'Resistencia a Debuff', en: 'Debuff resistance', zh: '减益抗性', fr: 'Résistance aux affaiblissements' },
+  'talent.orb': { es: 'Orbe', en: 'Orb', zh: '宝珠', fr: 'Orbe' },
+  'talent.points': { es: 'puntos', en: 'points', zh: '点', fr: 'points' },
+  'talent.addPoint': { es: '+1 punto', en: '+1 point', zh: '+1点', fr: '+1 point' },
+  'upgrade.units': { es: 'Unidades', en: 'Units', zh: '单位', fr: 'Unités' },
+  'shop.buy': { es: 'Comprar', en: 'Buy', zh: '购买', fr: 'Acheter' },
+  'upgrade.base': { es: 'Base', en: 'Base', zh: '基地', fr: 'Base' },
 }

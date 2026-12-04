@@ -1,49 +1,63 @@
 import type { Ability, ImmunizableAbilityKind } from '../../engine/types'
+import { currentLocale } from '../../i18n/content'
+import { translate, translations, type Locale, type TranslationKey } from '../../i18n/translations'
 
-/** Nombres en español de las habilidades ofensivas que un defensor puede ignorar (specs/040, FR-010). */
-const IMMUNITY_LABELS: Record<ImmunizableAbilityKind, string> = {
-  MassiveDamage: 'Golpe Letal',
-  TraitKiller: 'Killer',
-  Knockback: 'Retroceso',
-}
+type Words = Record<Locale, string>
 
-/**
- * specs/040-dinero-extra-inmunidades (FR-010). Texto de las inmunidades de una unidad para el detalle de unidad y la
- * Guía de Enemigos. Cadena vacía si la lista es ausente o vacía — el llamador no renderiza nada en ese caso.
- */
-export function describeImmunities(immuneAbilities: ImmunizableAbilityKind[] | undefined): string {
-  return (immuneAbilities ?? []).map((kind) => IMMUNITY_LABELS[kind]).join(', ')
+/** Palabras de cada habilidad en los cuatro idiomas (specs/054). */
+const W = {
+  MassiveDamage: { es: 'Golpe Letal', en: 'Massive Damage', zh: '致命一击', fr: 'Coup fatal' },
+  TraitKiller: { es: 'Killer', en: 'Killer', zh: '克星', fr: 'Fléau' },
+  Knockback: { es: 'Retroceso', en: 'Knockback', zh: '击退', fr: 'Recul' },
+  strong: { es: 'Fuerte contra', en: 'Strong against', zh: '克制', fr: 'Fort contre' },
+  resist: { es: 'Resistencia a', en: 'Resistant to', zh: '抵抗', fr: 'Résistant à' },
+  killerVs: { es: 'Killer contra', en: 'Killer against', zh: '克星：', fr: 'Fléau contre' },
+  shield: { es: 'Escudo', en: 'Shield', zh: '护盾', fr: 'Bouclier' },
+  summon: { es: 'Invoca', en: 'Summons', zh: '召唤', fr: 'Invoque' },
+  onDeath: { es: 'al morir', en: 'on death', zh: '（阵亡时）', fr: 'à sa mort' },
+  strengthen: { es: 'Fortalecer', en: 'Strengthen', zh: '强化', fr: 'Renforcement' },
+  dodge: { es: 'Esquivar', en: 'Dodge', zh: '闪避', fr: 'Esquive' },
+  survive: { es: 'Sobrevivir', en: 'Survive', zh: '存活', fr: 'Survie' },
+  extraMoney: { es: 'Dinero Extra', en: 'Extra Money', zh: '额外金钱', fr: 'Argent bonus' },
+  perKill: { es: 'energía por enemigo derrotado', en: 'energy per defeated enemy', zh: '每击败一个敌人获得的能量', fr: 'énergie par ennemi vaincu' },
+} satisfies Record<string, Words>
+
+const traits = (list: string[], locale: Locale) =>
+  list.map((trait) => translate(translations, `trait.${trait}` as TranslationKey, locale)).join('/')
+
+/** specs/040 (FR-010). Inmunidades para el detalle de unidad; cadena vacía si no hay ninguna. */
+export function describeImmunities(immuneAbilities: ImmunizableAbilityKind[] | undefined, locale: Locale = currentLocale()): string {
+  return (immuneAbilities ?? []).map((kind) => W[kind][locale]).join(', ')
 }
 
 /** `switch` exhaustivo: ampliar `Ability` sin añadir su texto aquí es un error de compilación (specs/039). */
-export function describeAbility(ability: Ability): string {
+export function describeAbility(ability: Ability, locale: Locale = currentLocale()): string {
+  const w = (key: keyof typeof W) => W[key][locale]
+  const pct = (chance: number) => `${Math.round(chance * 100)}%`
   switch (ability.kind) {
     case 'Neutral':
       return `Neutral x${ability.damageMultiplier}`
     case 'TraitTargeting':
-      return `Fuerte contra ${ability.targetClassifications.join('/')} (x${ability.damageMultiplier})`
+      return `${w('strong')} ${traits(ability.targetClassifications, locale)} (x${ability.damageMultiplier})`
     case 'TraitResistance':
-      return `Resistencia a ${ability.targetClassifications.join('/')} (x${ability.damageTakenMultiplier})`
-    // specs/038-catalogo-habilidades-avanzado
+      return `${w('resist')} ${traits(ability.targetClassifications, locale)} (x${ability.damageTakenMultiplier})`
     case 'MassiveDamage':
-      return `Golpe Letal (${Math.round(ability.chance * 100)}%, x${ability.damageMultiplier})`
+      return `${w('MassiveDamage')} (${pct(ability.chance)}, x${ability.damageMultiplier})`
     case 'TraitKiller':
-      return `Killer contra ${ability.targetClassifications.join('/')} (${Math.round(ability.chance * 100)}%)`
+      return `${w('killerVs')} ${traits(ability.targetClassifications, locale)} (${pct(ability.chance)})`
     case 'Shield':
-      return `Escudo (${ability.shieldHp} HP)`
+      return `${w('shield')} (${ability.shieldHp} HP)`
     case 'SummonOnDeath':
-      return `Invoca ${ability.count}x ${ability.summonCatId} al morir`
-    // specs/039-habilidades-control-defensa (FR-010)
+      return `${w('summon')} ${ability.count}x ${ability.summonCatId} ${w('onDeath')}`
     case 'Strengthen':
-      return `Fortalecer (≤${Math.round(ability.hpThresholdFraction * 100)}% HP, x${ability.damageMultiplier})`
+      return `${w('strengthen')} (≤${Math.round(ability.hpThresholdFraction * 100)}% HP, x${ability.damageMultiplier})`
     case 'Dodge':
-      return `Esquivar (${Math.round(ability.chance * 100)}%)`
+      return `${w('dodge')} (${pct(ability.chance)})`
     case 'Survive':
-      return `Sobrevivir (${Math.round(ability.chance * 100)}%)`
+      return `${w('survive')} (${pct(ability.chance)})`
     case 'Knockback':
-      return `Retroceso (${Math.round(ability.chance * 100)}%, ${ability.distance})`
-    // specs/040-dinero-extra-inmunidades (FR-010)
+      return `${w('Knockback')} (${pct(ability.chance)}, ${ability.distance})`
     case 'ExtraMoney':
-      return `Dinero Extra (+${ability.energyBonus} energía por enemigo derrotado)`
+      return `${w('extraMoney')} (+${ability.energyBonus} ${w('perKill')})`
   }
 }

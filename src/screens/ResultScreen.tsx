@@ -1,3 +1,5 @@
+import { tn } from '../i18n/content'
+import { useBackHandler } from '../navigation/backStack'
 import { ArrowRight, Map as MapIcon, RotateCcw, Users, Zap } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { BATTLE_ITEMS } from '../data/battleItems'
@@ -42,7 +44,7 @@ function Loot() {
   const { brand, text } = useBrand()
   const summary = useGameStore((state) => state.battleSummary)
   if (!summary) return null
-  const treasureName = (id: string) => LEVELS.find((level) => level.treasureId === id)?.name
+  const treasureName = (id: string) => tn(LEVELS.find((level) => level.treasureId === id)?.name)
   return (
     <ul className="result-loot" aria-label={t('result.reward')}>
       {summary.coins > 0 && (
@@ -57,7 +59,7 @@ function Loot() {
           <span className="result-loot__cat">
             <UnitPortrait catId={id} role="ally" />
           </span>
-          <b>{CATS.find((cat) => cat.id === id)?.name ?? id}</b>
+          <b>{tn(CATS.find((cat) => cat.id === id)?.name) ?? id}</b>
           <span>{t('result.newCat')}</span>
         </li>
       ))}
@@ -72,20 +74,20 @@ function Loot() {
         <li key={itemId}>
           <UiIcon name={ITEM_LOOK[itemId]?.icon ?? 'star'} size={44} />
           <b>×{count}</b>
-          <span>{BATTLE_ITEMS.find((item) => item.id === itemId)?.name ?? itemId}</span>
+          <span>{tn(BATTLE_ITEMS.find((item) => item.id === itemId)?.name) ?? itemId}</span>
         </li>
       ))}
       {summary.arcIds.map((id) => (
         <li key={id}>
           <UiIcon name="crown" size={44} />
-          <b>{SAGA_ARCS.find((arc) => arc.id === id)?.name ?? id}</b>
+          <b>{tn(SAGA_ARCS.find((arc) => arc.id === id)?.name) ?? id}</b>
           <span>{t('result.arc')}</span>
         </li>
       ))}
       {summary.treasureSetIds.map((id) => (
         <li key={id}>
           <UiIcon name="treasures" size={44} />
-          <b>{TREASURE_SETS.find((set) => set.id === id)?.name ?? id}</b>
+          <b>{tn(TREASURE_SETS.find((set) => set.id === id)?.name) ?? id}</b>
           <span>{t('result.set')}</span>
         </li>
       ))}
@@ -135,6 +137,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
     useGameStore.getState().reset()
     onNavigate('LevelSelect')
   }
+  useBackHandler(toMap)
   const cost = (id: string) => (
     <small>
       <Zap size={14} aria-hidden="true" />
@@ -151,7 +154,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
       <section className="result-card" aria-live="polite">
         <Crew />
         <h1 className="result-ribbon">{t(isVictory ? 'result.victory' : 'result.defeat')}</h1>
-        {level && <p>{level.name}</p>}
+        {level && <p>{tn(level.name)}</p>}
         {isVictory ? <Loot /> : <p>{t('result.defeatHint')}</p>}
         <EntryNote block={note} />
         <div className="result-actions">

@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import type { CSSProperties } from 'react'
 import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs } from '../data/gamatoto'
 import { useTranslation } from '../i18n/useTranslation'
@@ -66,9 +67,9 @@ export function GamatotoPanel() {
             <UiIcon name={!option ? 'tent' : ready ? 'festival' : 'hour'} size={40} />
             <div>
               <b>{!option ? t('expedition.camp') : ready ? t('expedition.back') : formatDuration(remainingMs / 1000)}</b>
-              {option && <span>{ready ? option.name : `${t('expedition.onWay')}: ${option.name}`}</span>}
+              {option && <span>{ready ? tn(option.name) : `${t('expedition.onWay')}: ${tn(option.name)}`}</span>}
               {option && (
-                <span className="lobby-bar" role="progressbar" aria-label={option.name} aria-valuenow={Math.round(fraction * 100)} aria-valuemin={0} aria-valuemax={100}>
+                <span className="lobby-bar" role="progressbar" aria-label={tn(option.name)} aria-valuenow={Math.round(fraction * 100)} aria-valuemin={0} aria-valuemax={100}>
                   <i style={{ width: `${fraction * 100}%` }} />
                 </span>
               )}
@@ -98,7 +99,7 @@ export function GamatotoPanel() {
             </div>
             {ready && (
               <button className="btn btn-primary" onClick={() => claim()}>
-                Reclamar ({option.materialsReward} {t('panel.materials').toLowerCase()})
+                {t('ui.claim')} ({option.materialsReward} {t('panel.materials').toLowerCase()})
               </button>
             )}
           </>
@@ -111,7 +112,7 @@ export function GamatotoPanel() {
                   <span className={`tile ware__pic tile--${LOOK[index % LOOK.length].tile}`}>
                     <UiIcon name={LOOK[index % LOOK.length].icon} size={72} />
                   </span>
-                  <b>{route.name}</b>
+                  <b>{tn(route.name)}</b>
                   <span className="inline sheet__dim">
                     <UiIcon name="hour" size={18} /> {formatDuration(route.durationMs / 1000)}
                   </span>
@@ -119,8 +120,8 @@ export function GamatotoPanel() {
                     <UiIcon name="brick" size={24} /> ×{route.materialsReward}
                     <span className="sr-only">{t('panel.materials')}</span>
                   </span>
-                  <button className="btn btn-primary ware__buy" aria-label={`Enviar ${route.name}`} onClick={() => start(route.id)}>
-                    Enviar
+                  <button className="btn btn-primary ware__buy" aria-label={`${t('ui.send')} ${tn(route.name)}`} onClick={() => start(route.id)}>
+                    {t('ui.send')}
                   </button>
                 </li>
               ))}

@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { Check, Info } from 'lucide-react'
 import { useState } from 'react'
 import { CATS } from '../data/cats'
@@ -22,6 +23,7 @@ import './shared/panels.css'
  * (research.md Decisión 5) — así se actualiza en el mismo render que un checkbox, sin depender de guardar. */
 function CatComboSection({ ownedCatIds, selectedIds }: { ownedCatIds: string[]; selectedIds: string[] }) {
   const { brand, text } = useBrand()
+  const { t } = useTranslation()
   const completedComboIds = new Set(getCompletedCombos(selectedIds).map((combo) => combo.id))
 
   return (
@@ -39,17 +41,17 @@ function CatComboSection({ ownedCatIds, selectedIds }: { ownedCatIds: string[]; 
           return (
             <li key={combo.id} className={isComplete ? 'combo--on' : undefined}>
               <p>
-                <strong>{combo.name}</strong> <span className={isComplete ? 'chip-ok' : 'chip-off'}>{isComplete ? 'Completo' : 'Incompleto'}</span>
+                <strong>{tn(combo.name)}</strong> <span className={isComplete ? 'chip-ok' : 'chip-off'}>{isComplete ? t('team.complete') : t('team.incomplete')}</span>
               </p>
               <ul>
                 {getComboMemberStatus(combo, ownedCatIds, selectedIds).map((member) => {
-                  const label = !member.owned ? 'no posee este gato' : member.selected ? 'en el equipo' : 'no está en el equipo'
+                  const label = !member.owned ? t('team.notOwned') : member.selected ? t('team.inTeam') : t('team.notInTeam')
                   return (
                     <li key={member.catId}>
                       <span className={`slot${member.selected ? '' : ' slot--dim'}`} style={rarityStyle(member.catId)} aria-hidden="true">
                         <UnitPortrait catId={member.catId} role="ally" />
                       </span>
-                      <span>{`${catOf(member.catId)?.name ?? member.catId} — ${label}`}</span>
+                      <span>{`${tn(catOf(member.catId)?.name) ?? member.catId} — ${label}`}</span>
                     </li>
                   )
                 })}
@@ -97,12 +99,12 @@ export function TeamScreen() {
     <main className="page">
       <ThemedBackdrop id="ciudadela" />
       <header className="page__head">
-        <h1>Equipo</h1>
+        <h1>{t('panel.team')}</h1>
         <p className="page__note lobby-glass" role="status">
           {selectedIds.length}/{MAX_TEAM_ROSTER_SIZE} · {t(isSaved ? 'team.saved' : 'team.unsaved')}
         </p>
         <button className="btn btn-primary" disabled={selectedIds.length === 0} onClick={() => setActiveTeam(selectedIds)}>
-          Confirmar equipo
+          {t('team.confirm')}
         </button>
       </header>
       <div className="page__body">
@@ -127,12 +129,12 @@ export function TeamScreen() {
             return (
               <li key={cat.id} className={`pick${full ? ' pick--off' : ''}`} style={rarityStyle(cat.id)}>
                 <label className="hero-card">
-                  <input className="sr-only" type="checkbox" aria-label={cat.name} checked={checked} disabled={full} onChange={() => toggleCat(cat.id)} />
+                  <input className="sr-only" type="checkbox" aria-label={tn(cat.name)} checked={checked} disabled={full} onChange={() => toggleCat(cat.id)} />
                   <span className="hero-card__art">
                     <UnitPortrait catId={cat.id} role="ally" />
                   </span>
                   <span className="hero-card__plate">
-                    <strong>{cat.name}</strong>
+                    <strong>{tn(cat.name)}</strong>
                   </span>
                 </label>
                 <span className="hero-card__level">
@@ -144,7 +146,7 @@ export function TeamScreen() {
                     <RarityBadge rarity={cat.rarity} />
                   </span>
                 )}
-                <button className="pick__info" aria-label={`Ver detalle de ${cat.name}`} onClick={() => setDetailCatId(cat.id)}>
+                <button className="pick__info" aria-label={`${t('team.details')} ${tn(cat.name)}`} onClick={() => setDetailCatId(cat.id)}>
                   <Info size={18} aria-hidden="true" />
                 </button>
               </li>

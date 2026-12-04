@@ -1,3 +1,4 @@
+import { tn } from '../../i18n/content'
 import { useState } from 'react'
 import { resolveLevel } from '../../data/events'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -53,7 +54,7 @@ export function PausePanel({ onLeave }: { onLeave: () => void }) {
               <div className="box">
                 {level && (
                   <p className="pause-panel__stage">
-                    <UiIcon name="flag" size={34} /> <b>{level.name}</b>
+                    <UiIcon name="flag" size={34} /> <b>{tn(level.name)}</b>
                   </p>
                 )}
                 {(['musicVolume', 'sfxVolume'] as const).map((key) => (

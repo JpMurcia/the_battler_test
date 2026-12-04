@@ -18,7 +18,7 @@ export function BattleCta({ sagaName, canStep, onStep, onBattle }: BattleCtaProp
         </button>
       )}
       <button className="lobby-cta" onClick={onBattle}>
-        ¡Batalla!
+        {t('ui.battle')}
         <small aria-live="polite">{sagaName}</small>
       </button>
       {canStep && (

@@ -50,7 +50,7 @@ export function TitleScreen({ onNavigate }: TitleScreenProps) {
         </button>
       </div>
       {panel && (
-        <PanelOverlay labelledBy={panel === 'News' ? 'Buzón de Noticias' : t('settings.heading')} onClose={close} wide>
+        <PanelOverlay labelledBy={panel === 'News' ? t('panel.news') : t('settings.heading')} onClose={close} wide>
           {panel === 'News' ? <NewsPanel /> : <SettingsScreen onNavigate={close} />}
         </PanelOverlay>
       )}

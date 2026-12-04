@@ -1,3 +1,4 @@
+import { tn } from '../i18n/content'
 import { useState } from 'react'
 import {
   BASE_UPGRADES,
@@ -61,16 +62,16 @@ function BaseUpgradesSection() {
               <UiIcon name={look.icon} size={46} />
             </span>
             <span className="mission__main">
-              <b>{name}</b>
+              <b>{tn(name)}</b>
               <span className="sheet__dim">{`${t(`base.${id}`)}: ${look.effect(level)}${atMax ? '' : ` → ${look.effect(level + 1)}`}`}</span>
               <span className="lobby-bar" aria-hidden="true">
                 <i style={{ width: `${(level / maxLevel) * 100}%` }} />
               </span>
-              <span className="sheet__dim">{`Nivel ${level}/${maxLevel}${atMax ? ' (máximo)' : ''}`}</span>
+              <span className="sheet__dim">{`${t('ui.levelOf')} ${level}/${maxLevel}${atMax ? ` (${t('ui.max')})` : ''}`}</span>
             </span>
             {!atMax && <Cost value={cost} />}
             <button className="btn btn-primary" disabled={atMax || currency < cost} onClick={() => upgradeBaseUpgrade(id)}>
-              Mejorar
+              {t('ui.upgrade')}
             </button>
           </li>
         )
@@ -100,9 +101,9 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
   const cap = upgradeCapOf(useMetaStore((state) => state.grantedArcRewardIds))
   const [tab, setTab] = useState<'units' | 'base'>('units')
   const links: [Screen, UiIconName, string][] = [
-    ['Team', 'heroes', 'Equipo'],
-    ['CatGuide', 'book', 'Guía de Gatos'],
-    ['EnemyGuide', 'swords', 'Guía de Enemigos'],
+    ['Team', 'heroes', t('panel.team')],
+    ['CatGuide', 'book', t('panel.catGuide')],
+    ['EnemyGuide', 'swords', t('panel.enemyGuide')],
     ['TreasureMenu', 'treasures', t('lobby.treasures')],
   ]
 
@@ -110,8 +111,8 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
     <main className="page">
       <ThemedBackdrop id="ciudadela" />
       <header className="page__head">
-        <h1>Base</h1>
-        <p className="page__note lobby-glass">{`Nivel de personaje: ${characterLevelOf(ownedCats)}`}</p>
+        <h1>{t('upgrade.base')}</h1>
+        <p className="page__note lobby-glass">{`${t('upgrade.characterLevel')}: ${characterLevelOf(ownedCats)}`}</p>
         <div className="purse lobby-glass">
           <span>
             <UiIcon name="coin" size={22} />
@@ -119,12 +120,12 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
           </span>
         </div>
       </header>
-      <nav className="page__links" aria-label="Base">
+      <nav className="page__links" aria-label={t('upgrade.base')}>
         <button className={`btn${tab === 'units' ? ' btn-primary' : ''}`} aria-pressed={tab === 'units'} onClick={() => setTab('units')}>
-          Unidades
+          {t('upgrade.units')}
         </button>
         <button className={`btn${tab === 'base' ? ' btn-primary' : ''}`} aria-pressed={tab === 'base'} onClick={() => setTab('base')}>
-          Mejoras de Base
+          {t('panel.baseUpgrades')}
         </button>
         {/* specs/018-bibliotecas-consulta (FR-001). */}
         {links.map(([screen, icon, label]) => (
@@ -148,15 +149,15 @@ export function UpgradeScreen({ onNavigate }: UpgradeScreenProps) {
                       {cat.rarity && <RarityBadge rarity={cat.rarity} />}
                     </span>
                     <span className="mission__main">
-                      <b>{`${cat.name} — Nivel ${formatCatLevel(owned)}`}</b>
+                      <b>{`${tn(cat.name)} — ${t('ui.levelOf')} ${formatCatLevel(owned)}`}</b>
                       <span className="lobby-bar" aria-hidden="true">
                         <i style={{ width: `${Math.min(1, owned.level / cap) * 100}%` }} />
                       </span>
-                      <span className="sheet__dim">{atCap ? `nivel máximo actual: ${cap}` : `${owned.level}/${cap}`}</span>
+                      <span className="sheet__dim">{atCap ? `${t('ui.capNow')}: ${cap}` : `${owned.level}/${cap}`}</span>
                     </span>
                     {!atCap && <Cost value={cost} />}
                     <button className="btn btn-primary" disabled={atCap || currency < cost} onClick={() => upgradeCat(cat.id)}>
-                      Mejorar
+                      {t('ui.upgrade')}
                     </button>
                   </li>
                 )
