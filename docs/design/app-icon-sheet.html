@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hoja del icono — specs/057</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 15px/1.4 system-ui, sans-serif;
+        background: var(--ui-bg-canvas);
+        color: var(--ui-text-primary);
+      }
+      h1 { margin: 0 0 4px; font-size: 22px; }
+      h2 { margin: 28px 0 10px; font-size: 16px; color: var(--ui-text-secondary); }
+      p { margin: 0 0 12px; color: var(--ui-text-secondary); max-width: 72ch; }
+      .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+      figure { margin: 0; text-align: center; }
+      figcaption { margin-top: 6px; font-size: 13px; color: var(--ui-text-secondary); }
+      .variant { padding: 14px; border-radius: 14px; background: var(--ui-tint); }
+      .variant > h3 { margin: 0 0 10px; font-size: 15px; }
+      .mask { overflow: hidden; display: inline-block; line-height: 0; }
+      .mask.circle { border-radius: 50%; }
+      .mask.squircle { border-radius: 26%; }
+      .mask.drop { border-radius: 50% 50% 50% 12%; }
+      .home {
+        display: grid;
+        grid-template-columns: repeat(4, 72px);
+        gap: 18px 22px;
+        padding: 22px 26px;
+        border-radius: 22px;
+        width: max-content;
+      }
+      .home.light { background: #e8eef5; color: #1c2430; }
+      .home.dark { background: #101318; color: #e8eaee; }
+      .app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; }
+      .app .mask { width: 60px; height: 60px; }
+      .neighbor { width: 60px; height: 60px; border-radius: 26%; }
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 240px;
+        padding: 8px 12px;
+        border-radius: 10px 10px 0 0;
+        background: #f1f3f6;
+        color: #1c2430;
+        font-size: 13px;
+      }
+      .tab.dark { background: #2b2d31; color: #e8eaee; }
+    </style>
+  </head>
+  <body>
+    <h1>Icono de la app — specs/057</h1>
+    <p>
+      Icono aprobado el 2026-12-04 (opción B, «Atigrado», entre tres propuestas): la cabeza de un gato atigrado sonriente,
+      dibujada con el mismo kit de piezas que las unidades, dentro de un aro dorado sobre el azul de Citadel Gold.
+    </p>
+    <div id="variants" class="row"></div>
+
+    <h2>Máscaras de Android (versión «maskable»: el dibujo cabe en el círculo central)</h2>
+    <div id="masks"></div>
+
+    <h2>Pantalla de inicio clara y oscura</h2>
+    <div id="homes" class="row"></div>
+
+    <h2>Pestaña del navegador (16 px)</h2>
+    <div id="tabs" class="row"></div>
+
+    <script type="module">
+      import { applyTheme } from '/src/theme/applyTheme.ts'
+      import { DEFAULT_THEME } from '/src/theme/presets/index.ts'
+      import { appIconSvg } from '/src/pwa/appIcon.ts'
+
+      applyTheme(DEFAULT_THEME)
+
+      const ICON_VARIANTS = ['atigrado']
+      const NAMES = { atigrado: 'B · Atigrado' }
+      const NEIGHBORS = ['#4f86c6', '#59a66b', '#d9634c', '#8a6cc4', '#e0a640', '#5a6372', '#3fa6a0']
+      const icon = (_variant, kind, size) => appIconSvg(kind, size)
+      const fig = (inner, caption) => `<figure>${inner}<figcaption>${caption}</figcaption></figure>`
+
+      document.getElementById('variants').innerHTML = ICON_VARIANTS.map(
+        (v) => `<section class="variant"><h3>${NAMES[v]}</h3><div class="row">
+          ${fig(icon(v, 'rounded', 192), '192')}
+          ${fig(icon(v, 'square', 90), 'iPhone 180 (a la mitad)')}
+          ${fig(icon(v, 'rounded', 48), '48')}
+          ${fig(icon(v, 'rounded', 16), '16')}
+        </div></section>`,
+      ).join('')
+
+      document.getElementById('masks').innerHTML = ICON_VARIANTS.map(
+        (v) => `<div class="row" style="margin-bottom:14px">
+          ${['circle', 'squircle', 'drop'].map((m) => fig(`<span class="mask ${m}">${icon(v, 'maskable', 110)}</span>`, `${NAMES[v][0]} · ${m === 'circle' ? 'redonda' : m === 'squircle' ? 'cuadrada' : 'gota'}`)).join('')}
+          ${fig(`<span class="mask">${icon(v, 'maskable', 110)}</span>`, 'sin recortar')}
+        </div>`,
+      ).join('')
+
+      const home = (variant, theme) => {
+        const cells = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+          i === 5
+            ? `<div class="app"><span class="mask circle">${icon(variant, 'maskable', 60)}</span>Battle Cats</div>`
+            : `<div class="app"><div class="neighbor" style="background:${NEIGHBORS[i % NEIGHBORS.length]}"></div>App</div>`,
+        )
+        return fig(`<div class="home ${theme}">${cells.join('')}</div>`, `${NAMES[variant][0]} · ${theme === 'light' ? 'clara' : 'oscura'}`)
+      }
+      document.getElementById('homes').innerHTML = ICON_VARIANTS.flatMap((v) => [home(v, 'light'), home(v, 'dark')]).join('')
+
+      document.getElementById('tabs').innerHTML = ICON_VARIANTS.flatMap((v) =>
+        ['', 'dark'].map((t) => fig(`<div class="tab ${t}">${icon(v, 'rounded', 16)}<span>Battle Cats Web</span></div>`, NAMES[v][0])),
+      ).join('')
+    </script>
+  </body>
+</html>

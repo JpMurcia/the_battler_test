@@ -1,0 +1,49 @@
+/* specs/057-instalacion-sin-conexion: sección «Instalar juego» de Ajustes y aviso de versión nueva. */
+
+.install-section {
+  display: grid;
+  gap: var(--bc-space-6);
+}
+
+.install-section p {
+  margin: 0;
+  color: var(--ui-text-secondary);
+}
+
+.install-section ol {
+  display: grid;
+  gap: var(--bc-space-3);
+  margin: 0;
+  padding-left: var(--bc-space-12);
+}
+
+.install-section .btn {
+  justify-self: start;
+}
+
+.update-notice {
+  position: fixed;
+  z-index: var(--bc-z-overlay);
+  left: 50%;
+  /* Bajo la barra superior del lobby: abajo taparía la barra de accesos y el botón de batalla. */
+  top: calc(env(safe-area-inset-top) + var(--bc-space-12) * 2 + var(--bc-space-8));
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-6);
+  max-width: calc(100% - var(--bc-space-12));
+  box-sizing: border-box;
+  padding: var(--bc-space-4) var(--bc-space-4) var(--bc-space-4) var(--bc-space-8);
+  transform: translateX(-50%);
+  border: var(--ui-border-w) solid var(--ui-border-accent);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-elevated);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text-primary);
+  font-family: var(--ui-font-body);
+  font-size: var(--bc-text-sm);
+  font-weight: var(--bc-weight-semibold);
+}
+
+.update-notice__text {
+  flex: 1;
+}

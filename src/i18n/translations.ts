@@ -418,6 +418,15 @@ export type TranslationKey =
   | 'upgrade.units'
   | 'shop.buy'
   | 'upgrade.base'
+  | 'pwa.install.heading'
+  | 'pwa.install.hint'
+  | 'pwa.install.button'
+  | 'pwa.install.iosShare'
+  | 'pwa.install.iosAdd'
+  | 'pwa.install.iosConfirm'
+  | 'pwa.update.ready'
+  | 'pwa.update.apply'
+  | 'pwa.update.later'
 
 export const translations: Record<TranslationKey, TranslationEntry> = {
   'ui.close': { es: 'Cerrar', en: 'Close', zh: '关闭', fr: 'Fermer' },
@@ -826,4 +835,13 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'upgrade.units': { es: 'Unidades', en: 'Units', zh: '单位', fr: 'Unités' },
   'shop.buy': { es: 'Comprar', en: 'Buy', zh: '购买', fr: 'Acheter' },
   'upgrade.base': { es: 'Base', en: 'Base', zh: '基地', fr: 'Base' },
+  'pwa.install.heading': { es: 'Instalar juego', en: 'Install game', zh: '安装游戏', fr: 'Installer le jeu' },
+  'pwa.install.hint': { es: 'Juega a pantalla completa y sin conexión desde tu pantalla de inicio.', en: 'Play full screen and offline from your home screen.', zh: '从主屏幕全屏离线游玩。', fr: 'Jouez en plein écran et hors ligne depuis votre écran d’accueil.' },
+  'pwa.install.button': { es: 'Instalar juego', en: 'Install game', zh: '安装游戏', fr: 'Installer le jeu' },
+  'pwa.install.iosShare': { es: 'Toca el botón Compartir.', en: 'Tap the Share button.', zh: '点击“分享”按钮。', fr: 'Touchez le bouton Partager.' },
+  'pwa.install.iosAdd': { es: 'Elige «Añadir a pantalla de inicio».', en: 'Choose “Add to Home Screen”.', zh: '选择“添加到主屏幕”。', fr: 'Choisissez « Sur l’écran d’accueil ».' },
+  'pwa.install.iosConfirm': { es: 'Toca «Añadir».', en: 'Tap “Add”.', zh: '点击“添加”。', fr: 'Touchez « Ajouter ».' },
+  'pwa.update.ready': { es: 'Nueva versión lista', en: 'New version ready', zh: '新版本已就绪', fr: 'Nouvelle version prête' },
+  'pwa.update.apply': { es: 'Actualizar', en: 'Update', zh: '更新', fr: 'Mettre à jour' },
+  'pwa.update.later': { es: 'Luego', en: 'Later', zh: '稍后', fr: 'Plus tard' },
 }

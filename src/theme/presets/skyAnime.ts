@@ -37,8 +37,8 @@ export const skyAnime: ThemePreset = {
     blur: '12px',
     shadow: '0 8px 24px rgba(30, 90, 130, 0.18)',
     line: '#1c1730',
-    fontDisplay: 'Outfit, system-ui, sans-serif',
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    fontDisplay: "'Outfit Variable', Outfit, system-ui, sans-serif",
+    fontBody: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif",
   },
   rarity: {
     Normal: '#475563',

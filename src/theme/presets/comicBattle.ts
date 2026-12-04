@@ -37,8 +37,8 @@ export const comicBattle: ThemePreset = {
     blur: '0px',
     shadow: '4px 4px 0 #2b2018',
     line: '#2b2018',
-    fontDisplay: "'Baloo 2', system-ui, sans-serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    fontDisplay: "'Baloo 2 Variable', 'Baloo 2', system-ui, sans-serif",
+    fontBody: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif",
   },
   rarity: {
     Normal: '#4a4540',

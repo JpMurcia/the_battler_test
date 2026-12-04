@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AppErrorBoundary, StatusScreen } from './AppStatus'
 import { useAudioSync } from './audio/useAudioSync'
+import { UpdateNotice } from './pwa/UpdateNotice'
 import { BattleScreen } from './screens/BattleScreen'
 import { HubScreen } from './screens/HubScreen'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
@@ -46,9 +47,13 @@ function App() {
   if (!isHydrated) return <StatusScreen title="app.loading" />
 
   return (
-    <AppErrorBoundary key={screen} onReset={() => setScreen('Title')}>
-      {renderScreen(screen, setScreen)}
-    </AppErrorBoundary>
+    <>
+      <AppErrorBoundary key={screen} onReset={() => setScreen('Title')}>
+        {renderScreen(screen, setScreen)}
+      </AppErrorBoundary>
+      {/* specs/057 (FR-007): «Nueva versión lista», nunca durante una batalla. */}
+      <UpdateNotice screen={screen} />
+    </>
   )
 }
 

@@ -4,14 +4,20 @@
     {
       "name": "battle-cats-web-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173,
       "autoPort": true
     },
     {
       "name": "battle-cats-web-movil",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview", "--", "--host", "--port", "4173", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "movil"
+      ],
       "port": 4173
     }
   ]

@@ -202,7 +202,13 @@ La rareza usa su propia escala de siete colores (`RARITY_TAG_CLASS` en `src/data
 | No sirve | `Demo/` (escenas y scripts de Unity) |
 
 ## 7. Dirección visual de UI/HUD
-[Por diseñar]
+[Por diseñar] el resto de la interfaz; las zonas, tokens y componentes ya aprobados están en `.claude/skills/ui-template-mlbb/SKILL.md` y en `docs/design/mlbb-ui-prototype.html`.
+
+**Icono de la app** (specs/057, opción B «Atigrado», aprobada el 2026-12-04; hoja en `docs/design/app-icon-sheet.html`)
+- Cabeza del gato atigrado naranja dibujada con el kit de piezas de los personajes (`buildCat`, pelaje `#d9893a`, claro `#f6e2bc`, ojos alegres, rayas): no hay un dibujo aparte que mantener.
+- Fondo azul noche `#14233f` (el mismo `theme_color` y fondo de arranque), disco `#223a64` y aro dorado `#f5d061` sobre contorno de tinta, como los marcos de retrato del lobby. Estrellas pequeñas alrededor, salvo en la versión «maskable».
+- Tres cortes desde una sola fuente (`src/pwa/appIcon.ts`): redondeado (`any`, favicon), cuadrado (Apple, que redondea él) y «maskable» con la cabeza dentro del 80 % central para que Android lo recorte en círculo o en gota sin cortar orejas.
+- `npm run icons` regenera `public/icons/` y `public/favicon.svg`; nunca se editan los PNG a mano.
 
 ## 8. Estándares de assets
 [Por diseñar]

@@ -1,7 +1,8 @@
 import { tn } from '../i18n/content'
 import { useBackHandler } from '../navigation/backStack'
 import { ArrowRight, Map as MapIcon, RotateCcw, Users, Zap } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { requestPersistenceOnce } from '../pwa/persistStorage'
 import { BATTLE_ITEMS } from '../data/battleItems'
 import { CATS } from '../data/cats'
 import { resolveLevel } from '../data/events'
@@ -125,6 +126,10 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
   const nextId = isVictory ? getNextLevelId(levelId) : null
   const replayBlock = useEntryBlock(levelId)
   const nextBlock = useEntryBlock(nextId)
+  // specs/057 (FR-009): tras la primera etapa terminada, pide una vez que el navegador no borre la partida.
+  useEffect(() => {
+    void requestPersistenceOnce()
+  }, [])
 
   const go = (id: string | null) => {
     if (!id || leavingRef.current || !enterStage(id)) return

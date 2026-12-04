@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { audio } from '../audio/audioEngine'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
+import { InstallSection } from '../pwa/InstallSection'
 import { resolveTheme, THEMES } from '../theme/presets'
 import { useTheme } from '../theme/useTheme'
 import { useMetaStore } from '../state/useMetaStore'
@@ -99,6 +100,7 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
             ))}
           </select>
         </div>
+        <InstallSection />
       </div>
       <div className="sheet__foot">
         <button className="btn" onClick={handleBack}>

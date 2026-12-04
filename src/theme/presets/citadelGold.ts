@@ -37,8 +37,8 @@ export const citadelGold: ThemePreset = {
     blur: '12px',
     shadow: '0 8px 24px rgba(4, 10, 24, 0.35)',
     line: '#1c1730',
-    fontDisplay: "Cinzel, Georgia, serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    fontDisplay: "'Cinzel Variable', Cinzel, Georgia, serif",
+    fontBody: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif",
   },
   rarity: {
     Normal: '#b7c1ce',

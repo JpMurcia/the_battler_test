@@ -8,9 +8,16 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "movil": "node scripts/movil.ts",
+    "icons": "node scripts/build-icons.ts",
+    "verify:offline": "node scripts/verify-offline.ts"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.0",
+    "@fontsource-variable/cinzel": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@pixi/react": "^8.0.5",
     "dexie": "^4.4.5",
     "lucide-react": "^1.31.0",
@@ -33,6 +40,8 @@
     "playwright": "^1.62.1",
     "typescript": "~6.0.2",
     "vite": "^8.2.0",
-    "vitest": "^4.1.10"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^4.1.10",
+    "workbox-window": "^7.4.1"
   }
 }
