@@ -183,7 +183,7 @@ La rareza usa su propia escala de siete colores (`RARITY_TAG_CLASS` en `src/data
 - **Prueba de lectura:** reduce una captura a gris y al 50 % de escala; una unidad de 48 px (24 px tras reducir al 50 %) debe distinguirse de su fondo.
 
 **Bases** (46×70 en unidades de mundo; en pantalla ≈ 120×182 px con la escala de specs/045 al 75 %; el objeto más grande del mundo)
-- Pasan a cartoon: contorno grueso y color plano. La aliada es una atalaya felina (las orejas del `crown` actual se quedan) y la enemiga una guarida con púas. **La barra de vida de la base sigue siendo neón (información).** Hoy ambas usan degradados cian y rojo con borde brillante, que son deuda.
+- Cartoon desde specs/056 (`src/game/bases/baseArt.ts`), con el kit y el contorno de los gatos. La aliada es una atalaya felina: torre de piedra clara y cúpula azul con orejas, ventanas-ojo y banderín. La enemiga es una guarida: piedra oscura, tejado granate de púas, ventanas con ceño y boca con colmillos. Las dos llevan cañón lateral hacia el carril. **La barra de vida, el anillo de carga del cañón aliado y la cúpula del escudo del jefe son información (color de equipo).** Daño: una grieta bajo 2/3 de vida, dos más y humo bajo 1/3. La deuda neón de specs/021 está saldada.
 
 **Identidad por región y relato sin texto**
 - Cada bioma cuenta quién manda por 1–2 siluetas grandes en el horizonte (un castillo en el Cementerio, picos nevados en la Nieve), nunca con texto.

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hoja de bases — specs/056</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 15px/1.4 system-ui, sans-serif;
+        background: var(--ui-bg-canvas);
+        color: var(--ui-text-primary);
+      }
+      h1 { margin: 0 0 4px; font-size: 22px; }
+      h2 { margin: 28px 0 10px; font-size: 16px; color: var(--ui-text-secondary); }
+      p { margin: 0 0 12px; color: var(--ui-text-secondary); max-width: 70ch; }
+      .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+      figure {
+        margin: 0;
+        padding: 10px 10px 6px;
+        border-radius: 12px;
+        background: linear-gradient(#a9cfe6 0 78%, #8fb277 78%);
+        text-align: center;
+      }
+      figure.night { background: linear-gradient(#2a3557 0 78%, #3d5a3e 78%); }
+      figcaption { margin-top: 4px; font-size: 13px; color: #1c1730; font-weight: 600; }
+      figure.night figcaption { color: #f2ead8; }
+      .gray svg { filter: grayscale(1); }
+      .lane {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        width: min(100%, 1256px);
+        height: 535px;
+        padding: 0 24px 140px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background: linear-gradient(#a9cfe6 0 74%, #8fb277 74%);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bases de batalla: atalaya y guarida</h1>
+    <p>specs/056. Las dos bases se dibujan con el mismo kit y el mismo contorno que los gatos: color plano, sombra lateral y sin degradados ni brillos. Solo el anillo de carga, la barra de vida y el escudo son información (color de equipo). La base enemiga aparece en espejo, mirando al carril.</p>
+
+    <h2>Estados de vida</h2>
+    <div class="row" id="states"></div>
+
+    <h2>Cañón de la base aliada</h2>
+    <p>La boca muestra la carga del cañón especial. Cuando está listo, el anillo se llena en cian a la vez que se habilita el botón «Cañón». Al disparar, el cañón retrocede y sale un fogonazo de menos de 0,4 s. El cañón enemigo es decorativo y no muestra carga.</p>
+    <div class="row" id="cannon"></div>
+
+    <h2>Escudo del jefe y golpe</h2>
+    <div class="row" id="extras"></div>
+
+    <h2>Tamaño real de batalla (canvas de 1256×535, base de unos 182 px de alto)</h2>
+    <div class="lane" id="lane"></div>
+
+    <h2>Prueba en gris: se distinguen por la silueta (orejas frente a púas)</h2>
+    <div class="row gray" id="gray"></div>
+
+    <h2>De noche (fondo oscuro de los temas oscuros)</h2>
+    <div class="row" id="night"></div>
+
+    <script type="module">
+      import { applyTheme } from '/src/theme/applyTheme.ts'
+      import { DEFAULT_THEME } from '/src/theme/presets/index.ts'
+      import { baseArt, baseSvgDocument, BASE_CANVAS, BASE_GEOMETRY as G } from '/src/game/bases/baseArt.ts'
+
+      applyTheme(DEFAULT_THEME)
+
+      const INFO = { ally: '#22d3ee', enemy: '#ef4444' }
+      const LINE = '#0a0c14'
+
+      const arc = (cx, cy, r, fraction) => {
+        if (fraction >= 1) return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INFO.ally}" stroke-width="7"/>`
+        const a = -Math.PI / 2 + fraction * Math.PI * 2
+        const x = cx + r * Math.cos(a)
+        const y = cy + r * Math.sin(a)
+        return `<path d="M${cx} ${cy - r}A${r} ${r} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y}" fill="none" stroke="${INFO.ally}" stroke-width="5" stroke-linecap="round"/>`
+      }
+      const charge = (fraction) =>
+        arc(G.muzzle.x, G.muzzle.y, G.chargeRadius - 6, fraction) +
+        (fraction >= 1 ? `<circle cx="${G.muzzle.x}" cy="${G.muzzle.y}" r="${G.chargeRadius - 12}" fill="${INFO.ally}"/>` : '')
+      const flash = () => {
+        const { x, y } = G.muzzle
+        const pts = [...Array(16)].map((_, i) => {
+          const r = i % 2 ? 20 : 52
+          const a = (i / 16) * Math.PI * 2
+          return `${x + 40 + r * Math.cos(a)} ${y + r * Math.sin(a) * 0.8}`
+        })
+        return `<path d="M${pts.join('L')}Z" fill="#ffe08a" stroke="${LINE}" stroke-width="6" stroke-linejoin="round"/>`
+      }
+      const smoke = () =>
+        [[0, 0, 16], [14, -30, 21], [-6, -66, 26]]
+          .map(([dx, dy, r]) => `<circle cx="${G.smoke.x + dx}" cy="${G.smoke.y + dy}" r="${r}" fill="#9a98a2" opacity=".75"/>`)
+          .join('')
+      const hpBar = (role, fraction) => {
+        const { x, y, width, height } = G.hpBar
+        return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${height / 2}" fill="#0b1220" opacity=".85"/><rect x="${x}" y="${y}" width="${width * fraction}" height="${height}" rx="${height / 2}" fill="${INFO[role]}"/><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${height / 2}" fill="none" stroke="${LINE}" stroke-width="4"/>`
+      }
+      const shield = () => {
+        const { cx, cy, rx, ry } = G.shield
+        return `<path d="M${cx - rx} ${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}Z" fill="#8fc4ff" opacity=".22"/><path d="M${cx - rx} ${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}" fill="none" stroke="#8fc4ff" stroke-width="8"/><path d="M${cx - rx * 0.8} ${cy}A${rx * 0.8} ${ry * 0.86} 0 0 1 ${cx + rx * 0.8} ${cy}" fill="none" stroke="#8fc4ff" stroke-width="3" opacity=".6"/>`
+      }
+
+      /** Base completa; la enemiga se refleja para mirar al carril (hacia la izquierda). */
+      function base(role, { hp = 1, chargeAt = null, firing = false, withShield = false, hit = false, cannonOff = 0 } = {}) {
+        const art = baseArt(role)
+        const stage = hp < 1 / 3 ? 2 : hp < 2 / 3 ? 1 : 0
+        const cannonGroup = `<g transform="translate(${-cannonOff} 0)">${art.cannon}${role === 'ally' && chargeAt !== null ? charge(chargeAt) : ''}${firing ? flash() : ''}</g>`
+        const world = `${art.body}${stage >= 1 ? art.cracks1 : ''}${stage >= 2 ? art.cracks2 : ''}${cannonGroup}${stage === 2 ? smoke() : ''}${withShield ? shield() : ''}`
+        const flipped = role === 'enemy' ? `<g transform="translate(${BASE_CANVAS.width} 0) scale(-1 1)">${world}</g>` : world
+        const filter = hit ? '<filter id="hit-' + role + '"><feColorMatrix values=".35 0 0 0 .65  0 .35 0 0 .65  0 0 .35 0 .65  0 0 0 1 0"/></filter>' : ''
+        return filter + `<g ${hit ? `filter="url(#hit-${role})" transform="translate(6 0)"` : ''}>${flipped}</g>` + hpBar(role, hp)
+      }
+
+      const figure = (inner, caption, height = 300, klass = '') =>
+        `<figure class="${klass}">${baseSvgDocument(inner, Math.round((height * 310) / 470), height)}<figcaption>${caption}</figcaption></figure>`
+
+      document.getElementById('states').innerHTML = [
+        figure(base('ally', { chargeAt: 0.4 }), 'Aliada intacta'),
+        figure(base('ally', { hp: 0.55, chargeAt: 0.4 }), 'Aliada bajo 2/3'),
+        figure(base('ally', { hp: 0.2, chargeAt: 0.4 }), 'Aliada bajo 1/3 (humo)'),
+        figure(base('enemy'), 'Enemiga intacta'),
+        figure(base('enemy', { hp: 0.55 }), 'Enemiga bajo 2/3'),
+        figure(base('enemy', { hp: 0.2 }), 'Enemiga bajo 1/3 (humo)'),
+      ].join('')
+
+      document.getElementById('cannon').innerHTML = [
+        figure(base('ally', { chargeAt: 0 }), 'Recién disparado'),
+        figure(base('ally', { chargeAt: 0.5 }), 'Mitad de carga'),
+        figure(base('ally', { chargeAt: 0.9 }), 'Casi listo'),
+        figure(base('ally', { chargeAt: 1 }), 'Listo'),
+        figure(base('ally', { chargeAt: 0, firing: true, cannonOff: 14 }), 'Disparo: retroceso y fogonazo'),
+      ].join('')
+
+      document.getElementById('extras').innerHTML = [
+        figure(base('enemy', { withShield: true }), 'Escudo del jefe activo'),
+        figure(base('ally', { chargeAt: 0.4, hit: true }), 'Golpe: destello de 0,08 s y temblor'),
+        figure(base('enemy', { hit: true }), 'Golpe a la guarida'),
+      ].join('')
+
+      const battleHeight = 182 * (470 / 350)
+      document.getElementById('lane').innerHTML =
+        baseSvgDocument(base('ally', { chargeAt: 0.7 }), Math.round((battleHeight * 310) / 470), Math.round(battleHeight)) +
+        baseSvgDocument(base('enemy', { hp: 0.8 }), Math.round((battleHeight * 310) / 470), Math.round(battleHeight))
+
+      document.getElementById('gray').innerHTML = [
+        figure(base('ally', { chargeAt: 0.4 }), 'Aliada', 180),
+        figure(base('enemy'), 'Enemiga', 180),
+      ].join('')
+
+      document.getElementById('night').innerHTML = [
+        figure(base('ally', { chargeAt: 1 }), 'Aliada', 260, 'night'),
+        figure(base('enemy', { hp: 0.2 }), 'Enemiga dañada', 260, 'night'),
+      ].join('')
+    </script>
+  </body>
+</html>

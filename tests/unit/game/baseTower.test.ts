@@ -1,9 +1,15 @@
 import { Graphics } from 'pixi.js'
 import { describe, expect, it } from 'vitest'
 import {
-  computeBaseTowerLayout,
-  drawBaseTowerShield,
-  drawBaseTowerTurret,
+  BASE_CANVAS_TO_WORLD,
+  BASE_TOWER_HEIGHT,
+  BASE_TOWER_WIDTH,
+  domePoints,
+  drawBaseHpBar,
+  drawCannonCharge,
+  drawMuzzleFlash,
+  drawShieldDome,
+  drawSmokePuff,
   getHpBarFillWidth,
   getHpFraction,
 } from '../../../src/game/graphics/baseTower'
@@ -44,30 +50,27 @@ describe('getHpBarFillWidth', () => {
   })
 })
 
-describe('computeBaseTowerLayout', () => {
-  it('es determinista', () => {
-    expect(computeBaseTowerLayout()).toEqual(computeBaseTowerLayout())
-  })
-
-  it('produce dimensiones positivas para todas las piezas', () => {
-    const layout = computeBaseTowerLayout()
-    expect(layout.width).toBeGreaterThan(0)
-    expect(layout.height).toBeGreaterThan(0)
-    expect(layout.towerBody.width).toBeGreaterThan(0)
-    expect(layout.hpBar.width).toBeGreaterThan(0)
-    expect(layout.turretHead.radius).toBeGreaterThan(0)
-  })
-})
-
-// drawBaseTowerBody/drawBaseTowerHpBar no se testean directamente: usan PIXI.FillGradient, que en
-// jsdom (sin el paquete `canvas`) lanza al construir su textura — por eso los dibujos de unidad (specs/042)
-// evitan los degradados y sí se testean directamente.
-describe('drawBaseTowerTurret / drawBaseTowerShield', () => {
-  it('no lanzan para ningún rol', () => {
-    const layout = computeBaseTowerLayout()
+describe('dibujo de la base (specs/056)', () => {
+  it('ninguna parte dinámica lanza, para ningún rol ni carga', () => {
     for (const role of ['ally', 'enemy'] as const) {
-      expect(() => drawBaseTowerTurret(new Graphics(), layout, role)).not.toThrow()
+      for (const fraction of [0, 0.4, 1]) expect(() => drawBaseHpBar(new Graphics(), role, fraction)).not.toThrow()
     }
-    expect(() => drawBaseTowerShield(new Graphics(), layout)).not.toThrow()
+    for (const charge of [0, 0.5, 1]) expect(() => drawCannonCharge(new Graphics(), charge)).not.toThrow()
+    expect(() => drawMuzzleFlash(new Graphics())).not.toThrow()
+    expect(() => drawSmokePuff(new Graphics())).not.toThrow()
+    expect(() => drawShieldDome(new Graphics())).not.toThrow()
+  })
+
+  it('la cúpula del escudo es solo la mitad de arriba, apoyada en el suelo', () => {
+    const points = domePoints(115, 350, 100, 300, 8)
+    const ys = points.filter((_, i) => i % 2 === 1)
+    expect(Math.max(...ys)).toBeCloseTo(350)
+    expect(Math.min(...ys)).toBeCloseTo(50)
+  })
+
+  it('la base mide lo mismo en el mundo que antes de specs/056', () => {
+    expect(BASE_TOWER_WIDTH).toBe(46)
+    expect(BASE_TOWER_HEIGHT).toBe(70)
+    expect(230 * BASE_CANVAS_TO_WORLD).toBe(46)
   })
 })
