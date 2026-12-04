@@ -101,6 +101,14 @@ export interface SettingsRow {
   themeId?: string // specs/046: opcional, sin migración — las filas antiguas no lo tienen
   lobby?: LobbyPreferences // specs/047: opcional, sin migración
   seenScenes?: string[] // specs/048: opcional, sin migración
+  tutorial?: TutorialProgress // specs/058: opcional, sin migración — solo lo traen las partidas creadas desde la 058
+}
+
+/** specs/058 (FR-006). Pasos marcados a mano (los demás se derivan del estado), guía oculta y consejos de batalla vistos. */
+export interface TutorialProgress {
+  done: string[]
+  hidden?: boolean
+  battleTipsSeen?: boolean
 }
 
 export interface TeamFormationRow {
@@ -231,6 +239,8 @@ const DEFAULT_SETTINGS: Omit<SettingsRow, 'id'> = {
   musicVolume: 1,
   sfxVolume: 1,
   language: 'es',
+  // specs/058 (FR-007): las partidas nuevas nacen con la guía; las antiguas no tienen el campo.
+  tutorial: { done: [] },
 }
 
 /**

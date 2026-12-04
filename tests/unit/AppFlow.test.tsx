@@ -82,6 +82,10 @@ describe('Flujo de navegación completo (spec.md US3)', () => {
     fireEvent.click(screen.getByRole('button', { name: '¡Atacar!' }))
 
     // 5. Batalla: HUD superior visible (dinero del jugador vía energía de misión ya gastada, HP de ambas bases) y alineación activa.
+    // specs/058: la primera batalla espera en pausa con los consejos.
+    expect(useGameStore.getState().paused).toBe(true)
+    fireEvent.click(await screen.findByRole('button', { name: '¡A luchar!' }))
+    expect(useGameStore.getState().paused).toBe(false)
     expect(await screen.findByText(/Base jugador:/)).toBeInTheDocument()
     expect(screen.getByText(/Base enemiga:/)).toBeInTheDocument()
     expect(useGameStore.getState().levelId).toBe('level-seed-demo')

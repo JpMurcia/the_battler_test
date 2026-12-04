@@ -1,5 +1,5 @@
 import { Brush } from 'lucide-react'
-import { useRef, type PointerEvent, type RefObject } from 'react'
+import { useRef, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from '../../i18n/useTranslation'
 
 const SWIPE_MIN_PX = 48
@@ -12,10 +12,12 @@ interface StageControlsProps {
   onPoke: () => void
   onSwipe: (step: 1 | -1) => void
   onCustomize: () => void
+  /** specs/058: guía de primeros pasos, sobre la parte baja del escenario. */
+  children?: ReactNode
 }
 
 /** Zona central: los personajes los pinta la escena de detrás; aquí solo hay controles DOM. */
-export function StageControls({ zoneRef, mode, title, onPoke, onSwipe, onCustomize }: StageControlsProps) {
+export function StageControls({ zoneRef, mode, title, onPoke, onSwipe, onCustomize, children }: StageControlsProps) {
   const { t } = useTranslation()
   const startXRef = useRef<number | null>(null)
 
@@ -42,6 +44,7 @@ export function StageControls({ zoneRef, mode, title, onPoke, onSwipe, onCustomi
       >
         {mode === 'hero' && title && <button className="lobby-zone__poke" onClick={onPoke} aria-label={`${t('lobby.greet')} ${title}`} />}
       </div>
+      {children}
       <div className="lobby-glass lobby-plate">
         <strong>{title ?? t('lobby.noHeroes')}</strong>
         <button className="lobby-icon-button" onClick={onCustomize} aria-label={t('lobby.customize')} title={t('lobby.customize')}>

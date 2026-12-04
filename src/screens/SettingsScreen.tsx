@@ -1,9 +1,11 @@
-import { Check, Languages, Music, Volume2 } from 'lucide-react'
+import { Check, Languages, Music, RotateCcw, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { audio } from '../audio/audioEngine'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
 import { InstallSection } from '../pwa/InstallSection'
+import { BackupSection } from '../save/BackupSection'
+import { RESTARTED_TUTORIAL } from '../tutorial/firstSteps'
 import { resolveTheme, THEMES } from '../theme/presets'
 import { useTheme } from '../theme/useTheme'
 import { useMetaStore } from '../state/useMetaStore'
@@ -48,6 +50,14 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
 
   const handleBack = () => {
     onNavigate('MainMenu')
+  }
+
+  // specs/058 (US3): se guarda ya y también en la `draft`, para que «Aplicar» no lo deshaga.
+  const [guideRestarted, setGuideRestarted] = useState(false)
+  const restartGuide = () => {
+    updateSettings({ tutorial: RESTARTED_TUTORIAL })
+    setDraft((current) => ({ ...current, tutorial: RESTARTED_TUTORIAL }))
+    setGuideRestarted(true)
   }
 
   return (
@@ -101,6 +111,21 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
           </select>
         </div>
         <InstallSection />
+        <BackupSection onLoaded={handleBack} />
+        <fieldset className="box save-section">
+          <legend>{t('guide.heading')}</legend>
+          <p>{t('guide.restartHint')}</p>
+          <div className="save-section__row">
+            <button type="button" className="btn" onClick={restartGuide}>
+              <RotateCcw size={16} aria-hidden="true" /> {t('guide.restart')}
+            </button>
+          </div>
+          {guideRestarted && (
+            <p role="status" className="save-section__notice save-section__notice--ok">
+              {t('guide.restarted')}
+            </p>
+          )}
+        </fieldset>
       </div>
       <div className="sheet__foot">
         <button className="btn" onClick={handleBack}>

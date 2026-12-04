@@ -31,6 +31,8 @@ beforeEach(() => {
     specialCannon: { rechargeRemaining: 0, rechargeDurationSeconds: 20, areaRadius: 40, damage: 50 },
   })
   useMetaStore.setState({
+    // specs/058: los consejos de la primera batalla ya vistos (tienen su propio bloque abajo).
+    settings: { musicVolume: 1, sfxVolume: 1, language: 'es', tutorial: { done: [], battleTipsSeen: true } },
     ownedCats: {
       'basic-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' },
       'tank-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base' },
@@ -383,5 +385,31 @@ describe('BattleScreen — efecto de la Cabeza de Cañón en el HUD (specs/041-c
     render(<BattleScreen onNavigate={noop} />)
 
     expect(screen.getByRole('button', { name: /cañón/i })).toBeDisabled()
+  })
+})
+
+describe('BattleScreen — consejos de la primera batalla (specs/058)', () => {
+  it('una partida nueva ve los consejos con la batalla en pausa; «¡A luchar!» la reanuda y no vuelven', () => {
+    useMetaStore.setState({ settings: { musicVolume: 1, sfxVolume: 1, language: 'es', tutorial: { done: [] } }, completedLevelIds: [] })
+
+    const { unmount } = render(<BattleScreen onNavigate={noop} />)
+
+    expect(screen.getByRole('dialog', { name: 'Cómo se juega' })).toBeInTheDocument()
+    expect(useGameStore.getState().paused).toBe(true)
+    expect(screen.queryByRole('dialog', { name: 'Pausa' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '¡A luchar!' }))
+    expect(useGameStore.getState().paused).toBe(false)
+    expect(useMetaStore.getState().settings.tutorial?.battleTipsSeen).toBe(true)
+
+    unmount()
+    render(<BattleScreen onNavigate={noop} />)
+    expect(screen.queryByRole('dialog', { name: 'Cómo se juega' })).toBeNull()
+  })
+
+  it('una partida anterior a la 058 con etapas ganadas no los ve', () => {
+    useMetaStore.setState({ settings: { musicVolume: 1, sfxVolume: 1, language: 'es' }, completedLevelIds: ['level-1'] })
+    render(<BattleScreen onNavigate={noop} />)
+    expect(screen.queryByRole('dialog', { name: 'Cómo se juega' })).toBeNull()
   })
 })

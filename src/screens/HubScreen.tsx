@@ -33,6 +33,9 @@ import { TeamScreen } from './TeamScreen'
 import { TreasureMenuScreen } from './TreasureMenuScreen'
 import { UpgradeScreen } from './UpgradeScreen'
 import { useTranslation } from '../i18n/useTranslation'
+import { isNewPlayer, markStep } from '../tutorial/firstSteps'
+import { FirstStepsCard } from '../tutorial/FirstStepsCard'
+import { useMetaStore } from '../state/useMetaStore'
 import type { PanelId, Screen } from '../types/screen'
 
 interface HubScreenProps {
@@ -79,7 +82,17 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
   const stepTo = (step: 1 | -1) => saveLobby({ regionId: stepSaga(sagas, lobby.regionId, step) })
 
   const [openPanels, setOpenPanels] = useState<OpenPanel[]>([])
-  const open = (id: PanelId, opts?: Omit<OpenPanel, 'id'>) => setOpenPanels((stack) => [...stack, { id, ...opts }])
+  const open = (id: PanelId, opts?: Omit<OpenPanel, 'id'>) => {
+    // specs/058 (FR-006): abrir la Cápsula cumple su paso de la guía (solo en partidas que llevan la guía, FR-007).
+    if (id === 'Gacha') {
+      const { settings, completedLevelIds, updateSettings } = useMetaStore.getState()
+      const { tutorial } = settings
+      if (isNewPlayer({ tutorial, completedLevelCount: completedLevelIds.length }) && !tutorial?.done.includes('capsule')) {
+        updateSettings({ tutorial: markStep(tutorial, 'capsule') })
+      }
+    }
+    setOpenPanels((stack) => [...stack, { id, ...opts }])
+  }
   const close = () => setOpenPanels((stack) => stack.slice(0, -1))
   const active = openPanels[openPanels.length - 1]
 
@@ -169,7 +182,9 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
           }}
           onSwipe={stepTo}
           onCustomize={() => open('LobbySettings')}
-        />
+        >
+          {!active && <FirstStepsCard onGo={(step) => (step === 'win' ? onNavigate('LevelSelect') : open(step === 'upgrade' ? 'Upgrade' : 'Gacha'))} />}
+        </StageControls>
         <FormationDrawer onOpen={open} />
         <div className="lobby-foot">
           <Dock onOpen={open} />

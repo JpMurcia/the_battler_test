@@ -14,7 +14,16 @@ const LOOK: Record<string, { icon: UiIconName; tile: string; panel?: PanelId }> 
   'news-cat-combos': { icon: 'prep', tile: 'sky', panel: 'Equip' },
   'news-gacha': { icon: 'capsule', tile: 'lilac', panel: 'Gacha' },
   'news-mapa-etapas': { icon: 'flag', tile: 'straw' },
-  'news-reskin-cyber-modern': { icon: 'photo', tile: 'water' },
+  // specs/058
+  'news-celular': { icon: 'key', tile: 'sky', panel: 'Settings' },
+  'news-torres': { icon: 'cannon', tile: 'peach' },
+  'news-sonido': { icon: 'bell', tile: 'straw', panel: 'Settings' },
+  'news-idiomas': { icon: 'book', tile: 'water', panel: 'Settings' },
+  'news-progresion': { icon: 'up', tile: 'sky', panel: 'Upgrade' },
+  'news-personajes': { icon: 'photo', tile: 'peach', panel: 'Library' },
+  'news-galeria': { icon: 'heroes', tile: 'lilac', panel: 'Library' },
+  'news-lobby': { icon: 'crown', tile: 'straw', panel: 'LobbySettings' },
+  'news-batalla-viva': { icon: 'swords', tile: 'water' },
 }
 const SORTED = [...NEWS_ENTRIES].sort((a, b) => (a.date < b.date ? 1 : -1))
 

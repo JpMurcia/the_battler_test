@@ -120,8 +120,62 @@ const CONTENT: Record<string, Other> = {
   'Núcleo Original': ['Original Core', '初始核心', 'Noyau originel'],
   'Especialistas de Control': ['Control Specialists', '控制专家', 'Spécialistes du contrôle'],
   // Buzón
+  // specs/058: novedades de noviembre y diciembre
+  'En tu celular, con copia de seguridad': ['On your phone, with backups', '装进手机，还能备份', 'Sur ton téléphone, avec sauvegarde'],
+  'Instálalo como app y juega sin conexión. En Configuración puedes guardar una copia de tu partida y cargarla en otro dispositivo.': [
+    'Install it as an app and play offline. In Settings you can save a backup of your progress and load it on another device.',
+    '可以安装为应用并离线游玩。在设置中可以保存进度备份，并在其他设备上载入。',
+    'Installe-le comme une appli et joue hors connexion. Dans Configuration, tu peux enregistrer une copie de ta partie et la charger sur un autre appareil.',
+  ],
+  'Torres de batalla': ['Battle towers', '战斗塔楼', 'Tours de combat'],
+  'La atalaya felina y la guarida enemiga se agrietan, humean y tiemblan con cada golpe. El cañón muestra su carga.': [
+    'The cat watchtower and the enemy lair crack, smoke and shake with every hit. The cannon shows its charge.',
+    '猫咪瞭望塔和敌方巢穴受到攻击时会开裂、冒烟、震动。大炮会显示充能进度。',
+    'La tour des chats et le repaire ennemi se fissurent, fument et tremblent à chaque coup. Le canon montre sa charge.',
+  ],
+  'Música y efectos': ['Music and sound effects', '音乐与音效', 'Musique et effets sonores'],
+  'Una melodía para el lobby, otra para la batalla y efectos para cada golpe, cápsula y botón. Ajusta el volumen en Configuración.': [
+    'One tune for the lobby, another for battle, and effects for every hit, capsule and button. Adjust the volume in Settings.',
+    '大厅和战斗各有一首配乐，每次攻击、扭蛋和按钮都有音效。可在设置中调节音量。',
+    'Une mélodie pour le salon, une autre pour le combat et des effets pour chaque coup, capsule et bouton. Règle le volume dans Configuration.',
+  ],
+  'Juega en cuatro idiomas': ['Play in four languages', '支持四种语言', 'Joue en quatre langues'],
+  'Español, inglés, chino y francés: botones, gatos, enemigos, etapas y misiones. El botón Atrás del celular ya cierra ventanas.': [
+    'Spanish, English, Chinese and French: buttons, cats, enemies, stages and missions. Your phone’s Back button now closes windows.',
+    '西班牙语、英语、中文和法语：按钮、猫咪、敌人、关卡和任务全部翻译。手机的返回键现在可以关闭窗口。',
+    'Espagnol, anglais, chinois et français : boutons, chats, ennemis, étapes et missions. Le bouton Retour du téléphone ferme désormais les fenêtres.',
+  ],
+  'Progresión reajustada': ['Rebalanced progression', '成长重新平衡', 'Progression rééquilibrée'],
+  'El nivel mejora vida y daño, el tope sube a 30 tras el Capítulo 1 y se abren los talentos. Las 48 etapas se reajustaron.': [
+    'Level now raises health and damage, the cap rises to 30 after Chapter 1 and talents unlock. All 48 stages were retuned.',
+    '等级会提升生命和伤害，通关第1章后等级上限升至30并开放天赋。全部48个关卡已重新调整。',
+    'Le niveau augmente la vie et les dégâts, le plafond passe à 30 après le chapitre 1 et les talents se débloquent. Les 48 étapes ont été réajustées.',
+  ],
+  '65 personajes dibujados a mano': ['65 hand-drawn characters', '65个手绘角色', '65 personnages dessinés à la main'],
+  'Cada gato y cada enemigo tiene dibujo propio, animado por piezas, y cada forma se nota a simple vista.': [
+    'Every cat and enemy has its own drawing, animated piece by piece, and every form is easy to tell apart.',
+    '每只猫和每个敌人都有专属造型，按部件制作动画，每种形态一眼就能认出。',
+    'Chaque chat et chaque ennemi a son propre dessin, animé pièce par pièce, et chaque forme se reconnaît d’un coup d’œil.',
+  ],
+  'Galería de personajes': ['Character gallery', '角色图鉴', 'Galerie des personnages'],
+  'Consulta a tus aliados y enemigos con su ficha animada, sus formas, sus relatos y escenas que se desbloquean al subir de nivel.': [
+    'Browse your allies and enemies with animated profiles, forms, stories and scenes that unlock as they level up.',
+    '查看盟友和敌人的动态档案、形态、故事，以及随等级提升解锁的场景。',
+    'Consulte tes alliés et tes ennemis avec leur fiche animée, leurs formes, leurs récits et des scènes qui se débloquent en montant de niveau.',
+  ],
+  'Nuevo lobby y tres temas': ['New lobby and three themes', '全新大厅与三种主题', 'Nouveau salon et trois thèmes'],
+  'Un lobby con escena animada que puedes personalizar y tres estilos visuales para elegir en Configuración.': [
+    'A lobby with an animated scene you can customise, and three visual styles to choose from in Settings.',
+    '大厅带有可自定义的动态场景，并可在设置中选择三种视觉风格。',
+    'Un salon avec une scène animée personnalisable et trois styles visuels à choisir dans Configuration.',
+  ],
+  'Batallas más vivas': ['Livelier battles', '更生动的战斗', 'Des combats plus vivants'],
+  'Los gatos reaccionan a los golpes, caen con estilo, aparecen con un salto y retroceden al ser empujados. Todo se ve bien en cualquier pantalla.': [
+    'Cats react to hits, fall with style, pop in with a jump and stagger back when knocked. Everything scales to any screen.',
+    '猫咪会对攻击做出反应、帅气倒下、跳跃登场，被击退时会后仰。任何屏幕都能完美显示。',
+    'Les chats réagissent aux coups, tombent avec style, apparaissent d’un bond et reculent quand on les repousse. Tout s’adapte à chaque écran.',
+  ],
   'Mapa de Etapas Visual': ['Visual Stage Map', '可视化关卡地图', 'Carte des étapes illustrée'],
-  'Reskin Cyber-Modern': ['New look', '全新外观', 'Nouveau style'],
   'Lleva la combinación exacta de gatos a la batalla y activa bonificaciones pasivas de equipo.': [
     'Bring the exact combination of cats into battle to activate passive team bonuses.',
     '带上指定的猫咪组合出战，即可激活被动队伍加成。',
@@ -136,11 +190,6 @@ const CONTENT: Record<string, Other> = {
     'Level select is now a map you can explore, with a node per stage and a detail panel.',
     '关卡选择现在是可浏览的地图，每个关卡一个节点，并附有详情面板。',
     'La sélection de niveau est maintenant une carte à parcourir, avec un nœud par étape et un panneau de détail.',
-  ],
-  'Nueva identidad visual en las 12 pantallas del juego y en la escena de batalla, con sprites reales.': [
-    'A new look for every screen and the battle, with original hand-built characters.',
-    '所有画面与战斗都换上了新外观，角色均为原创绘制。',
-    'Un nouveau style pour tous les écrans et le combat, avec des personnages originaux.',
   ],
 }
 

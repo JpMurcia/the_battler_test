@@ -352,6 +352,39 @@ export type TranslationKey =
   | 'team.remove'
   | 'team.pick'
   | 'settings.sound'
+  | 'save.heading'
+  | 'save.hint'
+  | 'save.export'
+  | 'save.import'
+  | 'save.exported'
+  | 'save.exportFailed'
+  | 'save.confirmTitle'
+  | 'save.confirmBody'
+  | 'save.confirm'
+  | 'save.error.notSave'
+  | 'save.error.newer'
+  | 'save.error.damaged'
+  | 'save.error.failed'
+  | 'guide.heading'
+  | 'guide.step.win'
+  | 'guide.step.winHint'
+  | 'guide.step.upgrade'
+  | 'guide.step.upgradeHint'
+  | 'guide.step.capsule'
+  | 'guide.step.capsuleHint'
+  | 'guide.go'
+  | 'guide.hide'
+  | 'guide.finished'
+  | 'guide.close'
+  | 'guide.restart'
+  | 'guide.restartHint'
+  | 'guide.restarted'
+  | 'tips.heading'
+  | 'tips.deploy'
+  | 'tips.energy'
+  | 'tips.cannon'
+  | 'tips.goal'
+  | 'tips.start'
   | 'base.cannonPower'
   | 'base.cannonRange'
   | 'base.cannonCharge'
@@ -769,6 +802,39 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'team.remove': { es: 'Quitar', en: 'Remove', zh: '移除', fr: 'Retirer' },
   'team.pick': { es: 'Elige hasta 10 gatos', en: 'Choose up to 10 cats', zh: '最多选择10只猫', fr: 'Choisissez jusqu’à 10 chats' },
   'settings.sound': { es: 'Sonido', en: 'Sound', zh: '声音', fr: 'Son' },
+  'save.heading': { es: 'Partida', en: 'Save data', zh: '存档', fr: 'Partie' },
+  'save.hint': { es: 'Tu partida solo vive en este navegador. Guarda una copia para no perderla o para pasarla a otro dispositivo.', en: 'Your progress lives only in this browser. Save a backup so you never lose it, or to move it to another device.', zh: '你的进度只保存在这个浏览器里。保存一份备份，避免丢失，也可以转移到其他设备。', fr: 'Ta partie n’existe que dans ce navigateur. Enregistre une copie pour ne pas la perdre ou la passer sur un autre appareil.' },
+  'save.export': { es: 'Guardar copia', en: 'Save a backup', zh: '保存备份', fr: 'Enregistrer une copie' },
+  'save.import': { es: 'Cargar copia', en: 'Load a backup', zh: '载入备份', fr: 'Charger une copie' },
+  'save.exported': { es: 'Copia guardada. Búscala en Descargas.', en: 'Backup saved. Look for it in Downloads.', zh: '备份已保存，请在“下载”中查看。', fr: 'Copie enregistrée. Cherche-la dans Téléchargements.' },
+  'save.exportFailed': { es: 'No se pudo guardar la copia.', en: 'The backup could not be saved.', zh: '无法保存备份。', fr: 'Impossible d’enregistrer la copie.' },
+  'save.confirmTitle': { es: '¿Cargar esta copia?', en: 'Load this backup?', zh: '载入这份备份？', fr: 'Charger cette copie ?' },
+  'save.confirmBody': { es: 'Copia del {date}. Sustituirá tu partida actual y no se puede deshacer.', en: 'Backup from {date}. It will replace your current progress and cannot be undone.', zh: '备份日期：{date}。它将替换你当前的进度，且无法撤销。', fr: 'Copie du {date}. Elle remplacera ta partie actuelle et c’est irréversible.' },
+  'save.confirm': { es: 'Cargar y sustituir', en: 'Load and replace', zh: '载入并替换', fr: 'Charger et remplacer' },
+  'save.error.notSave': { es: 'Ese archivo no es una copia de este juego.', en: 'That file is not a backup of this game.', zh: '该文件不是本游戏的备份。', fr: 'Ce fichier n’est pas une copie de ce jeu.' },
+  'save.error.newer': { es: 'Esa copia es de una versión más nueva del juego. Actualiza el juego primero.', en: 'That backup comes from a newer version of the game. Update the game first.', zh: '该备份来自更新版本的游戏，请先更新游戏。', fr: 'Cette copie vient d’une version plus récente du jeu. Mets d’abord le jeu à jour.' },
+  'save.error.damaged': { es: 'La copia está dañada y no se puede cargar.', en: 'The backup is damaged and cannot be loaded.', zh: '备份已损坏，无法载入。', fr: 'La copie est endommagée et ne peut pas être chargée.' },
+  'save.error.failed': { es: 'No se pudo cargar la copia. Tu partida no ha cambiado.', en: 'The backup could not be loaded. Your progress has not changed.', zh: '无法载入备份，你的进度没有改变。', fr: 'Impossible de charger la copie. Ta partie n’a pas changé.' },
+  'guide.heading': { es: 'Primeros pasos', en: 'First steps', zh: '新手指引', fr: 'Premiers pas' },
+  'guide.step.win': { es: 'Gana tu primera etapa', en: 'Win your first stage', zh: '赢下第一关', fr: 'Gagne ta première étape' },
+  'guide.step.winHint': { es: 'Pulsa ¡BATALLA! y ataca la primera etapa del mapa.', en: 'Press BATTLE! and attack the first stage on the map.', zh: '点击“战斗！”，进攻地图上的第一关。', fr: 'Appuie sur COMBAT ! et attaque la première étape de la carte.' },
+  'guide.step.upgrade': { es: 'Mejora un gato', en: 'Upgrade a cat', zh: '升级一只猫', fr: 'Améliore un chat' },
+  'guide.step.upgradeHint': { es: 'Usa el dinero ganado para subir de nivel a un gato.', en: 'Spend your winnings to level up a cat.', zh: '用赢得的金币给一只猫升级。', fr: 'Utilise tes gains pour faire monter un chat de niveau.' },
+  'guide.step.capsule': { es: 'Abre la {capsule}', en: 'Open the {capsule}', zh: '打开{capsule}', fr: 'Ouvre la {capsule}' },
+  'guide.step.capsuleHint': { es: 'Ahí salen gatos nuevos para tu equipo.', en: 'That is where new cats for your team come from.', zh: '在这里可以获得新的猫咪队员。', fr: 'C’est là que tu obtiens de nouveaux chats.' },
+  'guide.go': { es: 'Ir', en: 'Go', zh: '前往', fr: 'Y aller' },
+  'guide.hide': { es: 'Ocultar guía', en: 'Hide guide', zh: '隐藏指引', fr: 'Masquer le guide' },
+  'guide.finished': { es: '¡Listo! Ya conoces lo básico.', en: 'All set! You know the basics.', zh: '完成！你已掌握基础。', fr: 'C’est fait ! Tu connais les bases.' },
+  'guide.close': { es: 'Entendido', en: 'Got it', zh: '知道了', fr: 'Compris' },
+  'guide.restart': { es: 'Repetir la guía', en: 'Replay the guide', zh: '重新查看指引', fr: 'Revoir le guide' },
+  'guide.restartHint': { es: 'La guía del lobby y los consejos de batalla volverán a salir.', en: 'The lobby guide and battle tips will show again.', zh: '大厅指引和战斗提示将再次显示。', fr: 'Le guide du salon et les conseils de combat réapparaîtront.' },
+  'guide.restarted': { es: 'Hecho: la guía volverá a salir.', en: 'Done: the guide will show again.', zh: '好的：指引会再次显示。', fr: 'C’est fait : le guide réapparaîtra.' },
+  'tips.heading': { es: 'Cómo se juega', en: 'How to play', zh: '玩法', fr: 'Comment jouer' },
+  'tips.deploy': { es: 'Toca la ficha de un gato para enviarlo al combate. Cada gato cuesta energía.', en: 'Tap a cat’s card to send it into battle. Each cat costs energy.', zh: '点击猫咪卡片让它出战。每只猫都要消耗能量。', fr: 'Touche la carte d’un chat pour l’envoyer au combat. Chaque chat coûte de l’énergie.' },
+  'tips.energy': { es: 'La energía se llena sola con el tiempo: no la gastes toda al principio.', en: 'Energy refills on its own over time: don’t spend it all at once.', zh: '能量会随时间自动恢复：别一开始就全部用完。', fr: 'L’énergie se recharge toute seule : ne la dépense pas d’un coup.' },
+  'tips.cannon': { es: 'Cuando el cañón esté cargado, tócalo para barrer a los enemigos cercanos.', en: 'When the cannon is charged, tap it to blast nearby enemies.', zh: '大炮充能完成后，点击它清扫附近的敌人。', fr: 'Quand le canon est chargé, touche-le pour balayer les ennemis proches.' },
+  'tips.goal': { es: 'Derriba la base enemiga antes de que caiga la tuya.', en: 'Bring down the enemy base before yours falls.', zh: '在你的基地被攻破之前，摧毁敌方基地。', fr: 'Détruis la base ennemie avant que la tienne ne tombe.' },
+  'tips.start': { es: '¡A luchar!', en: 'Let’s fight!', zh: '开战！', fr: 'Au combat !' },
   'base.cannonPower': { es: 'Daño del cañón', en: 'Cannon damage', zh: '大炮伤害', fr: 'Dégâts du canon' },
   'base.cannonRange': { es: 'Alcance del cañón', en: 'Cannon range', zh: '大炮射程', fr: 'Portée du canon' },
   'base.cannonCharge': { es: 'Segundos de recarga', en: 'Recharge seconds', zh: '装填秒数', fr: 'Secondes de recharge' },

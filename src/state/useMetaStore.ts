@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db, ensureDefaultProfile, type GachaStorageRow, type LobbyPreferences } from '../db'
+import { db, ensureDefaultProfile, type GachaStorageRow, type LobbyPreferences, type TutorialProgress } from '../db'
 import { BASE_UPGRADES, getAccountingMultiplier, getBaseUpgradeCost, getEnergyCapBonus, type BaseUpgradeId } from '../data/baseUpgrades'
 import { BATTLE_ITEMS, MAX_BATTLE_ITEMS_PER_BATTLE } from '../data/battleItems'
 import { MISSIONS, getDateKey, type MissionMetric } from '../data/missions'
@@ -64,6 +64,8 @@ interface MetaSettings {
   lobby?: LobbyPreferences
   /** specs/048: escenas de personaje ya abiertas. */
   seenScenes?: string[]
+  /** specs/058: progreso de la guía de primeros pasos. */
+  tutorial?: TutorialProgress
 }
 
 interface MissionEnergyState {

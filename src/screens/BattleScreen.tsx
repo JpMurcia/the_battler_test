@@ -1,5 +1,5 @@
 import { useBackHandler } from '../navigation/backStack'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BattleStage } from '../game/BattleStage'
 import { grantVictory } from '../state/battleRewards'
 import { useGameStore } from '../state/useGameStore'
@@ -8,6 +8,8 @@ import type { Screen } from '../types/screen'
 import { DeployBar } from './battle/DeployBar'
 import { CannonControl, EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, SpeedControls } from './battle/HudReadouts'
 import { PausePanel } from './battle/PausePanel'
+import { BattleTips } from '../tutorial/BattleTips'
+import { shouldShowBattleTips } from '../tutorial/firstSteps'
 import './lobby/lobby.css'
 import './heroes/heroes.css'
 import './shared/overlays.css'
@@ -48,8 +50,28 @@ function usePauseWhenHidden() {
   }, [])
 }
 
+/** specs/058 (US3). La primera batalla espera en pausa mientras se leen los consejos. */
+function useBattleTips() {
+  const [open, setOpen] = useState(() => {
+    const { settings, completedLevelIds, ownedCats } = useMetaStore.getState()
+    const highestCatLevel = Object.values(ownedCats).reduce((max, cat) => Math.max(max, cat.level), 0)
+    return shouldShowBattleTips({ tutorial: settings.tutorial, completedLevelCount: completedLevelIds.length, highestCatLevel })
+  })
+  useEffect(() => {
+    if (open) useGameStore.getState().setPaused(true)
+  }, [open])
+  const close = () => {
+    const { settings, updateSettings } = useMetaStore.getState()
+    updateSettings({ tutorial: { ...(settings.tutorial ?? { done: [] }), battleTipsSeen: true } })
+    setOpen(false)
+    useGameStore.getState().setPaused(false)
+  }
+  return { open, close }
+}
+
 export function BattleScreen({ onNavigate }: BattleScreenProps) {
-  const showPause = useGameStore((state) => state.paused && state.status === 'InProgress')
+  const tips = useBattleTips()
+  const showPause = useGameStore((state) => state.paused && state.status === 'InProgress') && !tips.open
   usePauseWhenHidden()
   // specs/054 (FR-002): Atrás pausa; con la pausa abierta, la cierra su propia ventana.
   useBackHandler(() => {
@@ -77,6 +99,7 @@ export function BattleScreen({ onNavigate }: BattleScreenProps) {
       </div>
       <DeployBar />
       {showPause && <PausePanel onLeave={leave} />}
+      {tips.open && <BattleTips onClose={tips.close} />}
       <BattleOutcomeWatcher onNavigate={onNavigate} />
     </div>
   )
