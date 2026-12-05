@@ -20,7 +20,7 @@ beforeEach(() => {
 describe('entrada a etapas (specs/049 FR-014, FR-026)', () => {
   it('distingue bloqueada, sin energía (con espera) y libre', () => {
     expect(getEntryBlock(second.id, 0, energy(100), 0)).toEqual({ kind: 'locked', previousName: first.name })
-    const cost = getMissionEnergyCost(first.id)
+    const cost = getMissionEnergyCost(first.id, 0) // misma hora que getEntryBlock (specs/062)
     expect(getEntryBlock(first.id, 0, energy(cost - 5, 0.5), 0)).toEqual({ kind: 'energy', missing: 5, waitSeconds: 10 })
     expect(getEntryBlock(first.id, 0, energy(cost), 0)).toBeNull()
   })

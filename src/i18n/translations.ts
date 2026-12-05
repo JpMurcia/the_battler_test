@@ -345,6 +345,7 @@ export type TranslationKey =
   | 'event.title'
   | 'event.none'
   | 'event.soon'
+  | 'event.energy'
   | 'event.starts'
   | 'prep.items'
   | 'prep.upgradeHint'
@@ -801,6 +802,7 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'event.map': { es: 'Ir al mapa', en: 'Go to the map', zh: '前往地图', fr: 'Aller à la carte' },
   'event.title': { es: 'Eventos', en: 'Events', zh: '活动', fr: 'Événements' },
   'event.none': { es: 'No hay eventos activos ahora.', en: 'No active events right now.', zh: '当前没有活动。', fr: 'Aucun événement en cours.' },
+  'event.energy': { es: 'Entrar a una etapa cuesta la mitad de energía.', en: 'Entering a stage costs half the energy.', zh: '进入关卡只需一半能量。', fr: "Entrer dans une étape coûte moitié moins d'énergie." },
   'event.soon': { es: 'Próximamente', en: 'Coming up', zh: '即将开始', fr: 'Bientôt' },
   'event.starts': { es: 'Empieza en', en: 'Starts in', zh: '距离开始', fr: 'Commence dans' },
   'prep.items': { es: 'Objetos de batalla', en: 'Battle items', zh: '战斗道具', fr: 'Objets de bataille' },

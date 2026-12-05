@@ -50,8 +50,9 @@ describe('specs/061 — calendario de eventos', () => {
     }
   })
 
-  it('las dos etapas mensuales nunca coinciden', () => {
-    for (let d = 1; d <= 31; d += 1) expect(EVENT_BANNERS.filter((banner) => isEventActive(banner, at(2027, 1, d))).length).toBeLessThanOrEqual(1)
+  it('las etapas mensuales nunca coinciden', () => {
+    const monthly = EVENT_BANNERS.filter((banner) => banner.recurrence?.some((rule) => rule.kind === 'monthly'))
+    for (let d = 1; d <= 31; d += 1) expect(monthly.filter((banner) => isEventActive(banner, at(2027, 1, d))).length).toBeLessThanOrEqual(1)
   })
 
   it('en el aniversario un fin de semana paga ×3, no ×6', () => {

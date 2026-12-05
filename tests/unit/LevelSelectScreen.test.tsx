@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EventBanner } from '../../src/data/events'
 import type { Level } from '../../src/data/levels'
 
+// specs/062: la Jornada de Energía (miércoles) rebaja los costes; aquí se prueban los costes base sin depender del día.
+vi.mock('../../src/data/energySale', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../src/data/energySale')>()), ENERGY_SALES: [] }))
+
 // specs/014-banner-evento-especial: valores mutables/compartidos con los mocks de abajo — vi.mock se hoistea
 // por encima de imports/variables normales, así que vi.hoisted es la única vía soportada para exponerlos.
 const { mockEventBanners, mockTreasureFestivals, MOCK_LEVELS } = vi.hoisted(() => ({

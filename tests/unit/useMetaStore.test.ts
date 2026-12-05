@@ -5,6 +5,9 @@ import { db } from '../../src/db'
 import { useMetaStore } from '../../src/state/useMetaStore'
 import type { ClassificationType, EffectType } from '../../src/engine/types'
 
+// specs/062: la Jornada de Energía (miércoles) rebaja los costes; aquí se prueban los costes base sin depender del día.
+vi.mock('../../src/data/energySale', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../src/data/energySale')>()), ENERGY_SALES: [] }))
+
 // specs/010-evolucion-de-gatos: gato de prueba con `evolutions` declarado, añadido al catálogo
 // real vía importOriginal — el catálogo de producción (CATS[0..3]) no declara evoluciones
 // (spec.md Assumptions), así que el mecanismo se prueba con un fixture dedicado.

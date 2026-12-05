@@ -98,6 +98,16 @@ describe('lobby: recursos e indicaciones', () => {
     expect(screen.queryByRole('button', { name: new RegExp(banner.name) })).not.toBeInTheDocument()
   })
 
+  it('specs/062: un miércoles la Jornada de Energía sale en el lobby y en Eventos', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 9, 12)) // miércoles
+    render(<HubScreen onNavigate={vi.fn()} />)
+    const sale = button(/Jornada de Energía/)
+    expect(sale).toHaveTextContent('12 h 0 min')
+    fireEvent.click(sale)
+    expect(screen.getByText('Entrar a una etapa cuesta la mitad de energía.')).toBeInTheDocument()
+  })
+
   it('la promoción rota, se detiene con el foco y abre la Cápsula', () => {
     vi.useFakeTimers()
     render(<HubScreen onNavigate={vi.fn()} />)

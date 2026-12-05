@@ -1,6 +1,7 @@
 import { tn } from '../../i18n/content'
 import { useEffect, useState, useRef } from 'react'
 import { getActiveWindow } from '../../data/calendar'
+import { ENERGY_SALES, getActiveEnergySale } from '../../data/energySale'
 import { EVENT_BANNERS, isEventActive } from '../../data/events'
 import { GACHA_BANNERS } from '../../data/gacha'
 import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs } from '../../data/gamatoto'
@@ -33,6 +34,8 @@ function EventButtons({ onOpen }: QuickRailProps) {
     return { id: banner.id, name: tn(banner.name), remainingMs: slot ? slot.endMs - now : 0 }
   })
   if (festival) events.push({ id: festival.id, name: tn(festival.name), remainingMs: getFestivalTimeRemainingMs(festival, now) })
+  const sale = getActiveEnergySale(ENERGY_SALES, now)
+  if (sale) events.push({ id: sale.id, name: tn(sale.name), remainingMs: (getActiveWindow(sale, now)?.endMs ?? now) - now })
 
   return events.map((event) => (
     <button key={event.id} className="lobby-glass lobby-rail__button" onClick={() => onOpen('Event')}>

@@ -17,7 +17,7 @@ export function getEntryBlock(levelId: string, highestUnlocked: number, energy: 
     const index = LEVELS.findIndex((level) => level.id === levelId)
     if (index > highestUnlocked) return { kind: 'locked', previousName: LEVELS[index - 1]?.name ?? '' }
   }
-  const missing = getMissionEnergyCost(levelId) - energy.current
+  const missing = getMissionEnergyCost(levelId, nowMs) - energy.current
   if (missing <= 0) return null
   return { kind: 'energy', missing: Math.ceil(missing), waitSeconds: energy.regenPerSecond > 0 ? missing / energy.regenPerSecond : null }
 }

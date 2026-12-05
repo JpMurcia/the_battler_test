@@ -1,5 +1,6 @@
 import { tn } from '../i18n/content'
 import { getActiveWindow, getNextWindow } from '../data/calendar'
+import { ENERGY_SALES, getActiveEnergySale } from '../data/energySale'
 import { EVENT_BANNERS, isEventActive } from '../data/events'
 import { getActiveTreasureFestival, getFestivalTimeRemainingMs, TREASURE_FESTIVALS } from '../data/treasureFestival'
 import { useTranslation } from '../i18n/useTranslation'
@@ -15,17 +16,19 @@ export function EventPanel({ onMap }: { onMap: () => void }) {
   const { t } = useTranslation()
   const now = useNow()
   const festival = getActiveTreasureFestival(TREASURE_FESTIVALS, now)
+  const sale = getActiveEnergySale(ENERGY_SALES, now)
   const events = EVENT_BANNERS.filter((banner) => isEventActive(banner, now)).map((banner) => {
     const slot = getActiveWindow(banner, now)
     return { id: banner.id, name: tn(banner.name), body: t('event.stage'), remainingMs: slot ? slot.endMs - now : 0, icon: 'swords' as const }
   })
   const all = [
     ...(festival ? [{ id: festival.id, name: tn(festival.name), body: `${t('event.x')} ${festival.currencyMultiplier}.`, remainingMs: getFestivalTimeRemainingMs(festival, now), icon: 'festival' as const }] : []),
+    ...(sale ? [{ id: sale.id, name: tn(sale.name), body: t('event.energy'), remainingMs: (getActiveWindow(sale, now)?.endMs ?? now) - now, icon: 'hour' as const }] : []),
     ...events,
   ]
   // specs/061 (US2): cada evento o festival que no está activo, con lo que falta para que empiece.
   const activeIds = new Set(all.map((event) => event.id))
-  const upcoming = [...TREASURE_FESTIVALS, ...EVENT_BANNERS]
+  const upcoming = [...TREASURE_FESTIVALS, ...ENERGY_SALES, ...EVENT_BANNERS]
     .filter((entry) => !activeIds.has(entry.id) && !getActiveWindow(entry, now))
     .flatMap((entry) => {
       const next = getNextWindow(entry, now)
