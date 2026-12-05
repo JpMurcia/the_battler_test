@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { currentDbName } from '../players/playerRegistry'
 import type { BaseUpgradeId } from '../data/baseUpgrades'
 import { CATS, type RarityType } from '../data/cats'
 import { computeMissionEnergyMax } from '../data/missionEnergy'
@@ -16,6 +17,8 @@ export interface PlayerProfileRow {
   gachaCurrency?: number
   /** specs/024-sistema-gacha (FR-009). Ausente en filas viejas = 0 al leer (sin migración). */
   npCurrency?: number
+  /** specs/065 (FR-002). Códigos ya canjeados por este jugador. Ausente = ninguno (sin migración). */
+  redeemedCodeIds?: string[]
 }
 
 export interface OwnedCatRow {
@@ -179,8 +182,9 @@ class BattleCatsDB extends Dexie {
   gamatoto!: Table<GamatotoRow, number>
   ototoCorps!: Table<OtotoCorpsRow, number>
 
-  constructor() {
-    super('BattleCatsDB')
+  /** specs/065 (FR-001): cada jugador del dispositivo tiene su base; el primero, `BattleCatsDB`. */
+  constructor(name = currentDbName()) {
+    super(name)
     this.version(1).stores({
       playerProfile: 'id',
       ownedCats: 'catId',

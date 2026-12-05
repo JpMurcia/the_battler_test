@@ -5,6 +5,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
 import { InstallSection } from '../pwa/InstallSection'
 import { BackupSection } from '../save/BackupSection'
+import { RedeemCodeSection } from './players/RedeemCodeSection'
 import { RESTARTED_TUTORIAL } from '../tutorial/firstSteps'
 import { resolveTheme, THEMES } from '../theme/presets'
 import { useTheme } from '../theme/useTheme'
@@ -111,6 +112,7 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
           </select>
         </div>
         <InstallSection />
+        <RedeemCodeSection />
         <BackupSection onLoaded={handleBack} />
         <fieldset className="box save-section">
           <legend>{t('guide.heading')}</legend>

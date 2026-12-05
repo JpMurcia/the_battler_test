@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { SEED_UNITS } from '../../src/data/seedData'
 import { db } from '../../src/db'
+import { createPlayer } from '../../src/players/playerRegistry'
 import { BattleScreen } from '../../src/screens/BattleScreen'
 import { ResultScreen } from '../../src/screens/ResultScreen'
 import { useGameStore } from '../../src/state/useGameStore'
@@ -31,6 +32,9 @@ async function seedDatabase() {
 }
 
 beforeEach(async () => {
+  // specs/065: la portada pide crear jugador la primera vez; aquí ya existe.
+  localStorage.clear()
+  createPlayer('Tester', 'basic-cat')
   await seedDatabase()
   useMetaStore.setState({ isHydrated: false })
   useGameStore.getState().reset()

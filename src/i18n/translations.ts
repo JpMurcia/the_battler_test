@@ -121,6 +121,37 @@ export type TranslationKey =
   | 'role.MultiHit'
   | 'role.Critical'
   | 'role.wall'
+  | 'player.create.title'
+  | 'player.create.hint'
+  | 'player.create.saveHint'
+  | 'player.name'
+  | 'player.namePlaceholder'
+  | 'player.nameRule'
+  | 'player.avatar'
+  | 'player.start'
+  | 'player.local'
+  | 'player.full'
+  | 'player.pick.title'
+  | 'player.pick.hint'
+  | 'player.now'
+  | 'player.new'
+  | 'player.close'
+  | 'player.switch'
+  | 'player.switchShort'
+  | 'player.hello'
+  | 'player.rename'
+  | 'player.renameSave'
+  | 'player.renameCancel'
+  | 'code.heading'
+  | 'code.hint'
+  | 'code.label'
+  | 'code.redeem'
+  | 'code.done'
+  | 'code.invalid'
+  | 'code.used'
+  | 'code.expired'
+  | 'code.failed'
+  | 'code.count'
   | 'title.play'
   | 'title.continue'
   | 'menu.heading'
@@ -591,6 +622,37 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'role.MultiHit': { es: 'Golpes en cadena', en: 'Chain striker', zh: '连击手', fr: 'Frappes en chaîne' },
   'role.Critical': { es: 'Crítico', en: 'Critical striker', zh: '暴击手', fr: 'Critique' },
   'role.wall': { es: 'Muro', en: 'Wall', zh: '肉盾', fr: 'Rempart' },
+  'player.create.title': { es: '¡Bienvenido, recluta!', en: 'Welcome, recruit!', zh: '欢迎你，新兵！', fr: 'Bienvenue, recrue !' },
+  'player.create.hint': { es: 'Elige cómo te llamarán tus gatos.', en: 'Choose what your cats will call you.', zh: '选择猫咪们对你的称呼。', fr: "Choisis comment tes chats t'appelleront." },
+  'player.create.saveHint': { es: 'Ponle nombre a tu partida: tu progreso se queda contigo.', en: 'Name your save: your progress stays with you.', zh: '为你的存档命名：进度会保留。', fr: 'Nomme ta partie : ta progression est conservée.' },
+  'player.name': { es: 'Nombre de jugador', en: 'Player name', zh: '玩家名称', fr: 'Nom du joueur' },
+  'player.namePlaceholder': { es: 'Escribe tu nombre', en: 'Type your name', zh: '输入你的名字', fr: 'Écris ton nom' },
+  'player.nameRule': { es: 'De 2 a 16 letras. Lo puedes cambiar luego en el Perfil.', en: '2 to 16 letters. You can change it later in your Profile.', zh: '2到16个字符，之后可在个人资料中修改。', fr: 'De 2 à 16 lettres. Modifiable ensuite dans le Profil.' },
+  'player.avatar': { es: 'Avatar', en: 'Avatar', zh: '头像', fr: 'Avatar' },
+  'player.start': { es: 'Empezar', en: 'Start', zh: '开始', fr: 'Commencer' },
+  'player.local': { es: 'Se guarda en este dispositivo · sin internet', en: 'Saved on this device · no internet', zh: '保存在本设备 · 无需联网', fr: 'Enregistré sur cet appareil · sans internet' },
+  'player.full': { es: 'Ya hay 4 jugadores en este dispositivo.', en: 'This device already has 4 players.', zh: '本设备已有4名玩家。', fr: 'Cet appareil a déjà 4 joueurs.' },
+  'player.pick.title': { es: '¿Quién juega?', en: "Who's playing?", zh: '谁来玩？', fr: 'Qui joue ?' },
+  'player.pick.hint': { es: 'Cada jugador tiene su propia partida en este dispositivo.', en: 'Each player has their own save on this device.', zh: '每位玩家在本设备上都有自己的存档。', fr: 'Chaque joueur a sa propre partie sur cet appareil.' },
+  'player.now': { es: 'Ahora', en: 'Now', zh: '当前', fr: 'Actuel' },
+  'player.new': { es: 'Nuevo jugador', en: 'New player', zh: '新玩家', fr: 'Nouveau joueur' },
+  'player.close': { es: 'Cerrar', en: 'Close', zh: '关闭', fr: 'Fermer' },
+  'player.switch': { es: 'Cambiar de jugador', en: 'Switch player', zh: '切换玩家', fr: 'Changer de joueur' },
+  'player.switchShort': { es: 'Cambiar', en: 'Switch', zh: '切换', fr: 'Changer' },
+  'player.hello': { es: 'Hola de nuevo', en: 'Welcome back', zh: '欢迎回来', fr: 'Bon retour' },
+  'player.rename': { es: 'Cambiar nombre', en: 'Change name', zh: '修改名称', fr: 'Changer de nom' },
+  'player.renameSave': { es: 'Guardar nombre', en: 'Save name', zh: '保存名称', fr: 'Enregistrer le nom' },
+  'player.renameCancel': { es: 'Cancelar', en: 'Cancel', zh: '取消', fr: 'Annuler' },
+  'code.heading': { es: 'Canjear código', en: 'Redeem code', zh: '兑换码', fr: 'Utiliser un code' },
+  'code.hint': { es: 'Escribe un código de regalo. Cada código se canjea una vez por jugador.', en: 'Enter a gift code. Each code can be redeemed once per player.', zh: '输入礼品码。每位玩家每个码只能兑换一次。', fr: "Saisis un code cadeau. Chaque code s'utilise une fois par joueur." },
+  'code.label': { es: 'Código', en: 'Code', zh: '兑换码', fr: 'Code' },
+  'code.redeem': { es: 'Canjear', en: 'Redeem', zh: '兑换', fr: 'Utiliser' },
+  'code.done': { es: '¡Código canjeado! Ya está en tu cuenta.', en: "Code redeemed! It's in your account.", zh: '兑换成功！已发放到你的账户。', fr: "Code utilisé ! C'est sur ton compte." },
+  'code.invalid': { es: 'Código no válido. Revisa que esté bien escrito.', en: 'Invalid code. Check the spelling.', zh: '无效的兑换码，请检查拼写。', fr: "Code invalide. Vérifie l'orthographe." },
+  'code.used': { es: 'Ya canjeaste este código. Cada jugador puede usarlo una vez.', en: 'You already redeemed this code. Each player can use it once.', zh: '你已兑换过此码，每位玩家只能使用一次。', fr: 'Tu as déjà utilisé ce code. Une fois par joueur.' },
+  'code.expired': { es: 'Este código caducó. Estate atento a las Noticias para el próximo.', en: 'This code has expired. Watch the News for the next one.', zh: '此码已过期，请关注新闻获取下一个。', fr: 'Ce code a expiré. Surveille les Actualités pour le prochain.' },
+  'code.failed': { es: 'No se pudo canjear. Inténtalo de nuevo.', en: "Couldn't redeem. Try again.", zh: '兑换失败，请重试。', fr: 'Échec. Réessaie.' },
+  'code.count': { es: 'Códigos canjeados', en: 'Codes redeemed', zh: '已兑换', fr: 'Codes utilisés' },
   'title.play': { es: 'Jugar', en: 'Play', zh: '开始', fr: 'Jouer' },
   'title.continue': { es: 'Continuar', en: 'Continue', zh: '继续', fr: 'Continuer' },
   'menu.heading': { es: 'Menú Principal', en: 'Main Menu', zh: '主菜单', fr: 'Menu Principal' },

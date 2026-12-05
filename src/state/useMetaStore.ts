@@ -31,6 +31,7 @@ import { upgradeCapOf, upgradeCost } from '../data/unitLevels'
 import { TREASURE_SETS } from '../data/treasureSets'
 import { USER_RANK_THRESHOLDS } from '../data/userRankThresholds'
 import { getMissionEnergyCost } from '../data/missionEnergyCost'
+import { checkCode, type CodeCheck } from '../data/redeemCodes'
 import { computeMissionEnergyMax, computeRecoveredEnergy, computeRegenPerSecond } from '../data/missionEnergy'
 import { getCompletedCombos } from '../data/catCombos'
 import type { TreasureSetPassiveBonus } from '../data/treasureSets'
@@ -112,6 +113,8 @@ interface MetaState {
   npCurrency: number
   /** specs/024-sistema-gacha (FR-005). Cápsulas de gacha sin activar, pendientes en el Almacén. */
   gachaStorage: GachaStorageRow[]
+  /** specs/065 (FR-002). Códigos de regalo ya canjeados por este jugador. */
+  redeemedCodeIds: string[]
   /** specs/026-navegacion-hub-mockup (FR-009). Monótono — un id de NewsEntry leído nunca vuelve a "no leído". */
   readNewsIds: string[]
   /** specs/031-mejoras-de-base. Nivel actual por mejora de cuenta — ausente = 0 al leer. */
@@ -192,6 +195,8 @@ interface MetaState {
   rollGachaSingle: (bannerId: string) => Promise<GachaRollResult | null>
   /** specs/024-sistema-gacha (FR-002/FR-004). `null` = saldo insuficiente, sin efecto. Async — mismo motivo que rollGachaSingle. */
   rollGachaMulti: (bannerId: string) => Promise<GachaRollResult[] | null>
+  /** specs/065 (US3). Comprueba el código y, si vale, da sus premios y lo marca canjeado; todo se guarda al momento. */
+  redeemCode: (code: string, nowMs?: number) => Promise<CodeCheck>
   /** specs/024-sistema-gacha (FR-006/FR-007). Nuevo → addOwnedCat; ya poseído → +1 plusLevel. */
   activateCapsule: (storageRowId: number) => Promise<void>
   /** specs/024-sistema-gacha (FR-008). Retira la cápsula, suma a `currency` (alias de "XP", research.md Decisión 1). */
@@ -253,6 +258,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
   gachaCurrency: 0,
   npCurrency: 0,
   gachaStorage: [],
+  redeemedCodeIds: [],
   readNewsIds: [],
   baseUpgrades: {} as Partial<Record<BaseUpgradeId, number>>,
   missionProgress: {} as Partial<Record<MissionMetric, number>>,
@@ -363,6 +369,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
       claimedRankThresholds: userRankRow?.claimedThresholds ?? [],
       gachaCurrency: profile?.gachaCurrency ?? 0,
       npCurrency: profile?.npCurrency ?? 0,
+      redeemedCodeIds: profile?.redeemedCodeIds ?? [],
       gachaStorage,
       readNewsIds: newsReadRow?.readIds ?? [],
       baseUpgrades,
@@ -904,6 +911,27 @@ export const useMetaStore = create<MetaState>((set, get) => ({
 
     set({ gachaCurrency, gachaStorage: [...get().gachaStorage, { id, catId: result.catId, rarity: result.rarity }] })
     void db.playerProfile.update(1, { gachaCurrency })
+    return result
+  },
+
+  redeemCode: async (code, nowMs = Date.now()) => {
+    const result = await checkCode(code, get().redeemedCodeIds, nowMs)
+    if (result.status !== 'ok') return result
+    // Volver a mirar tras el `await`: dos toques seguidos no canjean dos veces.
+    if (get().redeemedCodeIds.includes(result.code.id)) return { status: 'used' }
+    const { rewards, id } = result.code
+    const state = get()
+    const currency = state.currency + (rewards.currency ?? 0)
+    const npCurrency = state.npCurrency + (rewards.np ?? 0)
+    const gachaCurrency = state.gachaCurrency + (rewards.gachaCurrency ?? 0)
+    const redeemedCodeIds = [...state.redeemedCodeIds, id]
+    const battleItemInventory = { ...state.battleItemInventory }
+    for (const [itemId, count] of Object.entries(rewards.items ?? {})) battleItemInventory[itemId] = (battleItemInventory[itemId] ?? 0) + count
+    set({ currency, npCurrency, gachaCurrency, redeemedCodeIds, battleItemInventory })
+    await db.transaction('rw', db.playerProfile, db.battleItems, async () => {
+      await db.playerProfile.update(1, { currency, npCurrency, gachaCurrency, redeemedCodeIds })
+      if (rewards.items) await db.battleItems.put({ id: 1, counts: battleItemInventory })
+    })
     return result
   },
 

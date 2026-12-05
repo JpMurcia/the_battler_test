@@ -5,6 +5,8 @@ import { LEVELS } from '../data/levels'
 import { useTranslation } from '../i18n/useTranslation'
 import { characterLevelOf, useMetaStore } from '../state/useMetaStore'
 import { getRankProgress } from './lobby/rankProgress'
+import { PlayerNameEditor } from './players/PlayerNameEditor'
+import { RedeemCodeSection } from './players/RedeemCodeSection'
 import { UiIcon, type UiIconName } from './lobby/UiIcon'
 import { useLobby } from './lobby/useLobby'
 import { RankPath } from './shared/RankPath'
@@ -46,6 +48,7 @@ export function PlayerProfilePanel({ onOpenSettings, onCustomize }: PlayerProfil
         <section className="profile">
           <span className="profile__portrait">{lobby.heroCatId && <UnitPortrait catId={lobby.heroCatId} role="ally" />}</span>
           <div className="profile__info">
+            <PlayerNameEditor />
             <p className="profile__rank">
               <UiIcon name="medal" size={40} />
               <b>{t('rank.label')} {rank}</b>
@@ -76,6 +79,7 @@ export function PlayerProfilePanel({ onOpenSettings, onCustomize }: PlayerProfil
           ))}
         </dl>
         <RankPath />
+        <RedeemCodeSection />
         {teamIds.length > 0 && (
           <section className="box">
             <header>

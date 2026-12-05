@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — Inicio de sesión y canje de códigos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{--ui-surface-glass:rgba(15,24,42,.82);--ui-surface-elevated:#1d2c49;--ui-border-subtle:rgba(255,224,150,.28);--ui-border-accent:#e2bd67;--ui-text-primary:#fbf6e8;--ui-text-secondary:#c3cde0;--ui-text-faint:#8d98ad;--ui-cta-grad:linear-gradient(180deg,#ffe9a3,#f5d061 42%,#d98a1c);--ui-cta-text:#3b2004;--ui-accent-info:#8fc4ff;--ui-accent-success:#7fd08a;--ui-accent-danger:#ff8a7a;--ui-accent-gold:#f5d061;--ui-accent-special:#c79bff;--ui-radius:6px;--ui-font-display:Cinzel,Georgia,serif;--ui-font-body:"Plus Jakarta Sans",system-ui,sans-serif;--ui-line:#1c1730}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1729;color:var(--ui-text-primary);font:500 14px/1.45 var(--ui-font-body)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ui-accent-info);outline-offset:2px}
+.page{max-width:1340px;margin:0 auto;padding:24px 20px 64px}
+.page>h1{font:800 30px/1.1 var(--ui-font-display);margin:0 0 6px}
+.lead{color:var(--ui-text-secondary);max-width:900px;margin:0 0 14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 20px}
+.seg{display:inline-flex;border:1px solid var(--ui-border-subtle);border-radius:var(--ui-radius);overflow:hidden;background:var(--ui-surface-elevated)}
+.seg button{padding:0 14px;min-height:40px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ui-cta-grad);color:var(--ui-cta-text)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-bottom:24px}
+.cap{color:var(--ui-text-secondary);font-size:13px;margin:8px 0 0}
+.device{position:relative;border:10px solid #04070d;border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden;background:#000;flex:none}
+.device.land{width:864px;height:410px}
+.device.port{width:410px;height:864px}
+.screen{position:absolute;inset:0;overflow:hidden}
+
+/* escena de portada */
+.scene{position:absolute;inset:0;background:linear-gradient(180deg,#203a6b 0%,#2d5a8e 55%,#78b6d9 100%)}
+.scene .hill{position:absolute;left:-10%;right:-10%;bottom:-36%;height:62%;border-radius:50%;background:#5aa36b;border-top:4px solid var(--ui-line)}
+.scene .hill.b{bottom:-44%;left:30%;right:-30%;background:#4a8f5b}
+.scene .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7}
+.scene .cat{position:absolute;bottom:14%}
+.emblem{position:absolute;left:0;right:0;text-align:center;font:800 34px/1 var(--ui-font-display);text-shadow:0 3px 0 var(--ui-line),0 0 18px rgba(245,208,97,.4);margin:0}
+.emblem small{display:block;font:600 13px/1.6 var(--ui-font-body);text-shadow:none;color:var(--ui-text-secondary)}
+.land .emblem{top:18px}.port .emblem{top:64px;font-size:30px}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:4}
+.icb{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle)}
+
+/* tarjetas y paneles */
+.card{position:absolute;z-index:3;padding:16px;border-radius:calc(var(--ui-radius) + 4px);background:var(--ui-surface-glass);border:1px solid var(--ui-border-accent);backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.card h2{font:800 20px/1.15 var(--ui-font-display);margin:0 0 4px}
+.card p.sub{margin:0 0 12px;color:var(--ui-text-secondary);font-size:13px}
+.land .card{left:50%;transform:translateX(-50%);top:78px;width:520px}
+.port .card{left:14px;right:14px;top:150px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-text-secondary)}
+.input{height:44px;padding:0 12px;border-radius:var(--ui-radius);border:1px solid var(--ui-border-subtle);background:rgba(4,9,20,.6);font-weight:700;font-size:16px}
+.input:focus{outline:none;border-color:var(--ui-accent-info);box-shadow:0 0 0 3px rgba(143,196,255,.25)}
+.hint{font-size:12px;color:var(--ui-text-faint)}
+.avatars{display:flex;gap:8px;flex-wrap:wrap}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#2a3d63;border:3px solid var(--ui-line);position:relative}
+.av[aria-pressed=true]{border-color:var(--ui-accent-gold);box-shadow:0 0 0 3px rgba(245,208,97,.35)}
+.av[aria-pressed=true]::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--ui-accent-gold);color:var(--ui-cta-text);font-weight:800;font-size:12px;display:grid;place-items:center;border:2px solid var(--ui-line)}
+.cta{min-height:48px;padding:0 28px;background:var(--ui-cta-grad);color:var(--ui-cta-text);font:800 17px/1 var(--ui-font-display);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cta[disabled]{filter:grayscale(1) brightness(.7);cursor:not-allowed}
+.btn{min-height:40px;padding:0 14px;border-radius:var(--ui-radius);background:var(--ui-surface-elevated);border:1px solid var(--ui-border-subtle);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--ui-accent-danger);border-color:rgba(255,138,122,.4)}
+.foot{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.local{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ui-text-secondary)}
+
+/* portada con sesión */
+.who{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:calc(var(--ui-radius) + 4px);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle);backdrop-filter:blur(10px)}
+.land .who{left:12px;bottom:14px}
+.port .who{left:10px;right:10px;top:10px;padding-right:10px}
+.who b{display:block;font:800 16px/1.1 var(--ui-font-display)}
+.who span{font-size:12px;color:var(--ui-text-secondary)}
+.who .btn{margin-left:auto;min-height:34px;font-size:12px}
+.play{position:absolute;z-index:3;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.land .play{bottom:16px;left:auto;right:22px;transform:none}.port .play{bottom:44px}
+.play .cta{min-width:220px;font-size:20px;min-height:54px}
+.play small{font-size:12px;color:var(--ui-text-secondary);text-shadow:0 1px 2px #000}
+
+/* selector de jugador */
+.list{display:grid;gap:8px;margin-bottom:12px}
+.land .list{grid-template-columns:1fr 1fr}
+.pl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--ui-radius);background:rgba(4,9,20,.45);border:1px solid var(--ui-border-subtle);text-align:left;width:100%}
+.pl:hover{border-color:var(--ui-border-accent)}
+.pl.me{border-color:var(--ui-border-accent);background:rgba(245,208,97,.12)}
+.pl .av{width:44px;height:44px;flex:none}
+.pl b{display:block;font-weight:800}
+.pl span{font-size:12px;color:var(--ui-text-secondary)}
+.pl.add{justify-content:center;border-style:dashed;color:var(--ui-text-secondary);min-height:62px;font-weight:700}
+.pl .tag{margin-left:auto;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--ui-accent-gold);color:var(--ui-cta-text)}
+
+/* canje */
+.scrim{position:absolute;inset:0;z-index:2;background:rgba(3,7,16,.55)}
+.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;font-size:20px;text-align:center}
+.msg{display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:var(--ui-radius);font-size:13px;margin-bottom:12px}
+.msg.err{background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.45);color:#ffd2cb}
+.msg.ok{background:rgba(127,208,138,.12);border:1px solid rgba(127,208,138,.5);color:#d8f5dc}
+.rewards{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.rw{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:8px 6px;border-radius:var(--ui-radius);background:rgba(4,9,20,.5);border:1px solid var(--ui-border-subtle);animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.rw:nth-child(2){animation-delay:.08s}.rw:nth-child(3){animation-delay:.16s}.rw:nth-child(4){animation-delay:.24s}
+.rw b{font-size:15px}.rw small{font-size:11px;color:var(--ui-text-secondary)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hist{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:12px;color:var(--ui-text-secondary)}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07)}
+.hist code{color:var(--ui-text-primary);letter-spacing:.08em}
+.row2{display:flex;gap:8px}
+.row2 .input{flex:1;min-width:0}
+.land .card.redeem{top:12px;width:500px;padding:12px 16px}
+.land .card.redeem p.sub{margin-bottom:6px}.land .card.redeem .field{margin-bottom:8px}.land .hist{display:none}.land .msg{margin-bottom:8px}
+.port .card.redeem{top:120px}
+.note{background:var(--ui-surface-elevated);border:1px solid var(--ui-border-subtle);border-radius:var(--ui-radius);padding:14px 16px;max-width:1300px;color:var(--ui-text-secondary);font-size:13px}
+.note b{color:var(--ui-text-primary)}
+.note code{color:var(--ui-accent-gold)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Inicio de sesión y canje de códigos</h1>
+  <p class="lead">Perfiles de jugador <b>en este dispositivo</b>: cada jugador tiene nombre, avatar y su propia partida, sin contraseña ni internet (el juego no tiene servidor). Los códigos se canjean desde Ajustes o el Perfil, una vez por jugador. Prueba los códigos <code>GATOS2026</code>, <code>MUNDOFELINO</code> y uno inventado.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Pantalla">
+      <button data-v="create" aria-pressed="true">1 · Crear jugador</button>
+      <button data-v="title" aria-pressed="false">2 · Portada con sesión</button>
+      <button data-v="pick" aria-pressed="false">3 · Cambiar jugador</button>
+      <button data-v="redeem" aria-pressed="false">4 · Canjear código</button>
+    </div>
+  </div>
+  <div class="row">
+    <div><div class="device land"><div class="screen" id="land"></div></div><p class="cap">Horizontal 844×390</p></div>
+    <div><div class="device port"><div class="screen" id="port"></div></div><p class="cap">Vertical 390×844</p></div>
+  </div>
+  <div class="note">
+    <b>Cómo funciona</b> · La primera vez se crea el jugador (nombre de 2 a 16 letras y un avatar entre los gatos que ya tiene). Después la portada saluda al jugador y «Continuar» entra al lobby. «Cambiar» lista los jugadores del dispositivo (hasta 4), cada uno con su partida separada; la partida actual pasa a ser el primer jugador, sin perder nada.
+    <b>Códigos</b> · Se comprueban dentro del juego, se guardan cifrados (no se pueden leer en el código del juego) y algunos caducan. Cada jugador canjea cada código una vez. Premios: Monedas, NP, cápsulas y objetos de batalla. Los mensajes distinguen código no válido, ya canjeado y caducado.
+  </div>
+</div>
+
+<template id="cat">
+  <svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14 -4 L-13 -17 L-5 -11 Q0 -13 5 -11 L13 -17 L14 -4 Q16 12 0 13 Q-16 12 -14 -4Z" fill="var(--c)" stroke="#1c1730" stroke-width="2.4" stroke-linejoin="round"/><circle cx="-5" cy="-1" r="2.2" fill="#1c1730"/><circle cx="5" cy="-1" r="2.2" fill="#1c1730"/><path d="M-2 4 Q0 6 2 4" fill="none" stroke="#1c1730" stroke-width="1.8" stroke-linecap="round"/><path d="M-9 3 H-16 M-9 6 H-15 M9 3 H16 M9 6 H15" stroke="#1c1730" stroke-width="1.2"/></svg>
+</template>
+
+<script>
+const COLORS = ['#fbf6e8', '#f2b25c', '#9aa6b8', '#e98b6d', '#b9d98a', '#c7a4ff']
+const AV_NAMES = ['Gato Básico', 'Gato Tanque', 'Gato Hacha', 'Gato Rana', 'Gato Pez', 'Gato Ovni']
+const PLAYERS = [
+  { name: 'JuanPa', av: 1, rank: 24, last: 'hoy', me: true },
+  { name: 'Sofi', av: 5, rank: 7, last: 'ayer' },
+  { name: 'Abuelo Tito', av: 3, rank: 3, last: 'hace 6 días' },
+]
+const CODES = {
+  GATOS2026: { rewards: [['🪙', '5.000', 'Monedas'], ['💎', '30', 'NP'], ['🎁', '1', 'Cápsula'], ['⚡', '2', 'Turbo']] },
+  MUNDOFELINO: { rewards: [['🪙', '2.000', 'Monedas'], ['🗺️', '3', 'Radar de Tesoro']] },
+  NAVIDAD2025: { expired: true },
+}
+const state = { v: 'create', av: 0, name: '', redeemed: ['BIENVENIDA'], msg: null, input: '' }
+
+const cat = (i, size = 40) => `<svg width="${size}" height="${size}" viewBox="-20 -20 40 40" aria-hidden="true" style="--c:${COLORS[i]}">${document.getElementById('cat').content.querySelector('svg').innerHTML}</svg>`
+const scene = (o) => `<div class="scene">${Array.from({ length: 22 }, (_, i) => `<i class="star" style="left:${(i * 37) % 100}%;top:${(i * 23) % 45}%"></i>`).join('')}<div class="hill"></div><div class="hill b"></div>
+  <span class="cat" style="left:${o === 'land' ? 12 : 8}%">${cat(1, 56)}</span><span class="cat" style="right:${o === 'land' ? 14 : 10}%;bottom:18%">${cat(5, 44)}</span></div>`
+const tools = `<div class="tools"><button class="icb" aria-label="Noticias">✉</button><button class="icb" aria-label="Ajustes" data-go="redeem">⚙</button></div>`
+const emblem = `<h1 class="emblem">Battle Cats Web<small>Defensa felina por carriles</small></h1>`
+const localNote = `<span class="local">📱 Se guarda en este dispositivo · sin internet</span>`
+
+function create(o) {
+  const ok = state.name.trim().length >= 2
+  return `${scene(o)}${tools}${o === 'port' ? emblem : ''}
+  <div class="card" role="dialog" aria-label="Crear jugador">
+    <h2>¡Bienvenido, recluta!</h2>
+    <p class="sub">Elige cómo te llamarán tus gatos.</p>
+    <div class="field"><label for="n-${o}">Nombre de jugador</label>
+      <input id="n-${o}" class="input" maxlength="16" placeholder="Escribe tu nombre" value="${state.name}" data-name>
+      <span class="hint">De 2 a 16 letras. Lo puedes cambiar luego en el Perfil.</span></div>
+    <div class="field"><label>Avatar</label><div class="avatars">${COLORS.map((_, i) => `<button class="av" aria-pressed="${state.av === i}" aria-label="${AV_NAMES[i]}" data-av="${i}">${cat(i)}</button>`).join('')}</div></div>
+    <div class="foot">${localNote}<button class="cta" ${ok ? '' : 'disabled'} data-go="title">▶ Empezar</button></div>
+  </div>`
+}
+
+function title(o) {
+  const name = state.name.trim() || 'JuanPa'
+  return `${scene(o)}${tools}${emblem}
+  <div class="who"><span class="av" style="width:48px;height:48px">${cat(state.av)}</span><div><b>${name}</b><span>Rango 24 · Capítulo 2</span></div><button class="btn" data-go="pick">⇄ Cambiar</button></div>
+  <div class="play"><button class="cta">▶ Continuar</button><small>Hola de nuevo, ${name}</small></div>`
+}
+
+function pick(o) {
+  return `${scene(o)}${tools}${o === 'port' ? emblem : ''}<div class="scrim"></div>
+  <div class="card" role="dialog" aria-label="Elegir jugador">
+    <h2>¿Quién juega?</h2>
+    <p class="sub">Cada jugador tiene su propia partida en este dispositivo.</p>
+    <div class="list">${PLAYERS.map((p) => `<button class="pl ${p.me ? 'me' : ''}" data-go="title"><span class="av">${cat(p.av)}</span><div><b>${p.name}</b><span>Rango ${p.rank} · ${p.last}</span></div>${p.me ? '<span class="tag">Ahora</span>' : ''}</button>`).join('')}
+      <button class="pl add" data-go="create">＋ Nuevo jugador</button></div>
+    <div class="foot">${localNote}<button class="btn ghost" data-go="title">Cerrar</button></div>
+  </div>`
+}
+
+function redeem(o) {
+  const m = state.msg
+  const msg = !m ? '' : m.ok
+    ? `<div class="msg ok" role="status"><span>✅</span><div><b>¡Código canjeado!</b> Ya está en tu cuenta.<div class="rewards">${m.ok.map(([i, n, l]) => `<div class="rw"><span style="font-size:22px">${i}</span><b>+${n}</b><small>${l}</small></div>`).join('')}</div></div></div>`
+    : `<div class="msg err" role="alert"><span>⚠️</span><div>${m.err}</div></div>`
+  return `${scene(o)}${tools}<div class="scrim"></div>
+  <div class="card redeem" role="dialog" aria-label="Canjear código">
+    <h2>🎟️ Canjear código</h2>
+    <p class="sub">Escribe un código de regalo. Cada código se canjea una vez por jugador.</p>
+    <div class="field"><label for="c-${o}">Código</label>
+      <div class="row2"><input id="c-${o}" class="input code" maxlength="16" placeholder="XXXX-XXXX" value="${state.input}" data-code autocomplete="off" spellcheck="false"><button class="cta" data-redeem ${state.input.length < 4 ? 'disabled' : ''}>Canjear</button></div></div>
+    ${msg}
+    <div class="foot"><span class="local">Canjeados por ${state.name.trim() || 'JuanPa'}: ${state.redeemed.length}</span><button class="btn ghost" data-go="title">Cerrar</button></div>
+    <ul class="hist">${state.redeemed.slice(-3).reverse().map((c) => `<li><code>${c}</code><span>Canjeado</span></li>`).join('')}</ul>
+  </div>`
+}
+
+const VIEWS = { create, title, pick, redeem }
+function render() {
+  for (const o of ['land', 'port']) {
+    const el = document.getElementById(o)
+    const focus = document.activeElement?.dataset && (document.activeElement.hasAttribute('data-name') ? 'data-name' : document.activeElement.hasAttribute('data-code') ? 'data-code' : null)
+    const focusIn = document.activeElement?.closest?.('.device')?.classList.contains(o)
+    el.closest('.device').classList.toggle(o, true)
+    el.innerHTML = VIEWS[state.v](o)
+    el.classList.add(o)
+    if (focus && focusIn) { const i = el.querySelector(`[${focus}]`); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === state.v))
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return
+  if (t.dataset.v) { state.v = t.dataset.v; state.msg = null }
+  if (t.dataset.go) { state.v = t.dataset.go; state.msg = null }
+  if (t.dataset.av) state.av = +t.dataset.av
+  if (t.hasAttribute('data-redeem')) {
+    const code = state.input.replace(/[^A-Z0-9]/g, '')
+    const c = CODES[code]
+    state.msg = !c ? { err: '<b>Código no válido.</b> Revisa que esté bien escrito.' }
+      : c.expired ? { err: '<b>Este código caducó.</b> Estate atento a las Noticias para el próximo.' }
+      : state.redeemed.includes(code) ? { err: '<b>Ya canjeaste este código.</b> Cada jugador puede usarlo una vez.' }
+      : (state.redeemed.push(code), { ok: c.rewards })
+    if (state.msg.ok) state.input = ''
+  }
+  render()
+})
+document.addEventListener('input', (e) => {
+  if (e.target.hasAttribute('data-name')) state.name = e.target.value
+  if (e.target.hasAttribute('data-code')) { state.input = e.target.value.toUpperCase(); state.msg = null }
+  render()
+})
+render()
+</script>
+</body>
+</html>

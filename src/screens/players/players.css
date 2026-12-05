@@ -1,0 +1,331 @@
+/* specs/065: jugadores del dispositivo y canje de códigos (mockup docs/design/login-codes-mockup.html). */
+
+.player-card {
+  display: grid;
+  gap: var(--bc-space-5);
+  width: min(520px, 100%);
+}
+
+.player-card h1 {
+  margin: 0;
+}
+
+.player-card__sub {
+  margin: 0;
+  color: var(--ui-text-secondary);
+}
+
+.player-card__error {
+  margin: 0;
+  color: var(--ui-accent-danger);
+  font-weight: var(--bc-weight-bold);
+}
+
+.player-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bc-space-4);
+}
+
+.player-local {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+.player-field {
+  display: grid;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.player-field label,
+.player-field legend {
+  padding: 0;
+  margin-bottom: var(--bc-space-2);
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-field small {
+  color: var(--ui-text-faint);
+  font-size: var(--bc-text-xs);
+}
+
+.player-input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 var(--bc-space-4);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-bold) var(--bc-text-md) var(--ui-font-body);
+}
+
+.player-input:focus-visible {
+  outline: 3px solid var(--ui-accent-info);
+  outline-offset: 1px;
+}
+
+.player-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-3);
+}
+
+.player-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: var(--bc-space-1);
+  overflow: hidden;
+  border: 3px solid var(--ui-line);
+  border-radius: var(--bc-radius-pill);
+  background: var(--ui-surface-elevated);
+  cursor: pointer;
+}
+
+.player-avatar img,
+.player-avatar svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.player-avatar[aria-pressed='true'] {
+  border-color: var(--ui-accent-gold);
+  outline: 3px solid var(--ui-tint-strong);
+}
+
+.player-avatar--small {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  cursor: inherit;
+}
+
+.player-cta.lobby-cta {
+  min-width: 180px;
+}
+
+.player-cta:disabled {
+  filter: grayscale(1) brightness(0.7);
+  cursor: not-allowed;
+}
+
+.player-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--bc-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  width: 100%;
+  min-height: 62px;
+  padding: var(--bc-space-2) var(--bc-space-3);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-row:hover {
+  border-color: var(--ui-border-accent);
+}
+
+.player-row--current {
+  border-color: var(--ui-border-accent);
+  background: var(--ui-tint);
+}
+
+.player-row--add {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--ui-text-secondary);
+  font-weight: var(--bc-weight-bold);
+}
+
+.player-row__text {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.player-row__text b {
+  overflow: hidden;
+  font: var(--bc-weight-bold) var(--bc-text-md)/1.2 var(--ui-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-row__text small {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+.player-row__tag {
+  margin-left: auto;
+  padding: 0 var(--bc-space-2);
+  border-radius: var(--bc-radius-sm);
+  background: var(--ui-accent-gold);
+  color: var(--ui-cta-text);
+  font-size: var(--bc-text-2xs);
+  font-weight: var(--bc-weight-black);
+}
+
+/* portada: jugador actual abajo a la izquierda; en vertical, arriba a lo ancho */
+.player-badge {
+  position: absolute;
+  left: max(var(--bc-space-6), env(safe-area-inset-left));
+  bottom: max(var(--bc-space-6), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  max-width: min(320px, 40vw);
+  padding: var(--bc-space-2) var(--bc-space-3);
+  text-align: left;
+}
+
+.player-badge__switch {
+  margin-left: auto;
+  flex: none;
+}
+
+@media (orientation: portrait) {
+  .player-badge {
+    top: max(var(--bc-space-4), env(safe-area-inset-top));
+    bottom: auto;
+    right: calc(var(--bc-space-6) + 100px);
+    max-width: none;
+  }
+}
+
+@media (max-width: 520px) and (orientation: portrait) {
+  .player-badge__switch span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* nombre en el Perfil */
+.player-name {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  margin: 0;
+}
+
+.player-name b {
+  font: var(--bc-weight-bold) var(--bc-text-lg)/1.2 var(--ui-font-display);
+}
+
+.player-name .player-input {
+  flex: 1;
+  min-height: 36px;
+}
+
+/* canje de códigos */
+.redeem legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+}
+
+.redeem__form {
+  display: flex;
+  gap: var(--bc-space-3);
+}
+
+.redeem__input {
+  flex: 1;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.redeem__msg {
+  margin: 0;
+  padding: var(--bc-space-3);
+  border-radius: var(--ui-radius);
+}
+
+.redeem .redeem__msg--ok {
+  display: grid;
+  gap: var(--bc-space-2);
+  border: var(--ui-border-w) solid var(--ui-accent-success);
+  color: var(--ui-accent-success);
+}
+
+.redeem .redeem__msg--error {
+  border: var(--ui-border-w) solid var(--ui-accent-danger);
+  color: var(--ui-accent-danger);
+  font-weight: var(--bc-weight-bold);
+}
+
+.redeem__rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.redeem__rewards li {
+  display: grid;
+  justify-items: center;
+  min-width: 76px;
+  padding: var(--bc-space-2);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  animation: redeem-pop var(--bc-duration-slow) var(--bc-ease-out) both;
+}
+
+.redeem__rewards small {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-2xs);
+  text-align: center;
+}
+
+.redeem__count {
+  color: var(--ui-text-faint);
+}
+
+@keyframes redeem-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redeem__rewards li {
+    animation: none;
+  }
+}

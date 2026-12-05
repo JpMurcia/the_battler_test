@@ -8,6 +8,7 @@ import { HubScreen } from '../../../src/screens/HubScreen'
 import { drawerMemory } from '../../../src/screens/lobby/drawerMemory'
 import { LevelSelectScreen } from '../../../src/screens/LevelSelectScreen'
 import { LazyStage, StageBoundary } from '../../../src/screens/shared/LazyStage'
+import { createPlayer } from '../../../src/players/playerRegistry'
 import { TitleScreen } from '../../../src/screens/TitleScreen'
 import { useMetaStore } from '../../../src/state/useMetaStore'
 import { DEFAULT_THEME } from '../../../src/theme/presets'
@@ -199,6 +200,9 @@ describe('lobby: escenario y saga', () => {
 
 describe('portada', () => {
   it('muestra emblema, noticias sin leer y Ajustes, y al cerrarlos sigue en la portada', () => {
+    // specs/065: con un jugador ya creado, «Jugar» entra directo al lobby.
+    localStorage.clear()
+    createPlayer('Tester', 'basic-cat')
     const onNavigate = vi.fn()
     render(<TitleScreen onNavigate={onNavigate} />)
     expect(screen.getByRole('heading', { name: 'Battle Cats Web' })).toBeInTheDocument()
