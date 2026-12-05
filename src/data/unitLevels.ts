@@ -19,6 +19,7 @@ export const UPGRADE_CAP_STEPS: readonly { arcId: string; cap: number }[] = [
   { arcId: 'arco-2-imperio-de-los-gatos', cap: 20 },
   { arcId: 'arco-imperio-de-los-gatos-cap1', cap: 30 },
   { arcId: 'arco-imperio-de-los-gatos-cap2', cap: 40 }, // specs/063
+  { arcId: 'arco-imperio-de-los-gatos-cap3', cap: 50 }, // specs/072
 ]
 
 /** El mayor de los escalones otorgados, sin importar el orden en que se completaron los arcos. */

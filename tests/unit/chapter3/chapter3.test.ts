@@ -56,7 +56,7 @@ describe('specs/063 — Capítulo 3: datos', () => {
     expect(upgradeCapOf([CAP1])).toBe(30)
     expect(upgradeCapOf([CAP1, CAP2])).toBe(40)
     expect(nextCapStep([CAP1])).toMatchObject({ cap: 40, arcName: expect.stringContaining('Capítulo 2') })
-    expect(nextCapStep([CAP1, CAP2])).toBeUndefined()
+    expect(nextCapStep([CAP1, CAP2])).toMatchObject({ cap: 50 }) // specs/072
   })
 
   it('ganar el jefe del Capítulo 2 abre la primera etapa del Capítulo 3', () => {

@@ -1,0 +1,386 @@
+/* specs/066: pantalla «Retos» y tarjetas de modo. */
+.challenges {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--bc-space-4);
+  height: 100%;
+  padding: max(var(--bc-space-4), env(safe-area-inset-top)) max(var(--bc-space-6), env(safe-area-inset-right)) max(var(--bc-space-4), env(safe-area-inset-bottom)) max(var(--bc-space-6), env(safe-area-inset-left));
+}
+
+.challenges .page__head {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-4);
+}
+
+.challenges .page__head h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.challenges__tabs {
+  display: flex;
+  gap: var(--bc-space-2);
+  overflow-x: auto;
+  padding-bottom: var(--bc-space-1);
+}
+
+.challenges__tabs .region-tab {
+  flex: none;
+}
+
+.challenges__body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mode-tab {
+  display: grid;
+  gap: var(--bc-space-4);
+  align-content: start;
+}
+
+.mode-tab__lead {
+  margin: 0;
+  color: var(--ui-text-secondary);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--bc-space-4);
+}
+
+.mode-card {
+  display: grid;
+  gap: var(--bc-space-3);
+  align-content: start;
+}
+
+.mode-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bc-space-3);
+}
+
+.mode-card h3 {
+  margin: 0;
+  font: var(--bc-weight-bold) var(--bc-text-lg)/1.2 var(--ui-font-display);
+}
+
+.mode-card__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-1);
+  color: var(--ui-accent-gold);
+  font-weight: var(--bc-weight-bold);
+}
+
+.mode-card__reward,
+.mode-card__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-sm);
+}
+
+.mode-card__hint {
+  color: var(--ui-text-faint);
+}
+
+.mode-card__play {
+  justify-self: start;
+}
+
+.mode-card--done {
+  border-color: var(--ui-accent-success);
+}
+
+.mode-card--current {
+  border-color: var(--ui-border-accent);
+}
+
+.rules-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-list li {
+  padding: var(--bc-space-1) var(--bc-space-2);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--bc-radius-sm);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  font-size: var(--bc-text-xs);
+}
+
+.rules-list--compact li {
+  padding: 0 var(--bc-space-2);
+  font-size: var(--bc-text-2xs);
+}
+
+.mode-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-4);
+  margin: 0;
+}
+
+.mode-stats div {
+  display: grid;
+}
+
+.mode-stats dt {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+.mode-stats dd {
+  margin: 0;
+  font: var(--bc-weight-bold) var(--bc-text-lg)/1.2 var(--ui-font-display);
+}
+
+.mode-ranking {
+  display: grid;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+.mode-ranking li {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-2) var(--bc-space-3);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  counter-increment: rank;
+}
+
+.mode-ranking li::before {
+  content: counter(rank);
+  min-width: 1.5em;
+  color: var(--ui-accent-gold);
+  font-weight: var(--bc-weight-black);
+}
+
+.mode-ranking li b {
+  margin-left: auto;
+}
+
+.mode-ranking .mode-ranking__me {
+  outline: var(--ui-border-w) solid var(--ui-border-accent);
+}
+
+.mode-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+}
+
+.mode-choice button[aria-pressed='true'] {
+  border-color: var(--ui-border-accent);
+  background: var(--ui-tint);
+}
+
+/* resultado: notas del modo */
+.result-notes {
+  display: grid;
+  gap: var(--bc-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ui-text-primary);
+  font-weight: var(--bc-weight-bold);
+}
+
+/* batalla: reglas y tiempo */
+.battle-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bc-space-2);
+  max-width: 60vw;
+}
+
+.battle-timer {
+  color: var(--ui-accent-gold);
+  font-weight: var(--bc-weight-black);
+}
+
+.battle-timer--low {
+  color: var(--ui-accent-danger);
+}
+
+.mode-rows {
+  display: grid;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-2) var(--bc-space-3);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+}
+
+.mode-rows .mode-rows__done {
+  color: var(--ui-text-secondary);
+}
+
+.tower-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+}
+
+.tower-progress .progress-bar {
+  flex: 1;
+}
+
+.mode-tab__title {
+  margin: 0;
+  font: var(--bc-weight-bold) var(--bc-text-lg)/1.2 var(--ui-font-display);
+}
+
+.login-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.login-days li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--bc-space-1);
+  padding: var(--bc-space-2) var(--bc-space-1);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  text-align: center;
+}
+
+.login-days small {
+  font-size: var(--bc-text-2xs);
+}
+
+.login-days .login-days__past {
+  color: var(--ui-text-faint);
+}
+
+.login-days .login-days__today {
+  border-color: var(--ui-accent-gold);
+  background: var(--ui-tint);
+}
+
+.achievement {
+  display: grid;
+  flex: 1;
+  gap: var(--bc-space-1);
+}
+
+.achievement small {
+  color: var(--ui-text-secondary);
+}
+
+.mode-ranking__avatar {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+}
+
+.mode-choice small {
+  color: var(--ui-accent-gold);
+}
+
+.battle-fury {
+  color: var(--ui-accent-danger);
+  font-weight: var(--bc-weight-black);
+}
+
+.blessing-offer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--bc-space-3);
+}
+
+.blessing {
+  display: grid;
+  gap: var(--bc-space-1);
+  justify-items: start;
+  text-align: start;
+}
+
+.blessing small {
+  color: var(--ui-text-secondary);
+}
+
+.puzzle-team {
+  display: flex;
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.puzzle-team li {
+  width: 40px;
+  height: 40px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--bc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__cell {
+  display: grid;
+  justify-items: center;
+  gap: var(--bc-space-1);
+  min-height: 64px;
+  padding: var(--bc-space-2);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-scrim);
+  color: var(--ui-text-primary);
+  text-align: center;
+}
+
+.board__cell small {
+  font-size: var(--bc-text-2xs);
+}
+
+.board__cell--start,
+.board__cell--die {
+  color: var(--ui-accent-gold);
+}
+
+.board__cell--here {
+  border-color: var(--ui-accent-gold);
+  background: var(--ui-tint-strong);
+  outline: var(--ui-border-w) solid var(--ui-accent-gold);
+}

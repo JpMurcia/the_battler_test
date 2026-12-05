@@ -36,7 +36,7 @@ describe('galería (US1)', () => {
 
   it('Enemigos: se abren solo los encontrados, con datos base y sin Mejorar ni coste', () => {
     render(<LibraryPanel initialSide="enemy" />)
-    expect(screen.getAllByRole('img', { name: 'Enemigo no encontrado' })).toHaveLength(23)
+    expect(screen.getAllByRole('img', { name: 'Enemigo no encontrado' })).toHaveLength(33) // specs/075: +10 enemigos
     press(/La Máscara/)
     const sheet = within(screen.getByRole('dialog', { name: 'La Máscara' }))
     expect(sheet.getByTestId('detail-stat-hp')).toHaveTextContent('25000')

@@ -152,6 +152,119 @@ export type TranslationKey =
   | 'code.expired'
   | 'code.failed'
   | 'code.count'
+  | 'rule.heading'
+  | 'rule.rarity'
+  | 'rule.maxCost'
+  | 'rule.maxDeployed'
+  | 'rule.once'
+  | 'rule.noCannon'
+  | 'rule.fragileBase'
+  | 'rule.energy'
+  | 'rule.startFull'
+  | 'rule.timeLimit'
+  | 'rule.enemySpeed'
+  | 'rule.enemyStrength'
+  | 'rule.playerDamage'
+  | 'rule.playerHp'
+  | 'rule.fixedTeam'
+  | 'rule.conveyor'
+  | 'rule.enrage'
+  | 'rule.survival'
+  | 'rule.blocked'
+  | 'mode.title'
+  | 'mode.tab.daily'
+  | 'mode.daily.title'
+  | 'mode.daily.lead'
+  | 'mode.daily.done'
+  | 'mode.daily.next'
+  | 'mode.dailyDone'
+  | 'mode.alreadyDone'
+  | 'mode.reward'
+  | 'mode.unlockHint'
+  | 'mode.play'
+  | 'mode.locked'
+  | 'mode.noEnergy'
+  | 'mode.backToChallenges'
+  | 'mode.timeLeft'
+  | 'mode.tab.stars'
+  | 'mode.star.play'
+  | 'mode.star.new'
+  | 'mode.noReward'
+  | 'mode.stars.lead'
+  | 'mode.stars.total'
+  | 'mode.stars.none'
+  | 'mode.chapter'
+  | 'mode.tab.tower'
+  | 'mode.tower.lead'
+  | 'mode.tower.floor'
+  | 'mode.tower.done'
+  | 'mode.tower.milestones'
+  | 'mode.tower.cleared'
+  | 'mode.tab.rewards'
+  | 'mode.login.title'
+  | 'mode.login.day'
+  | 'mode.login.claimed'
+  | 'mode.claim'
+  | 'mode.ach.title'
+  | 'ach.wins'
+  | 'ach.cats'
+  | 'ach.evolved'
+  | 'ach.treasures'
+  | 'ach.stars'
+  | 'ach.towerFloor'
+  | 'ach.enemiesSeen'
+  | 'mode.tab.arena'
+  | 'mode.tab.survival'
+  | 'mode.arena.lead'
+  | 'mode.arena.week'
+  | 'mode.arena.best'
+  | 'mode.arena.multiplier'
+  | 'mode.arena.risks'
+  | 'mode.arena.score'
+  | 'mode.record'
+  | 'mode.survival.lead'
+  | 'mode.survival.best'
+  | 'mode.survival.time'
+  | 'mode.ranking'
+  | 'mode.ranking.empty'
+  | 'battle.fury'
+  | 'map.bossPhases'
+  | 'map.season.summer'
+  | 'mode.tab.expedition'
+  | 'mode.exp.lead'
+  | 'mode.exp.best'
+  | 'mode.exp.stage'
+  | 'mode.exp.start'
+  | 'mode.exp.choose'
+  | 'mode.exp.blessings'
+  | 'mode.exp.quit'
+  | 'mode.exp.cleared'
+  | 'mode.exp.done'
+  | 'mode.exp.over'
+  | 'blessing.claws'
+  | 'blessing.fur'
+  | 'blessing.catnip'
+  | 'blessing.breakfast'
+  | 'blessing.gunpowder'
+  | 'blessing.walls'
+  | 'blessing.mud'
+  | 'blessing.fear'
+  | 'mode.tab.conveyor'
+  | 'mode.tab.puzzles'
+  | 'mode.tab.board'
+  | 'mode.conveyor.lead'
+  | 'mode.conveyor.cleared'
+  | 'mode.puzzle.lead'
+  | 'mode.puzzle.stars'
+  | 'mode.board.lead'
+  | 'mode.board.lap'
+  | 'mode.board.dice'
+  | 'mode.board.laps'
+  | 'mode.board.start'
+  | 'mode.board.extraDie'
+  | 'mode.board.roll'
+  | 'mode.board.rolled'
+  | 'mode.board.die'
   | 'title.play'
   | 'title.continue'
   | 'menu.heading'
@@ -653,6 +766,119 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'code.expired': { es: 'Este código caducó. Estate atento a las Noticias para el próximo.', en: 'This code has expired. Watch the News for the next one.', zh: '此码已过期，请关注新闻获取下一个。', fr: 'Ce code a expiré. Surveille les Actualités pour le prochain.' },
   'code.failed': { es: 'No se pudo canjear. Inténtalo de nuevo.', en: "Couldn't redeem. Try again.", zh: '兑换失败，请重试。', fr: 'Échec. Réessaie.' },
   'code.count': { es: 'Códigos canjeados', en: 'Codes redeemed', zh: '已兑换', fr: 'Codes utilisés' },
+  'rule.heading': { es: 'Reglas', en: 'Rules', zh: '规则', fr: 'Règles' },
+  'rule.rarity': { es: 'Solo rareza:', en: 'Rarity only:', zh: '仅限稀有度：', fr: 'Rareté seulement :' },
+  'rule.maxCost': { es: 'Coste máximo:', en: 'Max cost:', zh: '最高费用：', fr: 'Coût max :' },
+  'rule.maxDeployed': { es: 'Gatos a la vez:', en: 'Cats at once:', zh: '同时出战：', fr: 'Chats à la fois :' },
+  'rule.once': { es: 'Cada gato, una vez', en: 'Each cat once', zh: '每只猫仅一次', fr: 'Chaque chat une fois' },
+  'rule.noCannon': { es: 'Sin cañón', en: 'No cannon', zh: '禁用大炮', fr: 'Sans canon' },
+  'rule.fragileBase': { es: 'Base frágil', en: 'Fragile base', zh: '脆弱基地', fr: 'Base fragile' },
+  'rule.energy': { es: 'Energía', en: 'Energy', zh: '能量', fr: 'Énergie' },
+  'rule.startFull': { es: 'Empiezas con energía llena', en: 'Start with full energy', zh: '开局能量全满', fr: 'Énergie pleine au départ' },
+  'rule.timeLimit': { es: 'Gana antes de', en: 'Win within', zh: '限时获胜', fr: 'Gagne en moins de' },
+  'rule.enemySpeed': { es: 'Enemigos más rápidos', en: 'Faster enemies', zh: '敌人加速', fr: 'Ennemis plus rapides' },
+  'rule.enemyStrength': { es: 'Enemigos más fuertes', en: 'Stronger enemies', zh: '敌人增强', fr: 'Ennemis plus forts' },
+  'rule.playerDamage': { es: 'Daño de tus gatos', en: "Your cats' damage", zh: '我方伤害', fr: 'Dégâts de tes chats' },
+  'rule.playerHp': { es: 'Vida de tus gatos', en: "Your cats' health", zh: '我方生命', fr: 'Vie de tes chats' },
+  'rule.fixedTeam': { es: 'Equipo fijo', en: 'Fixed team', zh: '固定队伍', fr: 'Équipe imposée' },
+  'rule.conveyor': { es: 'Cinta: los gatos llegan solos', en: 'Conveyor: cats arrive on their own', zh: '传送带：猫咪自动到来', fr: 'Tapis : les chats arrivent seuls' },
+  'rule.enrage': { es: 'El jefe se enfurece', en: 'The boss gets enraged', zh: '首领会狂暴', fr: 'Le boss enrage' },
+  'rule.survival': { es: 'Oleadas sin fin', en: 'Endless waves', zh: '无尽波次', fr: 'Vagues sans fin' },
+  'rule.blocked': { es: 'La regla no lo permite', en: 'Not allowed by the rules', zh: '规则不允许', fr: 'Interdit par les règles' },
+  'mode.title': { es: 'Retos', en: 'Challenges', zh: '挑战', fr: 'Défis' },
+  'mode.tab.daily': { es: 'Reto del día', en: 'Daily challenge', zh: '每日挑战', fr: 'Défi du jour' },
+  'mode.daily.title': { es: 'Reto del día', en: 'Daily challenge', zh: '每日挑战', fr: 'Défi du jour' },
+  'mode.daily.lead': { es: 'Una etapa conocida con dos reglas nuevas cada día.', en: 'A known stage with two new rules every day.', zh: '每天一个熟悉的关卡加两条新规则。', fr: 'Une étape connue avec deux nouvelles règles chaque jour.' },
+  'mode.daily.done': { es: 'Superado hoy', en: 'Cleared today', zh: '今日已完成', fr: "Réussi aujourd'hui" },
+  'mode.daily.next': { es: 'nuevo reto en', en: 'new challenge in', zh: '新挑战倒计时', fr: 'nouveau défi dans' },
+  'mode.dailyDone': { es: '¡Reto del día superado!', en: 'Daily challenge cleared!', zh: '每日挑战完成！', fr: 'Défi du jour réussi !' },
+  'mode.alreadyDone': { es: 'Ya cobraste el premio de hoy', en: "Today's reward already claimed", zh: '今日奖励已领取', fr: 'Récompense du jour déjà reçue' },
+  'mode.reward': { es: 'Premio', en: 'Reward', zh: '奖励', fr: 'Récompense' },
+  'mode.unlockHint': { es: 'Gana 3 etapas de la campaña para desbloquear los retos.', en: 'Win 3 campaign stages to unlock challenges.', zh: '赢得3个战役关卡以解锁挑战。', fr: 'Gagne 3 étapes de campagne pour débloquer les défis.' },
+  'mode.play': { es: 'Jugar', en: 'Play', zh: '开始', fr: 'Jouer' },
+  'mode.locked': { es: 'Bloqueado', en: 'Locked', zh: '未解锁', fr: 'Verrouillé' },
+  'mode.noEnergy': { es: 'Sin energía', en: 'No energy', zh: '能量不足', fr: "Pas d'énergie" },
+  'mode.backToChallenges': { es: 'Volver a Retos', en: 'Back to Challenges', zh: '返回挑战', fr: 'Retour aux défis' },
+  'mode.timeLeft': { es: 'Tiempo', en: 'Time', zh: '时间', fr: 'Temps' },
+  'mode.tab.stars': { es: 'Estrellas', en: 'Stars', zh: '星级', fr: 'Étoiles' },
+  'mode.star.play': { es: 'Jugar con estrellas', en: 'Play stars', zh: '星级挑战', fr: 'Jouer étoiles' },
+  'mode.star.new': { es: '¡Nueva estrella!', en: 'New star!', zh: '获得新星！', fr: 'Nouvelle étoile !' },
+  'mode.noReward': { es: 'Premio ya cobrado', en: 'Reward already claimed', zh: '奖励已领取', fr: 'Récompense déjà reçue' },
+  'mode.stars.lead': { es: 'Vuelve a las etapas ganadas con enemigos más fuertes: ★2 (×1,3) y ★3 (×1,6). Premio la primera vez.', en: 'Replay won stages with stronger enemies: ★2 (×1.3) and ★3 (×1.6). Reward the first time.', zh: '以更强的敌人重玩已通关关卡：★2（×1.3）和★3（×1.6）。首次通关有奖励。', fr: 'Rejoue les étapes gagnées avec des ennemis plus forts : ★2 (×1,3) et ★3 (×1,6). Récompense la première fois.' },
+  'mode.stars.total': { es: 'Estrellas', en: 'Stars', zh: '星数', fr: 'Étoiles' },
+  'mode.stars.none': { es: 'Gana etapas de los capítulos 1 a 4 para jugarlas con estrellas.', en: 'Win stages in chapters 1 to 4 to play them with stars.', zh: '通关第1至4章的关卡即可进行星级挑战。', fr: 'Gagne des étapes des chapitres 1 à 4 pour les jouer en étoiles.' },
+  'mode.chapter': { es: 'Capítulo', en: 'Chapter', zh: '章节', fr: 'Chapitre' },
+  'mode.tab.tower': { es: 'Torre Felina', en: 'Cat Tower', zh: '猫咪塔', fr: 'Tour féline' },
+  'mode.tower.lead': { es: '30 pisos que no gastan energía. Cada piso es más duro; cada 5, un premio grande.', en: '30 floors that cost no energy. Each floor is harder; every 5, a big reward.', zh: '30层，不消耗能量。每层更难；每5层有大奖。', fr: '30 étages sans énergie. Chaque étage est plus dur ; tous les 5, une grosse récompense.' },
+  'mode.tower.floor': { es: 'Piso', en: 'Floor', zh: '第', fr: 'Étage' },
+  'mode.tower.done': { es: '¡Torre completa!', en: 'Tower complete!', zh: '塔已通关！', fr: 'Tour terminée !' },
+  'mode.tower.milestones': { es: 'Premios de la torre', en: 'Tower rewards', zh: '塔奖励', fr: 'Récompenses de la tour' },
+  'mode.tower.cleared': { es: 'Piso superado:', en: 'Floor cleared:', zh: '通关层数：', fr: 'Étage réussi :' },
+  'mode.tab.rewards': { es: 'Premios', en: 'Rewards', zh: '奖励', fr: 'Récompenses' },
+  'mode.login.title': { es: 'Premio por días seguidos', en: 'Daily streak reward', zh: '连续登录奖励', fr: 'Récompense de série' },
+  'mode.login.day': { es: 'Día', en: 'Day', zh: '第', fr: 'Jour' },
+  'mode.login.claimed': { es: 'Cobrado', en: 'Claimed', zh: '已领取', fr: 'Reçu' },
+  'mode.claim': { es: 'Cobrar', en: 'Claim', zh: '领取', fr: 'Récupérer' },
+  'mode.ach.title': { es: 'Logros', en: 'Achievements', zh: '成就', fr: 'Succès' },
+  'ach.wins': { es: 'Etapas ganadas:', en: 'Stages won:', zh: '通关关卡：', fr: 'Étapes gagnées :' },
+  'ach.cats': { es: 'Gatos reunidos:', en: 'Cats collected:', zh: '收集猫咪：', fr: 'Chats réunis :' },
+  'ach.evolved': { es: 'Gatos evolucionados:', en: 'Cats evolved:', zh: '进化猫咪：', fr: 'Chats évolués :' },
+  'ach.treasures': { es: 'Tesoros:', en: 'Treasures:', zh: '宝物：', fr: 'Trésors :' },
+  'ach.stars': { es: 'Estrellas:', en: 'Stars:', zh: '星数：', fr: 'Étoiles :' },
+  'ach.towerFloor': { es: 'Piso de la torre:', en: 'Tower floor:', zh: '塔层：', fr: 'Étage de la tour :' },
+  'ach.enemiesSeen': { es: 'Enemigos vistos:', en: 'Enemies seen:', zh: '见过的敌人：', fr: 'Ennemis vus :' },
+  'mode.tab.arena': { es: 'Arena', en: 'Arena', zh: '竞技场', fr: 'Arène' },
+  'mode.tab.survival': { es: 'Supervivencia', en: 'Survival', zh: '生存', fr: 'Survie' },
+  'mode.arena.lead': { es: 'Una etapa por semana. Elige riesgos: cada uno sube los puntos. También cuentan la vida de tu base y la rapidez.', en: 'One stage per week. Pick risks: each one raises the points. Your base health and speed count too.', zh: '每周一个关卡。选择风险：每个都会提高分数。基地生命和速度也计分。', fr: 'Une étape par semaine. Choisis des risques : chacun augmente les points. La vie de ta base et la rapidité comptent aussi.' },
+  'mode.arena.week': { es: 'Etapa de la semana', en: 'Stage of the week', zh: '本周关卡', fr: 'Étape de la semaine' },
+  'mode.arena.best': { es: 'Tu récord', en: 'Your best', zh: '你的纪录', fr: 'Ton record' },
+  'mode.arena.multiplier': { es: 'Puntos', en: 'Points', zh: '分数倍率', fr: 'Points' },
+  'mode.arena.risks': { es: 'Riesgos', en: 'Risks', zh: '风险', fr: 'Risques' },
+  'mode.arena.score': { es: 'Puntos:', en: 'Points:', zh: '得分：', fr: 'Points :' },
+  'mode.record': { es: '¡Nuevo récord!', en: 'New record!', zh: '新纪录！', fr: 'Nouveau record !' },
+  'mode.survival.lead': { es: 'Oleadas sin fin que se endurecen cada minuto. Cuenta el tiempo que aguantas.', en: 'Endless waves that get harder every minute. What counts is how long you last.', zh: '每分钟变强的无尽波次。坚持越久越好。', fr: 'Des vagues sans fin qui durcissent chaque minute. Seul compte le temps tenu.' },
+  'mode.survival.best': { es: 'Tu récord', en: 'Your best', zh: '你的纪录', fr: 'Ton record' },
+  'mode.survival.time': { es: 'Aguantaste', en: 'You lasted', zh: '坚持时间', fr: 'Tu as tenu' },
+  'mode.ranking': { es: 'Ranking del dispositivo', en: 'Device ranking', zh: '本机排行', fr: "Classement de l'appareil" },
+  'mode.ranking.empty': { es: 'Todavía nadie tiene récord.', en: 'Nobody has a record yet.', zh: '还没有人创造纪录。', fr: "Personne n'a encore de record." },
+  'battle.fury': { es: '¡Furia!', en: 'Fury!', zh: '狂暴！', fr: 'Furie !' },
+  'map.bossPhases': { es: 'Jefe por fases: se enfurece al 50 % y al 25 % de vida.', en: 'Phased boss: enrages at 50% and 25% health.', zh: '阶段首领：生命50%和25%时狂暴。', fr: 'Boss à phases : enrage à 50 % et 25 % de vie.' },
+  'map.season.summer': { es: 'Verano', en: 'Summer', zh: '夏', fr: 'Été' },
+  'mode.tab.expedition': { es: 'Travesía', en: 'Journey', zh: '远征之旅', fr: 'Traversée' },
+  'mode.exp.lead': { es: '8 etapas seguidas. Tras cada victoria eliges 1 de 3 bendiciones que duran todo el viaje. Si pierdes, se acaba.', en: '8 stages in a row. After each win, pick 1 of 3 blessings that last the whole journey. Lose and it ends.', zh: '连续8个关卡。每次胜利后从3个祝福中选1个，持续整段旅程。失败即结束。', fr: "8 étapes d'affilée. Après chaque victoire, choisis 1 bénédiction sur 3 pour tout le voyage. Une défaite y met fin." },
+  'mode.exp.best': { es: 'Mejor travesía', en: 'Best journey', zh: '最佳纪录', fr: 'Meilleure traversée' },
+  'mode.exp.stage': { es: 'Etapa', en: 'Stage', zh: '关卡', fr: 'Étape' },
+  'mode.exp.start': { es: 'Empezar travesía', en: 'Start journey', zh: '开始旅程', fr: 'Commencer la traversée' },
+  'mode.exp.choose': { es: 'Elige una bendición', en: 'Pick a blessing', zh: '选择一个祝福', fr: 'Choisis une bénédiction' },
+  'mode.exp.blessings': { es: 'Tus bendiciones', en: 'Your blessings', zh: '你的祝福', fr: 'Tes bénédictions' },
+  'mode.exp.quit': { es: 'Abandonar travesía', en: 'Abandon journey', zh: '放弃旅程', fr: 'Abandonner la traversée' },
+  'mode.exp.cleared': { es: 'Etapas superadas:', en: 'Stages cleared:', zh: '已通关：', fr: 'Étapes réussies :' },
+  'mode.exp.done': { es: '¡Travesía completa!', en: 'Journey complete!', zh: '旅程完成！', fr: 'Traversée terminée !' },
+  'mode.exp.over': { es: 'Fin de la travesía. Llegaste a', en: 'Journey over. You reached', zh: '旅程结束。到达', fr: 'Fin de la traversée. Tu as atteint' },
+  'blessing.claws': { es: 'Garras afiladas', en: 'Sharp claws', zh: '锋利爪子', fr: 'Griffes aiguisées' },
+  'blessing.fur': { es: 'Pelaje grueso', en: 'Thick fur', zh: '厚实皮毛', fr: 'Fourrure épaisse' },
+  'blessing.catnip': { es: 'Hierba gatera', en: 'Catnip', zh: '猫薄荷', fr: 'Herbe à chat' },
+  'blessing.breakfast': { es: 'Buen desayuno', en: 'Hearty breakfast', zh: '丰盛早餐', fr: 'Bon petit-déjeuner' },
+  'blessing.gunpowder': { es: 'Pólvora seca', en: 'Dry gunpowder', zh: '干燥火药', fr: 'Poudre sèche' },
+  'blessing.walls': { es: 'Muralla de cartón', en: 'Cardboard wall', zh: '纸板城墙', fr: 'Rempart en carton' },
+  'blessing.mud': { es: 'Barro pegajoso', en: 'Sticky mud', zh: '黏泥', fr: 'Boue collante' },
+  'blessing.fear': { es: 'Bufido temible', en: 'Fearsome hiss', zh: '可怕嘶声', fr: 'Feulement terrible' },
+  'mode.tab.conveyor': { es: 'Cinta', en: 'Conveyor', zh: '传送带', fr: 'Tapis' },
+  'mode.tab.puzzles': { es: 'Puzle', en: 'Puzzle', zh: '谜题', fr: 'Puzzle' },
+  'mode.tab.board': { es: 'Tablero', en: 'Board', zh: '棋盘', fr: 'Plateau' },
+  'mode.conveyor.lead': { es: 'Sin energía: los gatos llegan solos a la cinta. Tócalos para desplegarlos.', en: 'No energy: cats arrive on the conveyor. Tap them to deploy.', zh: '无需能量：猫咪会自动来到传送带上。点击即可出战。', fr: 'Sans énergie : les chats arrivent sur le tapis. Touche-les pour les déployer.' },
+  'mode.conveyor.cleared': { es: '¡Cinta superada!', en: 'Conveyor cleared!', zh: '传送带关卡完成！', fr: 'Tapis réussi !' },
+  'mode.puzzle.lead': { es: 'Equipo fijo y energía llena. Cuanta más vida de base te quede, más estrellas.', en: 'Fixed team and full energy. The more base health left, the more stars.', zh: '固定队伍，能量全满。基地剩余生命越多，星越多。', fr: "Équipe imposée et énergie pleine. Plus ta base garde de vie, plus d'étoiles." },
+  'mode.puzzle.stars': { es: 'Puzle superado:', en: 'Puzzle cleared:', zh: '谜题完成：', fr: 'Puzzle réussi :' },
+  'mode.board.lead': { es: 'Cada victoria te da un dado (máx. 10). Tira y cobra la casilla.', en: 'Each win gives you a die (max 10). Roll and collect the tile.', zh: '每次胜利获得一个骰子（最多10个）。掷骰领取格子奖励。', fr: 'Chaque victoire donne un dé (max 10). Lance et récupère la case.' },
+  'mode.board.lap': { es: 'Vuelta completa', en: 'Full lap', zh: '完成一圈', fr: 'Tour complet' },
+  'mode.board.dice': { es: 'Dados', en: 'Dice', zh: '骰子', fr: 'Dés' },
+  'mode.board.laps': { es: 'Vueltas', en: 'Laps', zh: '圈数', fr: 'Tours' },
+  'mode.board.start': { es: 'Salida', en: 'Start', zh: '起点', fr: 'Départ' },
+  'mode.board.extraDie': { es: '+1 dado', en: '+1 die', zh: '+1骰子', fr: '+1 dé' },
+  'mode.board.roll': { es: 'Tirar dado', en: 'Roll die', zh: '掷骰子', fr: 'Lancer le dé' },
+  'mode.board.rolled': { es: 'Sacaste', en: 'You rolled', zh: '掷出', fr: 'Tu as fait' },
+  'mode.board.die': { es: '+1 dado para el Tablero', en: '+1 die for the Board', zh: '+1棋盘骰子', fr: '+1 dé pour le plateau' },
   'title.play': { es: 'Jugar', en: 'Play', zh: '开始', fr: 'Jouer' },
   'title.continue': { es: 'Continuar', en: 'Continue', zh: '继续', fr: 'Continuer' },
   'menu.heading': { es: 'Menú Principal', en: 'Main Menu', zh: '主菜单', fr: 'Menu Principal' },

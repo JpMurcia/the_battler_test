@@ -1,16 +1,21 @@
 import { EVENT_BANNERS, isEventActive, isEventStageId, resolveLevel } from '../data/events'
 import { LEVELS } from '../data/levels'
 import { getMissionEnergyCost } from '../data/missionEnergyCost'
+import { isModeStageId } from '../data/modes/modeIds'
+import { isModeLocked, nextModeStageId } from './modeHandlers'
 import { useGameStore } from './useGameStore'
 import { useMetaStore } from './useMetaStore'
 
 /** Motivo por el que no se puede entrar a una etapa (specs/049 FR-014). */
-export type EntryBlock = { kind: 'locked'; previousName: string } | { kind: 'event' } | { kind: 'energy'; missing: number; waitSeconds: number | null }
+export type EntryBlock = { kind: 'locked'; previousName: string } | { kind: 'event' } | { kind: 'mode' } | { kind: 'energy'; missing: number; waitSeconds: number | null }
 
 type EnergyPool = { current: number; regenPerSecond: number }
 
 export function getEntryBlock(levelId: string, highestUnlocked: number, energy: EnergyPool, nowMs: number): EntryBlock | null {
-  if (isEventStageId(levelId)) {
+  if (isModeStageId(levelId)) {
+    // specs/066: cada modo decide cuándo se abre.
+    if (isModeLocked(levelId, nowMs)) return { kind: 'mode' }
+  } else if (isEventStageId(levelId)) {
     const banner = EVENT_BANNERS.find((candidate) => candidate.specialStage.id === levelId)
     if (!banner || !isEventActive(banner, nowMs)) return { kind: 'event' }
   } else {
@@ -36,6 +41,7 @@ export function enterStage(levelId: string): boolean {
 
 /** Etapa que sigue a la dada en la campaña. */
 export function getNextLevelId(levelId: string | null): string | null {
+  if (isModeStageId(levelId)) return nextModeStageId(levelId)
   const index = LEVELS.findIndex((level) => level.id === levelId)
   return index >= 0 ? (LEVELS[index + 1]?.id ?? null) : null
 }

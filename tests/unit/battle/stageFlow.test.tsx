@@ -73,7 +73,7 @@ describe('resultado (specs/049 US5)', () => {
   })
 
   const open = (status: 'Victory' | 'Defeat') => {
-    useGameStore.setState({ status, levelId: first.id, battleSummary: status === 'Victory' ? { coins: 77, treasureIds: [], catIds: [], items: [], arcIds: [], treasureSetIds: [] } : null })
+    useGameStore.setState({ status, levelId: first.id, battleSummary: status === 'Victory' ? { coins: 77, treasureIds: [], catIds: [], items: [], arcIds: [], treasureSetIds: [], credits: 0, np: 0, notes: [] } : null })
     const onNavigate = vi.fn()
     render(<ResultScreen onNavigate={onNavigate} />)
     return onNavigate

@@ -1,12 +1,13 @@
 import { useBackHandler } from '../navigation/backStack'
 import { useEffect, useRef, useState } from 'react'
 import { BattleStage } from '../game/BattleStage'
-import { grantVictory } from '../state/battleRewards'
+import { grantVictory, recordDefeat } from '../state/battleRewards'
 import { useGameStore } from '../state/useGameStore'
 import { useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
 import { DeployBar } from './battle/DeployBar'
-import { CannonControl, EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, SpeedControls } from './battle/HudReadouts'
+import { CannonControl, EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, RulesReadout, SpeedControls } from './battle/HudReadouts'
+import './challenges/challenges.css'
 import { PausePanel } from './battle/PausePanel'
 import { BattleTips } from '../tutorial/BattleTips'
 import { shouldShowBattleTips } from '../tutorial/firstSteps'
@@ -29,9 +30,13 @@ function BattleOutcomeWatcher({ onNavigate }: BattleScreenProps) {
     if (status === 'InProgress') handledRef.current = false
     if ((status !== 'Victory' && status !== 'Defeat') || handledRef.current) return
     handledRef.current = true
-    const { levelId, battleSummary } = useGameStore.getState()
-    if (status === 'Defeat') useMetaStore.getState().clearPendingTreasureRadar()
-    else if (!battleSummary) useGameStore.setState({ battleSummary: grantVictory(levelId) })
+    const { levelId, battleSummary, elapsedSeconds, playerBase } = useGameStore.getState()
+    const end = { elapsedSeconds, playerBase }
+    if (status === 'Defeat') {
+      useMetaStore.getState().clearPendingTreasureRadar()
+      // specs/066: récords y fin de recorrido de los modos.
+      if (!battleSummary) useGameStore.setState({ battleSummary: recordDefeat(levelId, end) })
+    } else if (!battleSummary) useGameStore.setState({ battleSummary: grantVictory(levelId, end) })
     onNavigate('Result')
   }, [status, onNavigate])
 
@@ -90,6 +95,7 @@ export function BattleScreen({ onNavigate }: BattleScreenProps) {
       <div className="battle-hud">
         <PlayerBaseReadout />
         <EnemyBaseReadout />
+        <RulesReadout />
         <SpeedControls />
       </div>
       <BattleStage />

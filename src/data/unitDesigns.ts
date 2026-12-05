@@ -47,6 +47,21 @@ export const EXTRA_UNIT_DESIGNS: Record<string, ProceduralDesign> = {
   'legend-cat-supreme': { primaryColor: 0x6a4a1f, baseShape: 'rect', size: 42, distinctiveFeature: 'crest' }, // mando legendario
   'collab-cat-voidwalker': { primaryColor: 0x4f2e4a, baseShape: 'poly', size: 26, distinctiveFeature: 'spikes' }, // agresivo a distancia
   'collab-cat-star-idol': { primaryColor: 0x8c5a7a, baseShape: 'circle', size: 24, distinctiveFeature: 'wings' }, // aéreo: Angel
+
+}
+
+/** specs/075. Respaldo de los enemigos del Archipiélago y de los eventos; el color es el de su ficha (`enemiesSea.ts`). */
+export const SEA_UNIT_DESIGNS: Record<string, ProceduralDesign> = {
+  'enemy-cangrejo-tenaza': { primaryColor: 0xa8452a, baseShape: 'rect', size: 26, distinctiveFeature: 'horns' }, // tanque
+  'enemy-gaviota-ladrona': { primaryColor: 0x6a7682, baseShape: 'poly', size: 18, distinctiveFeature: 'wings' }, // aéreo rápido
+  'enemy-pulpo-tintero': { primaryColor: 0x6e3a88, baseShape: 'circle', size: 24, distinctiveFeature: 'none' }, // control: Ralentizar
+  'enemy-erizo-coral': { primaryColor: 0xa84a62, baseShape: 'circle', size: 26, distinctiveFeature: 'shield' }, // defensivo: Escudo
+  'enemy-rata-corsaria': { primaryColor: 0x5f574e, baseShape: 'poly', size: 18, distinctiveFeature: 'spikes' }, // agresivo: Enfurecer
+  'enemy-capitan-ancla': { primaryColor: 0x2a3858, baseShape: 'rect', size: 46, distinctiveFeature: 'crest' }, // mando: jefe
+  'enemy-calabazon': { primaryColor: 0xa0581f, baseShape: 'circle', size: 24, distinctiveFeature: 'crest' }, // invoca al morir
+  'enemy-calabacita': { primaryColor: 0x98602a, baseShape: 'circle', size: 14, distinctiveFeature: 'none' },
+  'enemy-muneco-escarcha': { primaryColor: 0x5a7a96, baseShape: 'circle', size: 24, distinctiveFeature: 'none' }, // control: Congelar
+  'enemy-abejorro-polen': { primaryColor: 0x8a7a2a, baseShape: 'poly', size: 20, distinctiveFeature: 'wings' }, // aéreo: Debilitar
 }
 
 /**
@@ -59,6 +74,7 @@ export function resolveUnitDesign(catId: string): ProceduralDesign | undefined {
     SEED_UNITS.find((unit) => unit.id === catId)?.proceduralDesign ??
     SEED_ENEMIES.find((unit) => unit.id === catId)?.proceduralDesign ??
     IMPERIO_CAP1_DESIGNS[catId] ??
-    EXTRA_UNIT_DESIGNS[catId]
+    EXTRA_UNIT_DESIGNS[catId] ??
+    SEA_UNIT_DESIGNS[catId]
   )
 }

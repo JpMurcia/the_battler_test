@@ -58,6 +58,11 @@ export const CAT_ATTACK: Record<string, CatAttackKind> = {
   'enemy-boxeador': 'thrust',
   'enemy-instructor-feroz': 'cast',
   'enemy-la-mascara': 'cast',
+  // specs/075
+  'enemy-rata-corsaria': 'thrust',
+  'enemy-capitan-ancla': 'swing',
+  'enemy-calabazon': 'thrust',
+  'enemy-calabacita': 'thrust',
 }
 
 export interface CatGesture {

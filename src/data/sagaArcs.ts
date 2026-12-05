@@ -21,6 +21,10 @@ export interface SagaArc {
 export const IMPERIO_CAP2_ENEMY_STRENGTH = 1.5
 /** specs/063 (FR-003). Lo mismo para el Capítulo 3. */
 export const IMPERIO_CAP3_ENEMY_STRENGTH = 1.8
+/** specs/072. Capítulo 4 (verano). */
+export const IMPERIO_CAP4_ENEMY_STRENGTH = 1.9
+/** specs/075. Archipiélago de Verano, tras el Capítulo 4; sus enemigos ya son más fuertes que los del Capítulo 1. */
+export const ARCHIPIELAGO_ENEMY_STRENGTH = 1.7
 
 /** Fixture de bootstrap — valores de diseño provisionales, no balanceados (tasks.md Fase 1). */
 export const SAGA_ARCS: SagaArc[] = [
@@ -95,6 +99,28 @@ export const SAGA_ARCS: SagaArc[] = [
     enemyStrengthMultiplier: IMPERIO_CAP3_ENEMY_STRENGTH,
     bossLevelId: 'imperio-cap3-etapa-48',
     bossCatId: 'enemy-la-mascara',
+    completionRewards: {},
+  },
+  /** specs/072. Capítulo 4; completar el Capítulo 3 sube el tope de nivel a 50 (`unitLevels.ts`). */
+  {
+    id: 'arco-imperio-de-los-gatos-cap4',
+    name: 'Imperio de los Gatos — Capítulo 4',
+    levelIds: Array.from({ length: 48 }, (_, index) => `imperio-cap4-etapa-${index + 1}`),
+    costMultiplier: 0.67,
+    enemyStrengthMultiplier: IMPERIO_CAP4_ENEMY_STRENGTH,
+    bossLevelId: 'imperio-cap4-etapa-48',
+    bossCatId: 'enemy-la-mascara',
+    completionRewards: {},
+  },
+  /** specs/075. Archipiélago de Verano: 32 etapas con enemigos propios; el Capitán Ancla protege la base. */
+  {
+    id: 'arco-archipielago-de-verano',
+    name: 'Archipiélago de Verano',
+    levelIds: Array.from({ length: 32 }, (_, index) => `archipielago-etapa-${index + 1}`),
+    costMultiplier: 0.67,
+    enemyStrengthMultiplier: ARCHIPIELAGO_ENEMY_STRENGTH,
+    bossLevelId: 'archipielago-etapa-32',
+    bossCatId: 'enemy-capitan-ancla',
     completionRewards: {},
   },
 ]

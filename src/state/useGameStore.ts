@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { bossPhasesFor } from '../data/bossPhases'
 import {
   MIN_CANNON_RECHARGE_SECONDS,
   MIN_UNIT_COOLDOWN_SECONDS,
@@ -22,6 +23,7 @@ import { useMetaStore } from './useMetaStore'
 import type { BattleSummary } from './battleRewards'
 import type { EnemyWaveEntry } from '../data/levels'
 import type { BattleUnit } from '../engine/types'
+import { getRuleDeployBlock, type StageRules } from '../data/stageRules'
 
 export type { BattleUnit }
 
@@ -70,6 +72,16 @@ interface GameFields {
   paused: boolean
   /** specs/049 (FR-024). Lo otorgado en la última victoria; `null` hasta entonces. */
   battleSummary: BattleSummary | null
+  /** specs/066. Reglas de la etapa en curso (copiadas al empezar). */
+  rules?: StageRules
+  /** specs/066 (`oncePerCat`). Gatos ya desplegados esta batalla. */
+  deployedCatIds: string[]
+  /** specs/074 (Cinta). Gatos en la cinta y segundos hasta el próximo. */
+  conveyor: { cards: string[]; nextInSeconds: number } | null
+  enemyStrengthMultiplier?: number
+  enemySpeedMultiplier?: number
+  timeLimitSeconds?: number
+  enrage?: StageRules['enrage']
 }
 
 interface BattleItemEffects {
@@ -105,7 +117,12 @@ const IDLE_STATE: GameFields = {
   speedMultiplier: 1,
   paused: false,
   battleSummary: null,
+  deployedCatIds: [],
+  conveyor: null,
 }
+
+/** specs/074: siguiente gato de la cinta. */
+const conveyorPick = (rules: StageRules | undefined) => rules?.conveyor?.catIds[Math.floor(Math.random() * rules.conveyor.catIds.length)]
 
 export const useGameStore = create<GameState>((set, get) => ({
   ...IDLE_STATE,
@@ -129,6 +146,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     // specs/013-escalado-capitulos-sets-tesoros (US1/FR-001): mismo enemyStrengthMultiplier de specs/012, aplicado
     // aquí a la vida de la base enemiga — stepSimulation sigue operando solo sobre SimState.enemyBase ya resuelto.
+    const rules = level.rules
     const enemyStrengthMultiplier = arc?.enemyStrengthMultiplier ?? 1
     const enemyBaseHp = Math.round(level.enemyBaseHp * enemyStrengthMultiplier)
 
@@ -140,14 +158,14 @@ export const useGameStore = create<GameState>((set, get) => ({
     // specs/031-mejoras-de-base (US2/US3): bonos de cuenta ya resueltos, aplicados una sola vez al iniciar el nivel —
     // igual patrón que enemyStrengthMultiplier/energyRegenMultiplier arriba, sin tocar src/engine/.
     const baseUpgrades = useMetaStore.getState().baseUpgrades
-    const playerBaseMaxHp = level.playerBaseHp + getBaseDefenseBonus(baseUpgrades.baseDefense ?? 0)
+    // specs/066: «base frágil» cae al primer golpe; el resto de reglas multiplican.
+    const playerBaseMaxHp = rules?.fragileBase ? 1 : Math.round((level.playerBaseHp + getBaseDefenseBonus(baseUpgrades.baseDefense ?? 0)) * (rules?.playerBaseHpMultiplier ?? 1))
     const specialCannon: SpecialCannonState = {
       damage: SPECIAL_CANNON_DEFAULTS.damage + getCannonPowerBonus(baseUpgrades.cannonPower ?? 0),
       areaRadius: SPECIAL_CANNON_DEFAULTS.areaRadius + getCannonRangeBonus(baseUpgrades.cannonRange ?? 0),
-      rechargeDurationSeconds: Math.max(
-        MIN_CANNON_RECHARGE_SECONDS,
-        SPECIAL_CANNON_DEFAULTS.rechargeDurationSeconds - getCannonChargeReduction(baseUpgrades.cannonCharge ?? 0),
-      ),
+      rechargeDurationSeconds:
+        Math.max(MIN_CANNON_RECHARGE_SECONDS, SPECIAL_CANNON_DEFAULTS.rechargeDurationSeconds - getCannonChargeReduction(baseUpgrades.cannonCharge ?? 0)) *
+        (rules?.cannonRechargeMultiplier ?? 1),
       rechargeRemaining: 0,
     }
     specialCannon.rechargeRemaining = specialCannon.rechargeDurationSeconds
@@ -157,9 +175,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       levelId,
       // specs/017-objetos-de-batalla (US2/FR-008): "Energía Extra" consumida se suma a la energía inicial de batalla.
       energy: {
-        current: battleItemEffects.energyBonus ?? 0,
+        current: rules?.startEnergyFull ? level.maxEnergy : (battleItemEffects.energyBonus ?? 0),
         max: level.maxEnergy,
-        regenPerSecond: level.energyRegenPerSecond * energyRegenMultiplier * comboEnergyRegenMultiplier,
+        regenPerSecond: level.energyRegenPerSecond * energyRegenMultiplier * comboEnergyRegenMultiplier * (rules?.energyRegenMultiplier ?? 1),
       },
       playerBase: { hp: playerBaseMaxHp, maxHp: playerBaseMaxHp },
       enemyBase: { hp: enemyBaseHp, maxHp: enemyBaseHp },
@@ -179,16 +197,35 @@ export const useGameStore = create<GameState>((set, get) => ({
       speedMultiplier: 1,
       paused: false,
       battleSummary: null,
+      rules,
+      deployedCatIds: [],
+      conveyor: rules?.conveyor ? { cards: [conveyorPick(rules)!], nextInSeconds: rules.conveyor.intervalSeconds } : null,
+      enemyStrengthMultiplier: rules?.enemyStrengthMultiplier,
+      enemySpeedMultiplier: rules?.enemySpeedMultiplier,
+      timeLimitSeconds: rules?.timeLimitSeconds,
+      // specs/071: los jefes de arco se enfurecen por fases aunque la etapa no traiga reglas.
+      enrage: rules?.enrage ?? bossPhasesFor(level),
     })
   },
 
   tick: (deltaSeconds) => {
+    const { conveyor, rules } = get()
+    // specs/074: la cinta trae un gato cada `intervalSeconds`, hasta `maxCards`.
+    let nextConveyor = conveyor
+    if (conveyor && rules?.conveyor) {
+      const left = conveyor.nextInSeconds - deltaSeconds
+      nextConveyor =
+        left > 0
+          ? { ...conveyor, nextInSeconds: left }
+          : { cards: conveyor.cards.length < rules.conveyor.maxCards ? [...conveyor.cards, conveyorPick(rules)!] : conveyor.cards, nextInSeconds: left + rules.conveyor.intervalSeconds }
+    }
     set({
       ...stepSimulation(get(), deltaSeconds),
       specialCannon: {
         ...get().specialCannon,
         rechargeRemaining: Math.max(0, get().specialCannon.rechargeRemaining - deltaSeconds),
       },
+      conveyor: nextConveyor,
     })
   },
 
@@ -196,20 +233,29 @@ export const useGameStore = create<GameState>((set, get) => ({
     const cat = CATS.find((candidate) => candidate.id === catId)
     if (!cat) return false
 
-    const { energy, deployCooldowns, units, levelId, unitSpeedMultiplier } = get()
-    const effectiveCost = getDeployCost(cat.cost, levelId)
+    const { energy, deployCooldowns, units, levelId, unitSpeedMultiplier, rules, deployedCatIds, conveyor } = get()
+    // specs/074: en la Cinta se despliega gratis lo que haya en ella, sin esperas.
+    const fromConveyor = conveyor !== null
+    if (fromConveyor && !conveyor.cards.includes(catId)) return false
+    const effectiveCost = fromConveyor ? 0 : getDeployCost(cat.cost, levelId)
     if (energy.current < effectiveCost) return false
-    if ((deployCooldowns[catId] ?? 0) > 0) return false
+    if (!fromConveyor && (deployCooldowns[catId] ?? 0) > 0) return false
+    // specs/066: reglas de la etapa (rareza, coste, una vez, máximo a la vez).
+    if (getRuleDeployBlock(rules, cat, deployedCatIds, units.filter((unit) => unit.team === 'Player').length)) return false
+    // specs/074 (Puzles): equipo fijo con su propio nivel, sin mejoras ni talentos del jugador.
+    const fixed = rules?.fixedTeam
 
     // specs/010-evolucion-de-gatos: único punto de aplicación del multiplicador de evolución —
     // src/engine/ nunca vuelve a mirar Cat, solo opera sobre el BattleUnit ya resuelto (FR-008).
     // specs/018-bibliotecas-consulta (US1): misma fórmula reutilizada por CatGuideScreen vía getEffectiveCatStats.
-    const owned = useMetaStore.getState().ownedCats[catId]
-    const effectiveStats = getEffectiveCatStats(cat, owned?.evolutionStage ?? 'Base', effectiveLevelOf(owned))
+    const owned = fixed ? undefined : useMetaStore.getState().ownedCats[catId]
+    const baseStats = getEffectiveCatStats(cat, owned?.evolutionStage ?? 'Base', fixed ? fixed.level : effectiveLevelOf(owned))
+    // specs/066: multiplicadores de la etapa (Expedición, Arena).
+    const effectiveStats = { ...baseStats, hp: baseStats.hp * (rules?.playerHpMultiplier ?? 1), damage: baseStats.damage * (rules?.playerDamageMultiplier ?? 1) }
 
     // specs/036-talentos-orbes (US2/FR-006): multiplicador adicional sobre effectiveStats, no sobre
     // getEffectiveCatStats (que solo conoce el Cat de catálogo, no datos por-gato-poseído; research.md Decisión 3).
-    const statBoostTalent = useMetaStore.getState().ownedCats[catId]?.talents?.statBoost
+    const statBoostTalent = owned?.talents?.statBoost
     const boostedStats = {
       hp: effectiveStats.hp * getStatBoostMultiplier(statBoostTalent?.hp ?? 0),
       damage: effectiveStats.damage * getStatBoostMultiplier(statBoostTalent?.damage ?? 0),
@@ -218,7 +264,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     // specs/035-ototo-corps (US1/US2/FR-006): antepuesto (no `push`) para que, si el propio gato ya tiene
     // una entrada para el mismo rasgo/debuff, el motor (que devuelve la primera coincidencia) prefiera el
     // bono de Ototo — research.md Decisión 3, sin cambios en src/engine/.
-    const { foundation, style } = useMetaStore.getState().ototoBuildings
+    const { foundation, style } = fixed ? {} : useMetaStore.getState().ototoBuildings
     const abilitiesWithOtoto = foundation
       ? [{ kind: 'TraitResistance' as const, targetClassifications: [foundation], damageTakenMultiplier: OTOTO_DAMAGE_REDUCTION }, ...(cat.abilities ?? [])]
       : cat.abilities
@@ -227,7 +273,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       : cat.resistantTo
 
     // specs/036-talentos-orbes (US1/FR-005): antepuesto igual que Ototo Corps (research.md Decisión 3).
-    const debuffResistanceTalent = useMetaStore.getState().ownedCats[catId]?.talents?.debuffResistance
+    const debuffResistanceTalent = owned?.talents?.debuffResistance
     const resistantTo = debuffResistanceTalent
       ? [
           {
@@ -240,7 +286,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     // specs/036-talentos-orbes (US3/FR-004/FR-007): antepuesto igual que la Resistencia a Debuff (research.md Decisión 3) —
     // necesario porque resolveAbilityMultiplier (src/engine/combat.ts) devuelve la primera Ability que coincide.
-    const orbTalent = useMetaStore.getState().ownedCats[catId]?.talents?.orb
+    const orbTalent = owned?.talents?.orb
     const abilities = orbTalent
       ? [
           {
@@ -291,8 +337,10 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     set({
       energy: { ...energy, current: energy.current - effectiveCost },
-      deployCooldowns: { ...deployCooldowns, [catId]: effectiveCooldown },
+      deployCooldowns: fromConveyor ? deployCooldowns : { ...deployCooldowns, [catId]: effectiveCooldown },
       units: [...units, unit],
+      deployedCatIds: deployedCatIds.includes(catId) ? deployedCatIds : [...deployedCatIds, catId],
+      conveyor: fromConveyor ? { ...conveyor, cards: conveyor.cards.filter((_, index) => index !== conveyor.cards.indexOf(catId)) } : conveyor,
     })
     // specs/033-misiones-catnip-challenges (US2/FR-002): progreso de la misión de despliegue.
     useMetaStore.getState().recordMissionProgress('unitsDeployed', 1)
@@ -300,8 +348,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   activateSpecialCannon: () => {
-    const { specialCannon, units, laneLength } = get()
-    if (specialCannon.rechargeRemaining > 0) return false
+    const { specialCannon, units, laneLength, rules } = get()
+    if (specialCannon.rechargeRemaining > 0 || rules?.noCannon) return false
 
     // specs/041-cabezas-de-canon (FR-003/FR-006/FR-007, research.md Decisión 6): la cabeza activa se lee al disparar, igual que
     // `deployUnit` lee Base/Estilo al desplegar — nunca se copia al estado efímero. El efecto es adicional al daño, que no cambia.

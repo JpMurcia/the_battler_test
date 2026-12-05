@@ -1,5 +1,7 @@
 import { CATS } from '../data/cats'
-import { LEVELS, type EnemyWaveEntry } from '../data/levels'
+import { resolveLevel } from '../data/events'
+import type { EnemyWaveEntry } from '../data/levels'
+import type { EnrageRule } from '../data/stageRules'
 import { findArcByLevelId, SAGA_ARCS } from '../data/sagaArcs'
 import { edgeGap, overlaps1D, withinRange1D, type Extent } from './collision'
 import { resolveAreaEngagement, resolveBaseDamage, resolveEngagement } from './combat'
@@ -49,6 +51,14 @@ export interface SimState {
    * `SagaArc.bossLevelId` activo siga vivo.
    */
   bossBarrierActive: boolean
+  /** specs/066 (reglas de etapa). Sustituye al multiplicador del arco. Ausente = el del arco. */
+  enemyStrengthMultiplier?: number
+  /** specs/066. Velocidad extra de los enemigos al aparecer. Ausente = 1. */
+  enemySpeedMultiplier?: number
+  /** specs/066. Al llegar a este tiempo sin ganar, se pierde. Ausente = sin límite. */
+  timeLimitSeconds?: number
+  /** specs/071. Fases de furia de jefes. */
+  enrage?: EnrageRule[]
 }
 
 /**
@@ -168,9 +178,11 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
     Object.entries(state.deployCooldowns).map(([catId, remaining]) => [catId, Math.max(0, remaining - deltaSeconds)]),
   )
 
-  const level = LEVELS.find((candidate) => candidate.id === state.levelId)
+  // specs/066: también etapas de evento y de modo (`resolveLevel`), no solo la campaña.
+  const level = state.levelId ? resolveLevel(state.levelId) : undefined
   // specs/012-saga-imperio-de-los-gatos (US1/FR-003): resuelto una vez por tick, nunca dentro del bucle de combate.
-  const enemyStrengthMultiplier = findArcByLevelId(state.levelId)?.enemyStrengthMultiplier ?? 1
+  const enemyStrengthMultiplier = state.enemyStrengthMultiplier ?? findArcByLevelId(state.levelId)?.enemyStrengthMultiplier ?? 1
+  const enemySpeed = state.unitSpeedMultiplier * (state.enemySpeedMultiplier ?? 1)
   // specs/012-saga-imperio-de-los-gatos (US7): `activeEnemyWave` explícito (Brote Zombi) o la oleada estándar del nivel en vivo.
   const activeWave = state.activeEnemyWave ?? level?.enemyWave ?? []
   const maxSimultaneousEnemies = level?.maxSimultaneousEnemies
@@ -185,7 +197,7 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
     activeWave[enemiesSpawnedCount].spawnAtSeconds <= elapsedSeconds &&
     (maxSimultaneousEnemies === undefined || liveEnemyCount < maxSimultaneousEnemies)
   ) {
-    const unit = spawnEnemyUnit(activeWave[enemiesSpawnedCount].catId, enemyStrengthMultiplier, state.laneLength, state.unitSpeedMultiplier)
+    const unit = spawnEnemyUnit(activeWave[enemiesSpawnedCount].catId, enemyStrengthMultiplier, state.laneLength, enemySpeed)
     if (unit) {
       spawned.push(unit)
       liveEnemyCount += 1
@@ -197,7 +209,7 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
   const stillPendingReinforcements: EnemyWaveEntry[] = []
   for (const entry of state.pendingReinforcements ?? []) {
     if (entry.spawnAtSeconds <= elapsedSeconds && (maxSimultaneousEnemies === undefined || liveEnemyCount < maxSimultaneousEnemies)) {
-      const unit = spawnEnemyUnit(entry.catId, enemyStrengthMultiplier, state.laneLength, state.unitSpeedMultiplier)
+      const unit = spawnEnemyUnit(entry.catId, enemyStrengthMultiplier, state.laneLength, enemySpeed)
       if (unit) {
         spawned.push(unit)
         liveEnemyCount += 1
@@ -385,6 +397,20 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
   }
   const nextEnergy = { ...energy, current: Math.min(energy.max, energy.current + defeatBountyTotal) }
 
+  // specs/071: un jefe que baja de cada umbral de vida se enfurece una vez (más daño y velocidad).
+  if (state.enrage?.length) {
+    for (const [id, unit] of byId) {
+      if (unit.team !== 'Enemy' || unit.state === 'Dead' || unit.maxHp <= 0) continue
+      let next = unit
+      for (const phase of state.enrage) {
+        if (phase.catId !== unit.catId || (next.enragedAtPercents ?? []).includes(phase.atHpPercent)) continue
+        if ((next.hp / next.maxHp) * 100 > phase.atHpPercent) continue
+        next = { ...next, damage: Math.round(next.damage * phase.damageMultiplier), speed: next.speed * phase.speedMultiplier, enragedAtPercents: [...(next.enragedAtPercents ?? []), phase.atHpPercent] }
+      }
+      if (next !== unit) byId.set(id, next)
+    }
+  }
+
   const units = [...Array.from(byId.values()).filter((unit) => unit.state !== 'Dead'), ...summoned]
 
   // specs/012-saga-imperio-de-los-gatos (US2/FR-005): dispara cada umbral no disparado todavía exactamente una vez al cruzarlo hacia abajo.
@@ -420,5 +446,7 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
 
   if (playerBase.hp <= 0) return { ...nextState, status: 'Defeat' }
   if (enemyBase.hp <= 0) return { ...nextState, status: 'Victory' }
+  // specs/066: límite de tiempo.
+  if (state.timeLimitSeconds !== undefined && elapsedSeconds >= state.timeLimitSeconds) return { ...nextState, status: 'Defeat' }
   return nextState
 }

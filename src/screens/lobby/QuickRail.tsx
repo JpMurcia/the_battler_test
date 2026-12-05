@@ -17,6 +17,7 @@ import { formatDuration } from '../shared/formatDuration'
 import { useNow } from '../shared/useNow'
 import { UiIcon } from './UiIcon'
 import { useScrollCue } from '../shared/useScrollCue'
+import { pendingRewards } from '../../state/rewardActions'
 import '../shared/scroll-cue.css'
 
 const PROMO_ROTATION_MS = 6000
@@ -24,6 +25,8 @@ const EXPEDITION_PANEL: PanelId = 'Gamatoto'
 
 interface QuickRailProps {
   onOpen: (id: PanelId) => void
+  /** specs/066: abre «Retos». */
+  onChallenges?: () => void
 }
 
 function EventButtons({ onOpen }: QuickRailProps) {
@@ -99,7 +102,14 @@ function PromoButton({ onOpen }: QuickRailProps) {
   )
 }
 
-export function QuickRail({ onOpen }: QuickRailProps) {
+/** specs/069: premios por cobrar (día y logros). */
+function ChallengesBadge() {
+  const now = useNow(60_000)
+  const count = useMetaStore((state) => pendingRewards(state, now))
+  return count > 0 ? <span className="hub-dock__badge">{count}</span> : null
+}
+
+export function QuickRail({ onOpen, onChallenges }: QuickRailProps) {
   const { t } = useTranslation()
   const cueRef = useRef<HTMLElement>(null)
   useScrollCue(cueRef)
@@ -109,6 +119,13 @@ export function QuickRail({ onOpen }: QuickRailProps) {
         <UiIcon name="shop" />
         <span className="lobby-rail__text">{t('panel.shop')}</span>
       </button>
+      {onChallenges && (
+        <button className="lobby-glass lobby-rail__button" onClick={onChallenges}>
+          <UiIcon name="swords" />
+          <span className="lobby-rail__text">{t('mode.title')}</span>
+          <ChallengesBadge />
+        </button>
+      )}
       <EventButtons onOpen={onOpen} />
       <ExpeditionButton onOpen={onOpen} />
       <PromoButton onOpen={onOpen} />

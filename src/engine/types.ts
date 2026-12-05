@@ -121,4 +121,6 @@ export interface BattleUnit {
    * mismo paso y se descarta con la unidad al filtrarse las `Dead`. Nunca se persiste.
    */
   defeatBounty?: number
+  /** specs/071 (jefes por fases). Umbrales de furia ya aplicados a esta unidad. Efímero. */
+  enragedAtPercents?: number[]
 }

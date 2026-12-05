@@ -1,5 +1,6 @@
 import { getActiveWindow, type EventSchedule, type EventTimeWindow, type Recurrence } from './calendar'
 import { LEVELS, type Level } from './levels'
+import { resolveModeStage } from './modes/resolveModeStage'
 
 export type { EventTimeWindow, Recurrence }
 
@@ -25,7 +26,12 @@ export function isEventActive(banner: EventBanner, nowMs: number): boolean {
  * no vive en `LEVELS`, así que este helper une ambas fuentes para que esos flujos funcionen sin más cambios (FR-005/006/007).
  */
 export function resolveLevel(levelId: string): Level | undefined {
-  return LEVELS.find((level) => level.id === levelId) ?? EVENT_BANNERS.map((banner) => banner.specialStage).find((stage) => stage.id === levelId)
+  return (
+    LEVELS.find((level) => level.id === levelId) ??
+    EVENT_BANNERS.map((banner) => banner.specialStage).find((stage) => stage.id === levelId) ??
+    // specs/066: etapas de modo (reto, torre, arena…), generadas a partir de su id.
+    resolveModeStage(levelId)
+  )
 }
 
 /** `true` si `levelId` es la fase especial de algún evento — usado para excluirla del desbloqueo secuencial (FR-004). */
@@ -174,10 +180,11 @@ export const EVENT_BANNERS: EventBanner[] = [
       maxEnergy: 100,
       energyRegenPerSecond: 5,
       currencyReward: 500,
+      // specs/075: el Calabazón, que al caer deja una Calabacita.
       enemyWave: [
-        { catId: 'enemy-planeador', spawnAtSeconds: 5 },
+        { catId: 'enemy-calabazon', spawnAtSeconds: 5 },
         { catId: 'enemy-saltarin-alado', spawnAtSeconds: 18 },
-        { catId: 'enemy-rondador', spawnAtSeconds: 30 },
+        { catId: 'enemy-calabazon', spawnAtSeconds: 30 },
       ],
       energyCost: EVENT_ENERGY_COST,
       region: 'evento-noche-de-faroles',
@@ -200,15 +207,43 @@ export const EVENT_BANNERS: EventBanner[] = [
       maxEnergy: 100,
       energyRegenPerSecond: 5,
       currencyReward: 500,
+      // specs/075: el Abejorro Polen debilita a quien pica.
       enemyWave: [
-        { catId: 'enemy-triturador', spawnAtSeconds: 5 },
+        { catId: 'enemy-abejorro-polen', spawnAtSeconds: 5 },
         { catId: 'enemy-carmesi', spawnAtSeconds: 16 },
-        { catId: 'enemy-turba', spawnAtSeconds: 30 },
+        { catId: 'enemy-abejorro-polen', spawnAtSeconds: 30 },
       ],
       energyCost: EVENT_ENERGY_COST,
       region: 'evento-festival-de-primavera',
       difficulty: 8,
       treasureId: 'tesoro-evento-festival-de-primavera',
+      mapPosition: { x: 90, y: 88 },
+    },
+    energyCost: EVENT_ENERGY_COST,
+  },
+  {
+    // specs/075 (US3). Navidad: el Muñeco Escarcha congela desde lejos.
+    id: 'evento-nieve-de-cascabel',
+    name: 'Nieve de Cascabel',
+    timeWindows: [],
+    recurrence: [{ kind: 'yearly', month: 12, fromDay: 20, toDay: 26 }],
+    specialStage: {
+      id: 'evento-nieve-de-cascabel-fase-especial',
+      name: 'Nieve de Cascabel: Fase Especial',
+      playerBaseHp: 1000,
+      enemyBaseHp: 2200,
+      maxEnergy: 100,
+      energyRegenPerSecond: 5,
+      currencyReward: 500,
+      enemyWave: [
+        { catId: 'enemy-muneco-escarcha', spawnAtSeconds: 5 },
+        { catId: 'enemy-turba', spawnAtSeconds: 16 },
+        { catId: 'enemy-muneco-escarcha', spawnAtSeconds: 30 },
+      ],
+      energyCost: EVENT_ENERGY_COST,
+      region: 'evento-nieve-de-cascabel',
+      difficulty: 8,
+      treasureId: 'tesoro-evento-nieve-de-cascabel',
       mapPosition: { x: 90, y: 88 },
     },
     energyCost: EVENT_ENERGY_COST,

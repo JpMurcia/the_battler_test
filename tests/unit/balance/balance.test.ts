@@ -8,6 +8,7 @@ import { effectiveLevelOf, getLevelMultiplier, nextCapStep, upgradeCapOf, upgrad
 import { getAllies, isEnemyOnly } from '../../../src/data/unitRoster'
 import { useGameStore } from '../../../src/state/useGameStore'
 import { useMetaStore } from '../../../src/state/useMetaStore'
+import { SEA_ENEMIES } from '../../../src/game/cats/enemiesSea'
 import { BOSS_LEVEL, playStage, segmentOf, waveHp } from './campaign'
 
 const ARC2 = 'arco-2-imperio-de-los-gatos'
@@ -48,7 +49,7 @@ describe('tope y coste (US2)', () => {
     expect(nextCapStep([])).toMatchObject({ cap: 20 })
     expect(nextCapStep([ARC2])).toMatchObject({ cap: 30, arcName: expect.stringContaining('Capítulo 1') })
     expect(nextCapStep([CAP1])).toMatchObject({ cap: 40, arcName: expect.stringContaining('Capítulo 2') })
-    expect(nextCapStep([CAP1, CAP2])).toBeUndefined()
+    expect(nextCapStep([CAP1, CAP2])).toMatchObject({ cap: 50, arcName: expect.stringContaining('Capítulo 3') }) // specs/072
   })
 
   it('ningún nivel cuesta más que antes y llegar a 30 cuesta 24.500: ≤35 victorias con los bonos al máximo', () => {
@@ -92,7 +93,9 @@ describe('campaña (US4)', () => {
 
   it('todos los enemigos del capítulo siguen apareciendo', () => {
     const seen = new Set(IMPERIO_CAP1_LEVELS.flatMap((l) => l.enemyWave.map((e) => e.catId)))
-    expect(CATS.filter((cat) => cat.id.startsWith('enemy-') && isEnemyOnly(cat.id) && !seen.has(cat.id)).map((cat) => cat.id)).toEqual([])
+    // specs/075: los del Archipiélago y los de evento salen en sus propias etapas (tests/unit/archipelago).
+    const elsewhere = new Set(SEA_ENEMIES.map(({ id }) => id))
+    expect(CATS.filter((cat) => cat.id.startsWith('enemy-') && isEnemyOnly(cat.id) && !seen.has(cat.id) && !elsewhere.has(cat.id)).map((cat) => cat.id)).toEqual([])
   })
 })
 

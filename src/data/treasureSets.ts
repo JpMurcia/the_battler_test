@@ -40,4 +40,18 @@ export const TREASURE_SETS: TreasureSet[] = [
     treasureIds: Array.from({ length: 48 }, (_, index) => `tesoro-imperio-cap3-etapa-${index + 1}`),
     passiveBonus: { type: 'CurrencyRewardMultiplier', value: 1.1 },
   },
+  /** specs/072. Los 48 tesoros del Capítulo 4. */
+  {
+    id: 'set-imperio-de-los-gatos-cap4',
+    name: 'Set Imperio de los Gatos — Capítulo 4',
+    treasureIds: Array.from({ length: 48 }, (_, index) => `tesoro-imperio-cap4-etapa-${index + 1}`),
+    passiveBonus: { type: 'CurrencyRewardMultiplier', value: 1.1 },
+  },
+  /** specs/075. Los 32 tesoros del Archipiélago de Verano. */
+  {
+    id: 'set-archipielago-de-verano',
+    name: 'Set Archipiélago de Verano',
+    treasureIds: Array.from({ length: 32 }, (_, index) => `tesoro-archipielago-etapa-${index + 1}`),
+    passiveBonus: { type: 'EnergyRegenMultiplier', value: 1.1 },
+  },
 ]

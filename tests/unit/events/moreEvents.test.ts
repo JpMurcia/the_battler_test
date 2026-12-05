@@ -85,6 +85,7 @@ describe('specs/062 — etapas nuevas: simulación', () => {
   it('Noche de Faroles y Festival de Primavera, a mitad del Capítulo 1', () => {
     expect(play('evento-noche-de-faroles', 20, 6)).toBe(true)
     expect(play('evento-festival-de-primavera', 20, 6)).toBe(true)
+    expect(play('evento-nieve-de-cascabel', 20, 6)).toBe(true) // specs/075
   }, 30_000)
 
   it('el Desafío del Coloso pide el equipo del último tramo del Capítulo 1', () => {

@@ -8,6 +8,7 @@ import { CATS } from '../data/cats'
 import { resolveLevel } from '../data/events'
 import { LEVELS } from '../data/levels'
 import { getMissionEnergyCost } from '../data/missionEnergyCost'
+import { isModeStageId } from '../data/modes/modeIds'
 import { SAGA_ARCS } from '../data/sagaArcs'
 import { TREASURE_SETS } from '../data/treasureSets'
 import { useTranslation } from '../i18n/useTranslation'
@@ -34,6 +35,7 @@ import './heroes/heroes.css'
 import './shared/overlays.css'
 import './map/map.css'
 import './battle/battle.css'
+import './challenges/challenges.css'
 
 interface ResultScreenProps {
   onNavigate: (screen: Screen) => void
@@ -53,6 +55,20 @@ function Loot() {
           <UiIcon name="coin" size={44} />
           <b>+{summary.coins}</b>
           <span>{text(brand.currencies.coin)}</span>
+        </li>
+      )}
+      {summary.credits > 0 && (
+        <li>
+          <UiIcon name="capsule" size={44} />
+          <b>+{summary.credits}</b>
+          <span>{t('gacha.credits')}</span>
+        </li>
+      )}
+      {summary.np > 0 && (
+        <li>
+          <UiIcon name="star" size={44} />
+          <b>+{summary.np}</b>
+          <span>{text(brand.currencies.np)}</span>
         </li>
       )}
       {summary.catIds.map((id) => (
@@ -96,6 +112,23 @@ function Loot() {
   )
 }
 
+/** specs/066: lo que dice el modo de juego (récord, piso, premio ya cobrado…). */
+function ModeNotes() {
+  const { t } = useTranslation()
+  const notes = useGameStore((state) => state.battleSummary?.notes)
+  if (!notes?.length) return null
+  return (
+    <ul className="result-notes">
+      {notes.map(({ key, value }) => (
+        <li key={key}>
+          {t(key)}
+          {value !== undefined && <> {value}</>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** Los tres del equipo con más rareza; el mejor, en el centro. */
 function Crew() {
   const teamIds = useMetaStore((state) => state.activeTeamCatIds)
@@ -123,6 +156,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
   const [panel, setPanel] = useState<Screen | null>(null)
   const leavingRef = useRef(false)
   const level = levelId ? resolveLevel(levelId) : undefined
+  const fromMode = levelId !== null && isModeStageId(levelId) && !levelId.startsWith('modo:estrella:')
   const nextId = isVictory ? getNextLevelId(levelId) : null
   const replayBlock = useEntryBlock(levelId)
   const nextBlock = useEntryBlock(nextId)
@@ -140,7 +174,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
     if (leavingRef.current) return
     leavingRef.current = true
     useGameStore.getState().reset()
-    onNavigate('LevelSelect')
+    onNavigate(fromMode ? 'Challenges' : 'LevelSelect')
   }
   useBackHandler(toMap)
   const cost = (id: string) => (
@@ -161,6 +195,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
         <h1 className="result-ribbon">{t(isVictory ? 'result.victory' : 'result.defeat')}</h1>
         {level && <p>{tn(level.name)}</p>}
         {isVictory ? <Loot /> : <p>{t('result.defeatHint')}</p>}
+        <ModeNotes />
         <EntryNote block={note} />
         <div className="result-actions">
           {nextId && (
@@ -179,7 +214,7 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
             </button>
           )}
           <button className="btn" onClick={toMap}>
-            <MapIcon size={18} aria-hidden="true" /> {t('result.map')}
+            <MapIcon size={18} aria-hidden="true" /> {t(fromMode ? 'mode.backToChallenges' : 'result.map')}
           </button>
         </div>
       </section>

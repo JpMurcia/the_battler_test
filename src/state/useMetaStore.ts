@@ -32,6 +32,7 @@ import { TREASURE_SETS } from '../data/treasureSets'
 import { USER_RANK_THRESHOLDS } from '../data/userRankThresholds'
 import { getMissionEnergyCost } from '../data/missionEnergyCost'
 import { checkCode, type CodeCheck } from '../data/redeemCodes'
+import { DEFAULT_MODES, type ModesProgress } from '../data/modes/progress'
 import { computeMissionEnergyMax, computeRecoveredEnergy, computeRegenPerSecond } from '../data/missionEnergy'
 import { getCompletedCombos } from '../data/catCombos'
 import type { TreasureSetPassiveBonus } from '../data/treasureSets'
@@ -115,6 +116,12 @@ interface MetaState {
   gachaStorage: GachaStorageRow[]
   /** specs/065 (FR-002). Códigos de regalo ya canjeados por este jugador. */
   redeemedCodeIds: string[]
+  /** specs/066 (FR-004). Progreso de los modos de juego. */
+  modes: ModesProgress
+  /** specs/066. Cambia parte del progreso de modos y lo guarda al momento. */
+  updateModes: (change: Partial<ModesProgress> | ((modes: ModesProgress) => Partial<ModesProgress>)) => void
+  /** specs/066. Suma premios sueltos (monedas, NP, créditos, objetos) y los guarda al momento. */
+  grantRewards: (rewards: { currency?: number; np?: number; gachaCurrency?: number; items?: Record<string, number> }) => void
   /** specs/026-navegacion-hub-mockup (FR-009). Monótono — un id de NewsEntry leído nunca vuelve a "no leído". */
   readNewsIds: string[]
   /** specs/031-mejoras-de-base. Nivel actual por mejora de cuenta — ausente = 0 al leer. */
@@ -259,6 +266,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
   npCurrency: 0,
   gachaStorage: [],
   redeemedCodeIds: [],
+  modes: DEFAULT_MODES,
   readNewsIds: [],
   baseUpgrades: {} as Partial<Record<BaseUpgradeId, number>>,
   missionProgress: {} as Partial<Record<MissionMetric, number>>,
@@ -291,6 +299,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
       missionsRow,
       gamatotoRow,
       ototoCorpsRow,
+      modesRow,
     ] = await Promise.all([
       db.playerProfile.get(1),
       db.settings.get(1),
@@ -311,6 +320,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
       db.missions.get(1),
       db.gamatoto.get(1),
       db.ototoCorps.get(1),
+      db.modes.get(1),
     ])
 
     const baseUpgrades = baseUpgradesRow?.levels ?? ({} as Partial<Record<BaseUpgradeId, number>>)
@@ -370,6 +380,7 @@ export const useMetaStore = create<MetaState>((set, get) => ({
       gachaCurrency: profile?.gachaCurrency ?? 0,
       npCurrency: profile?.npCurrency ?? 0,
       redeemedCodeIds: profile?.redeemedCodeIds ?? [],
+      modes: { ...DEFAULT_MODES, ...(modesRow ? (({ id: _id, ...rest }) => rest)(modesRow) : {}) },
       gachaStorage,
       readNewsIds: newsReadRow?.readIds ?? [],
       baseUpgrades,
@@ -912,6 +923,25 @@ export const useMetaStore = create<MetaState>((set, get) => ({
     set({ gachaCurrency, gachaStorage: [...get().gachaStorage, { id, catId: result.catId, rarity: result.rarity }] })
     void db.playerProfile.update(1, { gachaCurrency })
     return result
+  },
+
+  updateModes: (change) => {
+    const current = get().modes
+    const modes = { ...current, ...(typeof change === 'function' ? change(current) : change) }
+    set({ modes })
+    void db.modes.put({ id: 1, ...modes })
+  },
+
+  grantRewards: (rewards) => {
+    const state = get()
+    const currency = state.currency + (rewards.currency ?? 0)
+    const npCurrency = state.npCurrency + (rewards.np ?? 0)
+    const gachaCurrency = state.gachaCurrency + (rewards.gachaCurrency ?? 0)
+    const battleItemInventory = { ...state.battleItemInventory }
+    for (const [itemId, count] of Object.entries(rewards.items ?? {})) battleItemInventory[itemId] = (battleItemInventory[itemId] ?? 0) + count
+    set({ currency, npCurrency, gachaCurrency, battleItemInventory })
+    void db.playerProfile.update(1, { currency, npCurrency, gachaCurrency })
+    if (rewards.items) void db.battleItems.put({ id: 1, counts: battleItemInventory })
   },
 
   redeemCode: async (code, nowMs = Date.now()) => {

@@ -11,9 +11,9 @@ const ids = new Set(CATS.map((cat) => cat.id))
 const maxCap = upgradeCapOf(SAGA_ARCS.map((arc) => arc.id))
 
 describe('catálogo de presentación (specs/048 FR-011, FR-012, SC-001)', () => {
-  it('los 46 aliados y las 25 unidades de oleada están en su pestaña', () => {
+  it('los 46 aliados y las 35 unidades de oleada están en su pestaña', () => {
     expect(getAllies()).toHaveLength(46)
-    expect(getWaveEnemies()).toHaveLength(25)
+    expect(getWaveEnemies()).toHaveLength(35) // specs/075: +10
     expect(new Set([...getAllies(), ...getWaveEnemies()]).size).toBe(CATS.length)
   })
 

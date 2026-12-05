@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hoja de enemigos — Archipiélago y eventos (specs/075)</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 15px/1.4 system-ui, sans-serif;
+        background: var(--ui-bg-canvas);
+        color: var(--ui-text-primary);
+      }
+      h1 { margin: 0 0 4px; font-size: 22px; }
+      h2 { margin: 28px 0 10px; font-size: 16px; color: var(--ui-text-secondary); }
+      p { margin: 0 0 12px; color: var(--ui-text-secondary); max-width: 75ch; }
+      .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+      figure {
+        margin: 0;
+        width: 220px;
+        padding: 10px 10px 8px;
+        border-radius: 12px;
+        background: linear-gradient(#a9e0f2 0 74%, #f3dfa2 74%);
+        text-align: center;
+      }
+      figure.event { background: linear-gradient(#2a3557 0 74%, #3d5a3e 74%); }
+      figure.event figcaption, figure.event small { color: #f2ead8; }
+      figcaption { margin-top: 4px; font-size: 14px; color: #1c1730; font-weight: 700; }
+      figure small { display: block; color: #3a3450; font-size: 12px; }
+      .gray svg { filter: grayscale(1) contrast(1.1); }
+      .lane {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        width: min(100%, 1256px);
+        height: 260px;
+        padding: 0 24px 40px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background: linear-gradient(#62c4ff 0 70%, #ffe7a8 70%);
+      }
+      .lane svg { width: 92px; height: 92px; }
+      .places { display: flex; flex-wrap: wrap; gap: 14px; }
+      .places figure { width: 300px; background: linear-gradient(#62c4ff 0 60%, #3fc4e0 60%); }
+    </style>
+  </head>
+  <body>
+    <h1>Archipiélago de Verano y enemigos de evento</h1>
+    <p>
+      Propuesta para las opciones 14 y 15 de <code>docs/ideas/opciones-de-contenido.md</code>. Los enemigos se dibujan con el mismo kit que los demás:
+      contorno de tinta, color plano, sombra lateral y la misma cara de enemigo (pupila sobre claro y ceja hacia el morro). Todo es original. Al aprobarse,
+      cada uno pasa a <code>src/game/cats/enemies.ts</code> por piezas, con sus gestos, y entra en una saga nueva de 4 lugares del Mundo Felino y en tres eventos del calendario.
+    </p>
+
+    <h2>Archipiélago de Verano: 5 enemigos y jefe</h2>
+    <div class="row" id="sea"></div>
+
+    <h2>Eventos: Halloween, Navidad y Primavera (uno por evento)</h2>
+    <div class="row" id="events"></div>
+
+    <h2>Prueba en gris: se distinguen por la silueta</h2>
+    <div class="row gray" id="gray"></div>
+
+    <h2>Tamaño de batalla (unos 92 px)</h2>
+    <div class="lane" id="lane"></div>
+
+    <h2>Lugares nuevos del mapa (isla del Archipiélago)</h2>
+    <div class="places" id="places"></div>
+
+    <script type="module">
+      import { applyTheme } from '/src/theme/applyTheme.ts'
+      import { DEFAULT_THEME } from '/src/theme/presets/index.ts'
+      import { LINE, fill, flat, ink, oval, shade, shape, tube, rays } from '/src/game/cats/catKit.ts'
+      import { eye, mouth } from '/src/game/cats/enemyKit.ts'
+
+      applyTheme(DEFAULT_THEME)
+      const BONE = '#f2ead8'
+
+      /** Cada boceto: 300×300, pies en y≈290, mirando a la izquierda (hacia los gatos), como el resto de enemigos. */
+      const ENEMIES = [
+        {
+          id: 'cangrejo-tenaza', name: 'Cangrejo Tenaza', role: 'Muro barato; aguanta y pellizca.', group: 'sea',
+          art: () => {
+            const red = '#d9542f'
+            const legs = [70, 110, 190, 230].map((x, i) => ink(`M${x} 230Q${x + (i < 2 ? -24 : 24)} 250 ${x + (i < 2 ? -18 : 18)} 286`, LINE, 18) + ink(`M${x} 230Q${x + (i < 2 ? -24 : 24)} 250 ${x + (i < 2 ? -18 : 18)} 286`, shade(red), 9)).join('')
+            const claw = (x, flip) => shape(`M${x} 170Q${x - 60 * flip} 150 ${x - 70 * flip} 104Q${x - 30 * flip} 86 ${x - 16 * flip} 120Q${x - 6 * flip} 96 ${x + 18 * flip} 108Q${x + 20 * flip} 150 ${x} 170Z`, red, 6 * flip, -6)
+            return legs + claw(70, 1) + claw(236, -1) + shape('M50 214Q56 150 150 146Q244 150 250 214Q244 250 150 254Q56 250 50 214Z', red) + fill('M86 222Q150 240 214 222', 'none') + ink('M92 226Q150 244 208 226', shade(red, 0.6), 7) + ink('M120 150L108 110M176 150L188 110', LINE, 10) + fill(oval(106, 104, 16, 16) + oval(190, 104, 16, 16), '#f4e6b8') + ink(oval(106, 104, 16, 16) + oval(190, 104, 16, 16), LINE, 6) + fill(oval(104, 106, 7, 9) + oval(188, 106, 7, 9), LINE) + mouth('neutral', 150, 196, 16)
+          },
+        },
+        {
+          id: 'gaviota-ladrona', name: 'Gaviota Ladrona', role: 'Voladora rápida; roba y huye.', group: 'sea',
+          art: () => {
+            const white = '#eef2f6'
+            return shape('M180 150Q250 70 296 92Q262 116 250 160Z', '#8d99a3') + tube('M136 250V286M164 250V286', '#f0a030', 6) + shape('M86 196Q90 136 150 132Q214 134 226 186Q210 244 150 250Q96 248 86 196Z', white) + shape('M96 170Q34 120 8 150Q44 166 70 210Z', '#8d99a3', 5, -5) + fill('M20 152L8 150L18 162ZM34 140L26 132L40 142Z', LINE) + shape('M90 128Q92 72 140 70Q186 74 188 124Q170 148 136 148Q100 146 90 128Z', white) + eye('neutral', 112, 104, 11) + shape('M80 110L18 122L82 134Z', '#f0a030', 3, -3) + fill('M30 122L80 124L80 128Z', '#c04a2a') + shape('M150 196Q186 182 204 204Q184 226 150 214Z', '#8a5a2a', 3, -3) + ink('M160 196L196 212', '#c9a43a', 6)
+          },
+        },
+        {
+          id: 'pulpo-tintero', name: 'Pulpo Tintero', role: 'Flotante; su tinta ralentiza.', group: 'sea',
+          art: () => {
+            const purple = '#8a4aa8'
+            const arms = [70, 110, 150, 190, 230].map((x, i) => tube(`M${x} 200Q${x + (i % 2 ? 20 : -20)} 240 ${x} 270Q${x - 14} 284 ${x + 6} 290`, purple, 16)).join('')
+            return arms + shape('M60 170Q54 60 150 54Q246 60 240 170Q230 214 150 216Q70 214 60 170Z', purple) + fill(oval(110, 80, 14, 10) + oval(190, 100, 10, 8) + oval(150, 64, 8, 6), shade(purple, 1.2)) + eye('neutral', 112, 140, 15) + eye('neutral', 186, 140, 13, -1) + mouth('neutral', 150, 186, 12) + shape(oval(36, 230, 22, 18), '#1e1a2a', 3, -3) + fill(oval(30, 224, 6, 4), '#4a4060')
+          },
+        },
+        {
+          id: 'erizo-coral', name: 'Erizo Coral', role: 'Lento; pincha al ser golpeado.', group: 'sea',
+          art: () => {
+            const pink = '#e86a8a'
+            return shape(rays(150, 210, 18, 108, 70), '#2a2f5a', 6, -6) + shape(oval(150, 212, 74, 66), pink) + fill(oval(120, 186, 12, 8) + oval(180, 236, 10, 7), shade(pink, 1.15)) + eye('neutral', 124, 204, 13) + eye('neutral', 178, 204, 12, -1) + mouth('neutral', 150, 240, 14) + tube('M96 270V288M204 270V288', '#2a2f5a', 8)
+          },
+        },
+        {
+          id: 'rata-corsaria', name: 'Rata Corsaria', role: 'Atacante en grupo; gancho de abordaje.', group: 'sea',
+          art: () => {
+            const grey = '#7c7266'
+            return tube('M196 236Q262 250 270 200Q272 170 250 160', '#d9a08a', 8) + tube('M124 250V288M172 250V288', '#3a3a46', 14) + shape('M100 252Q96 176 150 170Q208 176 204 252Z', '#2a4f8a') + fill('M104 204Q150 220 200 204V220Q150 236 104 220Z', '#e8e0cc') + tube('M108 196Q72 210 60 190', grey, 12) + flat('M40 170Q30 190 48 200Q62 196 60 186', 'none') + ink('M64 186Q40 196 38 176Q40 160 56 164', '#a8b0b8', 9) + shape('M84 120Q82 70 150 66Q210 70 216 118Q212 168 150 170Q96 168 84 120Z', grey) + shape(oval(206, 74, 22, 20), grey, 3, -3) + fill(oval(206, 74, 11, 10), '#d9a08a') + shape('M78 112L38 128L80 140Z', grey, 3, -3) + fill(oval(42, 128, 7, 7), LINE) + eye('neutral', 112, 104, 11) + fill(oval(160, 104, 14, 13), LINE) + ink('M146 94L222 70', LINE, 6) + mouth('neutral', 104, 146, 12) + shape('M80 84Q150 20 222 82Q186 72 150 72Q112 72 80 84Z', '#b83a3a', 4, -4) + fill(oval(236, 74, 8, 12), '#b83a3a')
+          },
+        },
+        {
+          id: 'capitan-ancla', name: 'Capitán Ancla', role: 'Jefe: golpe en área y retroceso; dos fases (071).', group: 'sea', boss: true,
+          art: () => {
+            const brown = '#8a6a52'
+            return tube('M118 250V288M190 250V288', '#2a2f3a', 22) + shape('M60 256Q50 150 150 140Q252 150 244 256Z', '#24345a') + fill('M140 150H160V250H140Z', '#c9a43a') + fill(oval(150, 180, 6, 6) + oval(150, 214, 6, 6), '#f2d26a') + shape('M60 110Q58 50 150 46Q244 50 242 112Q240 168 150 172Q62 168 60 110Z', brown) + shape('M74 132Q100 112 150 128Q120 150 74 132Z', '#e0d4c0', 3, -3) + fill('M86 140Q80 182 92 196Q100 178 104 146ZM120 142Q118 186 128 198Q136 180 136 146Z', BONE) + ink('M86 140Q80 182 92 196Q100 178 104 146ZM120 142Q118 186 128 198Q136 180 136 146Z', LINE, 5) + eye('neutral', 104, 96, 12) + eye('neutral', 168, 96, 11, -1) + shape('M78 116Q96 100 120 112Q100 130 78 116Z', '#5a4030', 2, -2) + shape('M50 56Q150 -10 252 56Q212 44 150 44Q90 44 50 56Z', '#1e1e28') + shape('M70 54Q150 0 232 54L220 66Q150 40 82 66Z', '#1e1e28', 3, -3) + fill('M138 26L162 26L150 42Z', BONE) + tube('M256 150V262', '#6a747e', 12) + shape('M226 262Q256 296 286 262L276 254Q256 274 236 254Z', '#8d99a3', 3, -3) + shape(oval(256, 142, 16, 16), '#8d99a3', 3, -3) + fill(oval(256, 142, 7, 7), LINE)
+          },
+        },
+        {
+          id: 'calabazon', name: 'Calabazón', role: 'Halloween: resucita una vez como Calabacita.', group: 'event',
+          art: () => {
+            const orange = '#f08a24'
+            return tube('M120 250V288M178 250V288', '#3a2f4a', 14) + shape('M94 252Q88 180 150 176Q214 180 206 252Z', '#4a3a6a') + tube('M100 196Q60 190 44 220M200 196Q240 190 256 220', '#c9a24a', 10) + fill('M36 214L44 222L52 210M248 210L256 222L264 214', '#c9a24a') + shape('M70 120Q64 60 150 58Q236 60 230 120Q232 180 150 182Q68 180 70 120Z', orange) + ink('M110 62Q100 120 112 178M190 62Q200 120 188 178M150 58V182', shade(orange, 0.7), 6) + shape('M142 60Q140 30 164 22L170 30Q154 38 156 60Z', '#4a7a2a', 3, -3) + fill('M96 100L126 96L112 124ZM174 96L204 100L188 124Z', '#2a1a10') + fill('M96 144Q150 176 204 144L190 160L176 150L164 164L150 152L136 164L124 150L110 160Z', '#2a1a10') + fill(oval(112, 108, 4, 4) + oval(188, 108, 4, 4), '#ffd24a')
+          },
+        },
+        {
+          id: 'muneco-escarcha', name: 'Muñeco Escarcha', role: 'Navidad: lanza bolas que congelan.', group: 'event',
+          art: () => {
+            const snow = '#f1f6fc'
+            return shape(oval(150, 238, 72, 52), snow) + shape(oval(150, 158, 54, 44), snow) + fill(oval(150, 152, 6, 6) + oval(150, 176, 6, 6) + oval(150, 232, 6, 6), '#2a2f3a') + shape('M96 132Q150 150 204 132L206 150Q150 170 94 150Z', '#c83a3a', 3, -3) + shape('M190 140L222 196L204 200L184 150Z', '#c83a3a', 3, -3) + tube('M98 160Q60 140 40 120M202 160Q236 150 254 128', '#6a4a2a', 6) + shape(oval(150, 90, 44, 40), snow) + eye('neutral', 128, 84, 10) + eye('neutral', 168, 84, 9, -1) + shape('M126 100L70 108L126 112Z', '#f08a24', 2, -2) + fill(oval(124, 122, 3, 3) + oval(136, 126, 3, 3) + oval(150, 128, 3, 3) + oval(164, 126, 3, 3), '#2a2f3a') + shape('M108 56H192V64H108Z', '#2a2f3a', 2, -2) + shape('M120 60V18H180V60Z', '#2a2f3a') + fill('M120 46H180V54H120Z', '#2a8a4a') + shape(oval(38, 116, 14, 14), '#cfe6ff', 2, -2)
+          },
+        },
+        {
+          id: 'abejorro-polen', name: 'Abejorro Polen', role: 'Primavera: volador que debilita.', group: 'event',
+          art: () => {
+            const yellow = '#f2c43a'
+            return shape('M150 110Q170 40 230 50Q236 100 176 132Z', '#d8eefc', 4, -4) + shape('M120 116Q90 46 40 60Q40 110 104 134Z', '#d8eefc', 4, -4) + shape('M80 190Q82 128 160 124Q236 128 240 190Q236 250 160 254Q84 250 80 190Z', yellow) + fill('M150 128Q138 190 152 252L174 252Q160 190 172 126ZM206 140Q192 190 204 242L222 230Q212 190 222 150Z', '#2a2230') + shape('M236 186L268 192L236 200Z', '#2a2230', 2, -2) + shape(oval(84, 164, 48, 44), yellow) + eye('neutral', 72, 156, 12) + eye('neutral', 108, 156, 10, -1) + mouth('neutral', 84, 186, 12) + ink('M70 124Q56 92 40 88M98 122Q104 90 120 80', LINE, 6) + fill(oval(40, 86, 8, 8) + oval(122, 78, 8, 8), '#2a2230') + tube('M130 252V282M180 252V282', '#2a2230', 5) + fill(oval(52, 214, 6, 6) + oval(36, 234, 5, 5) + oval(60, 246, 4, 4), '#f6e07a')
+          },
+        },
+      ]
+
+      const svg = (inner, size = 200) => `<svg viewBox="0 0 300 300" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`
+      const card = (e, cls = '') =>
+        `<figure class="${e.group === 'event' ? 'event' : ''} ${cls}">${svg(e.art())}<figcaption>${e.name}${e.boss ? ' ★' : ''}</figcaption><small>${e.role}</small></figure>`
+
+      document.getElementById('sea').innerHTML = ENEMIES.filter((e) => e.group === 'sea').map((e) => card(e)).join('')
+      document.getElementById('events').innerHTML = ENEMIES.filter((e) => e.group === 'event').map((e) => card(e)).join('')
+      document.getElementById('gray').innerHTML = ENEMIES.map((e) => `<figure>${svg(e.art(), 120)}<figcaption>${e.name}</figcaption></figure>`).join('')
+      document.getElementById('lane').innerHTML = ENEMIES.map((e) => svg(e.art(), e.boss ? 140 : 92)).join('')
+
+      // Lugares: faro y barco, con el trazo de tinta del Mundo Felino.
+      const lighthouse = svg(
+        shape('M40 260Q150 220 260 260V300H40Z', '#f3dfa2') + shape('M124 260L134 110H166L176 260Z', '#f1f6fc') + fill('M128 200H172L174 224H126ZM131 150H169L170 170H130Z', '#d9542f') + shape('M120 110H180V90H120Z', '#2a2f5a') + shape('M128 90V60H172V90Z', '#f2d26a') + shape('M120 60L150 34L180 60Z', '#d9542f') + fill('M172 70L260 50V90Z', '#fff6c4') + flat('M60 290Q150 270 240 290', 'none'),
+        260,
+      )
+      const ship = svg(
+        shape('M30 230H270L240 280H60Z', '#7a5636') + ink('M50 248H250', '#5a3e26', 8) + tube('M150 230V60', '#7a5636', 8) + shape('M154 70Q230 110 154 200Z', '#eef2f6') + shape('M146 80Q80 120 146 190Z', '#eef2f6') + shape('M150 60L196 46L150 32Z', '#1e1e28', 2, -2) + fill(oval(176, 44, 5, 5), BONE) + shape(oval(90, 252, 10, 10), '#1e1e28', 2, -2) + shape(oval(210, 252, 10, 10), '#1e1e28', 2, -2),
+        260,
+      )
+      document.getElementById('places').innerHTML =
+        `<figure>${lighthouse}<figcaption>Faro Concha</figcaption><small>Lugar 1 del Archipiélago</small></figure>` +
+        `<figure>${ship}<figcaption>Bahía del Ancla</figcaption><small>Lugar 4: guarida del Capitán Ancla</small></figure>`
+    </script>
+  </body>
+</html>

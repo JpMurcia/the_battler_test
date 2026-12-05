@@ -20,7 +20,7 @@ interface WorldStageProps {
   onIsland: (id: string, trigger: Element) => void
 }
 
-const SEASON_KEY = { spring: 'map.season.spring', autumn: 'map.season.autumn', winter: 'map.season.winter' } as const
+const SEASON_KEY = { spring: 'map.season.spring', autumn: 'map.season.autumn', winter: 'map.season.winter', summer: 'map.season.summer' } as const
 
 /** specs/064. Mundo y lugar de un capítulo dentro del marco del mapa; el panel de etapa sigue siendo el de siempre. */
 export function WorldStage({ places, season, placeOrder, islands, selectedId, bossLevelId, onPlace, onSelect, onIsland }: WorldStageProps) {

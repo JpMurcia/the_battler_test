@@ -34,6 +34,10 @@ const REGION_BACKDROPS: Record<string, BackdropId> = {
   'imperio-de-los-gatos-cap2': 'ciudadela',
   // specs/063: el Capítulo 3 vuelve a las marcas.
   'imperio-de-los-gatos-cap3': 'marcas',
+  // specs/072: el verano vuelve a la ciudadela.
+  'imperio-de-los-gatos-cap4': 'ciudadela',
+  // specs/075: el Archipiélago se juega en el cielo de las islas.
+  'archipielago-de-verano': 'cielo',
 }
 
 /** Fondo de cada saga; los eventos se juegan en las islas. */

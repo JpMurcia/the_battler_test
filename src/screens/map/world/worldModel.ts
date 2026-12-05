@@ -3,12 +3,14 @@ import type { Level } from '../../../data/levels'
 import type { LevelState } from '../../../data/levelState'
 
 /** specs/064 (US1). Cada capítulo es una estación del mismo mundo. */
-export type Season = 'spring' | 'autumn' | 'winter'
+export type Season = 'spring' | 'autumn' | 'winter' | 'summer'
 
 const CHAPTER_SEASONS: Record<string, Season> = {
   'imperio-de-los-gatos-cap1': 'spring',
   'imperio-de-los-gatos-cap2': 'autumn',
   'imperio-de-los-gatos-cap3': 'winter',
+  'imperio-de-los-gatos-cap4': 'summer', // specs/072
+  'archipielago-de-verano': 'summer', // specs/075
 }
 
 /** Estación de una región, o `undefined` si se sigue mostrando con el mapa de nodos (FR-002). */
@@ -16,7 +18,7 @@ export const seasonOf = (region: string): Season | undefined => CHAPTER_SEASONS[
 
 export const STAGES_PER_PLACE = 8
 
-export type PlaceArt = 'puerto' | 'bosque' | 'dunas' | 'montes' | 'lata' | 'mascara'
+export type PlaceArt = 'puerto' | 'bosque' | 'dunas' | 'montes' | 'lata' | 'mascara' | 'faro' | 'barco'
 
 /** Los seis lugares, en orden de viaje. Nombres originales; se traducen con `tn`. */
 export const PLACES: readonly { art: PlaceArt; name: string }[] = [
@@ -27,6 +29,16 @@ export const PLACES: readonly { art: PlaceArt; name: string }[] = [
   { art: 'lata', name: 'Ciudad Lata' },
   { art: 'mascara', name: 'Fortaleza de la Máscara' },
 ]
+
+/** specs/075. Lugares propios de una región; sin entrada, los seis del Imperio. */
+const REGION_PLACES: Record<string, readonly { art: PlaceArt; name: string }[]> = {
+  'archipielago-de-verano': [
+    { art: 'faro', name: 'Faro Concha' },
+    { art: 'puerto', name: 'Cala Espuma' },
+    { art: 'dunas', name: 'Dunas Salinas' },
+    { art: 'barco', name: 'Bahía del Ancla' },
+  ],
+}
 
 export interface StageNode {
   level: Level
@@ -48,14 +60,15 @@ export interface WorldPlace {
 }
 
 /** FR-001: tramos de 8 etapas en el orden de la región. Con 6 tramos, cada uno es su lugar; si hay otro número, se reparten en orden. */
-export function buildPlaces(nodes: readonly StageNode[], obtainedTreasureIds: readonly string[]): WorldPlace[] {
+export function buildPlaces(nodes: readonly StageNode[], obtainedTreasureIds: readonly string[], region = ''): WorldPlace[] {
+  const list = REGION_PLACES[region] ?? PLACES
   const count = Math.ceil(nodes.length / STAGES_PER_PLACE)
   return Array.from({ length: count }, (_, order) => {
     const stages = nodes.slice(order * STAGES_PER_PLACE, (order + 1) * STAGES_PER_PLACE)
     const completed = stages.filter(({ state }) => state === 'completed').length
     const state: PlaceState = completed === stages.length ? 'done' : stages.some(({ state: s }) => s !== 'locked') ? 'current' : 'locked'
     const treasureIds = stages.flatMap(({ level }) => (level.treasureId ? [level.treasureId] : []))
-    const place = PLACES[order % PLACES.length]
+    const place = list[order % list.length]
     return {
       order,
       art: place.art,

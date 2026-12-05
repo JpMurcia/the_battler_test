@@ -340,3 +340,34 @@
     max-height: 64%;
   }
 }
+
+/* specs/067: «Atacar» y las estrellas ★2/★3 */
+.stage-detail-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+}
+
+.stage-detail-panel__actions > .btn-primary {
+  flex: 1;
+}
+
+.star-buttons {
+  display: flex;
+  gap: var(--bc-space-2);
+}
+
+.star-button {
+  gap: 0;
+  color: var(--ui-text-secondary);
+}
+
+.star-button--won {
+  color: var(--ui-accent-gold);
+}
+
+.stage-detail-panel__fury {
+  margin: 0;
+  color: var(--ui-accent-danger);
+  font-weight: var(--bc-weight-bold);
+}

@@ -5,7 +5,8 @@ import { CAT_ART, composeCat } from '../../../src/game/cats/catArt'
 import { CAT_ATTACK } from '../../../src/game/cats/catGestures'
 import { buildCat } from '../../../src/game/cats/catKit'
 import { ALLY_CATS } from '../../../src/game/cats/catsAllies'
-import { ENEMIES } from '../../../src/game/cats/enemies'
+import { ENEMIES as CHAPTER_ENEMIES } from '../../../src/game/cats/enemies'
+import { SEA_ENEMIES } from '../../../src/game/cats/enemiesSea'
 import { buildEnemy } from '../../../src/game/cats/enemyKit'
 import { getEnemyGesture } from '../../../src/game/cats/enemyGestures'
 import { buildCatForm, CAT_FORMS } from '../../../src/game/cats/catForms'
@@ -43,8 +44,11 @@ describe('Arte de las tandas 1 y 2 — specs/043', () => {
   })
 })
 
+/** specs/075 añade los del Archipiélago y los de evento. */
+const ENEMIES = [...CHAPTER_ENEMIES, ...SEA_ENEMIES]
+
 describe('Enemigos de la tanda 3 — specs/043', () => {
-  it('FR-004: son los 19 enemigos del catálogo, con los cinco cuerpos', () => {
+  it('FR-004: son los 29 enemigos del catálogo, con los cinco cuerpos', () => {
     const catalog = CATS.filter((cat) => isEnemyOnly(cat.id)).map((cat) => cat.id)
     expect(ENEMIES.map((enemy) => enemy.id).sort()).toEqual(catalog.sort())
     expect(new Set(ENEMIES.map((enemy) => enemy.body)).size).toBe(5)

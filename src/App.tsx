@@ -3,6 +3,7 @@ import { AppErrorBoundary, StatusScreen } from './AppStatus'
 import { useAudioSync } from './audio/useAudioSync'
 import { UpdateNotice } from './pwa/UpdateNotice'
 import { BattleScreen } from './screens/BattleScreen'
+import { ChallengesScreen } from './screens/challenges/ChallengesScreen'
 import { HubScreen } from './screens/HubScreen'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
 import { ResultScreen } from './screens/ResultScreen'
@@ -67,6 +68,8 @@ function renderScreen(screen: Screen, setScreen: (screen: Screen) => void) {
       return <LevelSelectScreen onNavigate={setScreen} />
     case 'Battle':
       return <BattleScreen onNavigate={setScreen} />
+    case 'Challenges':
+      return <ChallengesScreen onNavigate={setScreen} />
     case 'Result':
       return <ResultScreen onNavigate={setScreen} />
     // specs/026-navegacion-hub-mockup (US2): Gacha/Upgrade/Team/Settings/CatGuide/EnemyGuide/TreasureMenu

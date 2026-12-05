@@ -283,3 +283,10 @@
     animation: none;
   }
 }
+
+/* specs/072: verano, motas de sol */
+.world-fx--summer i {
+  border-radius: 50%;
+  background: var(--ui-accent-gold);
+  opacity: 0.7;
+}

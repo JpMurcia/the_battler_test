@@ -145,6 +145,7 @@ describe('CATS — specs/040-dinero-extra-inmunidades', () => {
   it('FR-009: ningún otro gato del catálogo declara inmunidades a habilidades', () => {
     const withImmunities = CATS.filter((cat) => cat.immuneAbilities !== undefined).map((cat) => cat.id)
 
-    expect(withImmunities.sort()).toEqual(['anchor-cat', 'enemy-la-mascara'])
+    // specs/075: el Capitán Ancla, jefe del Archipiélago, es inmune como La Máscara.
+    expect(withImmunities.sort()).toEqual(['anchor-cat', 'enemy-capitan-ancla', 'enemy-la-mascara'])
   })
 })

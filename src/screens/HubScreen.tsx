@@ -172,7 +172,7 @@ export function HubScreen({ onNavigate }: HubScreenProps) {
       />
       <div className="lobby">
         <TopBar avatarCatId={lobby.heroCatId} onOpen={open} />
-        <QuickRail onOpen={open} />
+        <QuickRail onOpen={open} onChallenges={() => onNavigate('Challenges')} />
         <StageControls
           zoneRef={zoneRef}
           mode={lobby.mode}

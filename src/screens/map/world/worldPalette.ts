@@ -48,6 +48,13 @@ export const ART = {
   road: '#e7d3a4',
   shadow: '#000000',
   plate: '#0f182a',
+  // specs/075: faro y barco del Archipiélago (hoja aprobada).
+  lighthouseRoof: '#d9542f',
+  hull: '#7a5636',
+  hullDark: '#5a3e26',
+  sail: '#eef2f6',
+  flag: '#1e1e28',
+  beam: '#fff6c4',
   plateText: '#fbf6e8',
   plateGold: '#e2bd67',
   plateBar: '#ffffff',
@@ -74,6 +81,7 @@ export interface SeasonPalette {
 export const SEASON_PALETTES: Record<Season, SeasonPalette> = {
   spring: { sea: ['#6cd0ec', '#2a7fb3'], shore: '#f3dfa2', ground: ['#9ad66f', '#58ab5c', '#ecc77c', '#a7c483', '#b3cfa8', '#7a6497'], foliage: '#3d8c48', deco: '#2f7a3c', sky: ['#9fd8ff', '#e8f7ff'], tint: '#ffffff', tintOpacity: 0, sun: '#fff6c4' },
   autumn: { sea: ['#4d9cc2', '#1c537f'], shore: '#e9cf94', ground: ['#e0a854', '#c86a33', '#e6b46c', '#b8925f', '#c4a07e', '#5f4877'], foliage: '#c8532b', deco: '#a3431f', sky: ['#ffb36e', '#ffe6c2'], tint: '#ff7828', tintOpacity: 0.1, sun: '#ffd27a' },
+  summer: { sea: ['#3fc4e0', '#13709f'], shore: '#ffe7a8', ground: ['#b5e06a', '#6fbf4f', '#f6cf72', '#c6d97a', '#c2dca0', '#8a6aa6'], foliage: '#2f9a52', deco: '#e0662f', sky: ['#62c4ff', '#d9f3ff'], tint: '#ffd23c', tintOpacity: 0.08, sun: '#fff09a' },
   winter: { sea: ['#8ec1dc', '#3a6a92'], shore: '#f1f5fa', ground: ['#f1f6fc', '#dbe8f3', '#efe8d8', '#e6eef6', '#e1e8f0', '#8f86ad'], foliage: '#6d8ea6', deco: '#8aa5bb', sky: ['#bcd0ea', '#f0f5ff'], tint: '#8cb4ff', tintOpacity: 0.12, sun: null },
 }
 

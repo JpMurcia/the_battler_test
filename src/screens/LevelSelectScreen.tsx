@@ -92,7 +92,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
   const size = getMapCanvasSize(points)
   const selected = selectedId ? resolveLevel(selectedId) : undefined
   const season = seasonOf(region)
-  const places = season ? buildPlaces(nodes, obtainedTreasureIds) : []
+  const places = season ? buildPlaces(nodes, obtainedTreasureIds, region) : []
   // specs/064 (US3): islas del mar del mundo — abiertas primero, luego las que abren antes.
   const islands: WorldIsland[] = EVENT_BANNERS.map((banner) => {
     const open = isEventActive(banner, now)
@@ -256,7 +256,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
           </div>
         </div>
         )}
-        {selected && <StageDetail level={selected} onAttack={() => attack(selected.id)} onClose={closeDetail} />}
+        {selected && <StageDetail level={selected} onAttack={() => attack(selected.id)} onClose={closeDetail} onPlayStar={attack} />}
       </div>
 
       {showTreasures && (

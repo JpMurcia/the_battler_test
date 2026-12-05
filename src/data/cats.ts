@@ -498,6 +498,20 @@ export const CATS: Cat[] = [
   { id: 'enemy-unicornio-guerra', name: 'Unicornio de Guerra', cost: 0, cooldownSeconds: 3, hp: 6000, damage: 300, speed: 5, width: 36, attackIntervalSeconds: 2.4, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
   { id: 'enemy-la-mascara', name: 'La Máscara', cost: 0, cooldownSeconds: 3, hp: 25000, damage: 250, speed: 4, width: 44, attackIntervalSeconds: 2.8, attackType: 'LongRange', attackRange: 160, classification: 'Traitless', immuneAbilities: ['MassiveDamage', 'TraitKiller', 'Knockback'] },
   /**
+   * specs/075. Enemigos del Archipiélago de Verano (el arco multiplica su vida y daño) y de los eventos. Solo usan
+   * habilidades y efectos que el motor ya resuelve; las púas del Erizo son un Escudo.
+   */
+  { id: 'enemy-cangrejo-tenaza', name: 'Cangrejo Tenaza', cost: 0, cooldownSeconds: 3, hp: 1600, damage: 60, speed: 8, width: 26, attackIntervalSeconds: 1.6, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-gaviota-ladrona', name: 'Gaviota Ladrona', cost: 0, cooldownSeconds: 3, hp: 500, damage: 60, speed: 26, width: 18, attackIntervalSeconds: 1.2, attackType: 'Single', attackRange: 0, classification: 'Floating', abilities: [{ kind: 'Dodge', chance: 0.2 }] },
+  { id: 'enemy-pulpo-tintero', name: 'Pulpo Tintero', cost: 0, cooldownSeconds: 3, hp: 1400, damage: 50, speed: 10, width: 24, attackIntervalSeconds: 2.0, attackType: 'LongRange', attackRange: 100, classification: 'Floating', appliesEffect: { type: 'Slow', durationSeconds: 1.5, magnitude: 0.4 } },
+  { id: 'enemy-erizo-coral', name: 'Erizo Coral', cost: 0, cooldownSeconds: 3, hp: 1800, damage: 90, speed: 6, width: 26, attackIntervalSeconds: 2.2, attackType: 'Single', attackRange: 0, classification: 'Traitless', abilities: [{ kind: 'Shield', shieldHp: 400 }] },
+  { id: 'enemy-rata-corsaria', name: 'Rata Corsaria', cost: 0, cooldownSeconds: 3, hp: 700, damage: 70, speed: 18, width: 18, attackIntervalSeconds: 1.3, attackType: 'Single', attackRange: 0, classification: 'Traitless', abilities: [{ kind: 'Strengthen', hpThresholdFraction: 0.5, damageMultiplier: 1.5 }] },
+  { id: 'enemy-capitan-ancla', name: 'Capitán Ancla', cost: 0, cooldownSeconds: 3, hp: 12000, damage: 150, speed: 4, width: 46, attackIntervalSeconds: 3.0, attackType: 'Area', attackRange: 0, areaRadius: 40, classification: 'Traitless', abilities: [{ kind: 'Knockback', chance: 0.2, distance: 40 }], immuneAbilities: ['MassiveDamage', 'TraitKiller', 'Knockback'] },
+  { id: 'enemy-calabazon', name: 'Calabazón', cost: 0, cooldownSeconds: 3, hp: 700, damage: 45, speed: 10, width: 24, attackIntervalSeconds: 1.8, attackType: 'Single', attackRange: 0, classification: 'Traitless', abilities: [{ kind: 'SummonOnDeath', summonCatId: 'enemy-calabacita', count: 1 }] },
+  { id: 'enemy-calabacita', name: 'Calabacita', cost: 0, cooldownSeconds: 3, hp: 150, damage: 20, speed: 20, width: 14, attackIntervalSeconds: 1.2, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-muneco-escarcha', name: 'Muñeco Escarcha', cost: 0, cooldownSeconds: 3, hp: 900, damage: 40, speed: 8, width: 24, attackIntervalSeconds: 2.4, attackType: 'LongRange', attackRange: 140, classification: 'Traitless', appliesEffect: { type: 'Freeze', durationSeconds: 1.5 } },
+  { id: 'enemy-abejorro-polen', name: 'Abejorro Polen', cost: 0, cooldownSeconds: 3, hp: 450, damage: 35, speed: 20, width: 20, attackIntervalSeconds: 1.4, attackType: 'Single', attackRange: 0, classification: 'Floating', appliesEffect: { type: 'Weaken', durationSeconds: 2, magnitude: 0.4 } },
+  /**
    * specs/027-capitulo-1-imperio-gatos (FR-001/FR-002/FR-004). 14 gatos jugables del Capítulo 1 — stats de
    * data-model.md § gatos jugables. Ninguno tiene arte por piezas (research.md Decisión 4: fallback procedural
    * ya satisface Constitución § III). evolutions sin requiredItemCount (sin vía de obtención de ítems, specs/010).

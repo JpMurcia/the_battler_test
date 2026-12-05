@@ -11,6 +11,7 @@ export function EntryNote({ block }: { block: EntryBlock | null }) {
     <p className="entry-note" role="status">
       {block.kind === 'locked' && `${t('map.block.locked')}: ${block.previousName}`}
       {block.kind === 'event' && t('map.block.event')}
+      {block.kind === 'mode' && t('mode.unlockHint')}
       {block.kind === 'energy' && (
         <>
           <Zap size={16} aria-hidden="true" />

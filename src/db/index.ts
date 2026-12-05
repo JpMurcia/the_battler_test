@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { currentDbName } from '../players/playerRegistry'
+import type { ModesProgress } from '../data/modes/progress'
 import type { BaseUpgradeId } from '../data/baseUpgrades'
 import { CATS, type RarityType } from '../data/cats'
 import { computeMissionEnergyMax } from '../data/missionEnergy'
@@ -155,6 +156,9 @@ export interface GamatotoRow {
 }
 
 /** specs/035-ototo-corps. `construction: null` = sin construcción en curso. `buildings` son las elecciones ya completadas. */
+/** specs/066 (FR-004). Progreso de los modos de juego; campos ausentes = valor por defecto. */
+export type ModesRow = { id: 1 } & Partial<ModesProgress>
+
 export interface OtotoCorpsRow {
   id: 1 // fila única (singleton)
   construction: OtotoConstruction | null
@@ -181,6 +185,7 @@ class BattleCatsDB extends Dexie {
   missions!: Table<MissionsRow, number>
   gamatoto!: Table<GamatotoRow, number>
   ototoCorps!: Table<OtotoCorpsRow, number>
+  modes!: Table<ModesRow, number>
 
   /** specs/065 (FR-001): cada jugador del dispositivo tiene su base; el primero, `BattleCatsDB`. */
   constructor(name = currentDbName()) {
@@ -233,6 +238,10 @@ class BattleCatsDB extends Dexie {
     })
     this.version(15).stores({
       ototoCorps: 'id',
+    })
+    // specs/066: tabla nueva; las anteriores no cambian.
+    this.version(16).stores({
+      modes: 'id',
     })
   }
 }

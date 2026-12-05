@@ -3,13 +3,14 @@ import { ALLY_CATS } from './catsAllies.ts'
 import { buildCatForm, CAT_FORMS } from './catForms.ts'
 import { CHAPTER1_CATS } from './catsChapter1.ts'
 import { ENEMIES } from './enemies.ts'
+import { SEA_ENEMIES } from './enemiesSea.ts'
 import { buildEnemy } from './enemyKit.ts'
 import { STARTER_CATS } from './catsStarter.ts'
 
 export { CAT_CANVAS, CAT_FEET_Y, type CatArt, type CatPart, type CatPartId } from './catKit.ts'
 
 export const CAT_ART: Record<string, CatArt> = Object.fromEntries(
-  [...[...STARTER_CATS, ...CHAPTER1_CATS, ...ALLY_CATS].map(buildCat), ...ENEMIES.map(buildEnemy)].map((art) => [art.id, art]),
+  [...[...STARTER_CATS, ...CHAPTER1_CATS, ...ALLY_CATS].map(buildCat), ...[...ENEMIES, ...SEA_ENEMIES].map(buildEnemy)].map((art) => [art.id, art]),
 )
 
 export type CatForm = 'Base' | 'Second' | 'True'

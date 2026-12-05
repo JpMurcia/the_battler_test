@@ -268,8 +268,8 @@ describe('LevelSelectScreen — Menú de Tesoros como panel propio (specs/026-na
     const onNavigate = vi.fn()
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
-    // El % cuenta los tesoros de los sets: 2 + 48 por cada capítulo (027, 060 y 063) = 146; 3/146 ≈ 2%.
-    fireEvent.click(screen.getByRole('button', { name: /Tesoros 2%/ }))
+    // El % cuenta los tesoros de los sets: 2 + 48 por cada capítulo (027, 060, 063 y 072) + 32 del Archipiélago (075) = 226; 3/226 ≈ 1%.
+    fireEvent.click(screen.getByRole('button', { name: /Tesoros 1%/ }))
 
     expect(screen.getByRole('heading', { name: 'Tesoros' })).toBeInTheDocument()
     // El mapa de etapas sigue en el documento detrás del panel (FR-004, mismo criterio que HubScreen).

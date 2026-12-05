@@ -1,3 +1,5 @@
+import type { StageRules } from './stageRules'
+
 export interface EnemyWaveEntry {
   catId: string
   spawnAtSeconds: number
@@ -10,6 +12,8 @@ export interface BaseHpTrigger {
 }
 
 export interface Level {
+  /** specs/066. Reglas de la etapa; ausente = la etapa de siempre. */
+  rules?: StageRules
   id: string
   name: string
   playerBaseHp: number
@@ -39,6 +43,8 @@ export interface Level {
   laneLength?: number
   /** specs/017-objetos-de-batalla (US3/FR-003). Ausente = sin objetos de batalla otorgados al ganar. */
   battleItemRewards?: { itemId: string; count: number }[]
+  /** specs/066: descuento de despliegue de una etapa de modo (el del arco de su etapa base). Ausente = el del arco o 1. */
+  costMultiplier?: number
   /** specs/023-mapa-de-etapas-visual (FR-001). Porcentaje 0-100 de posición del nodo dentro del área del mapa. */
   mapPosition: { x: number; y: number }
 }
@@ -419,3 +425,88 @@ export const IMPERIO_CAP3_LEVELS: Level[] = IMPERIO_CAP1_LEVELS.map((cap1, index
 })
 
 LEVELS.push(...IMPERIO_CAP3_LEVELS)
+
+/** specs/072 (FR-002). Capítulo 4, el verano: cuarta vuelta con base y recompensas mayores; la fuerza la pone el arco. */
+export const IMPERIO_CAP4_ENEMY_BASE_FACTOR = 1.7
+export const IMPERIO_CAP4_REWARD_FACTOR = 2.5
+
+export const IMPERIO_CAP4_LEVELS: Level[] = IMPERIO_CAP1_LEVELS.map((cap1, index) => {
+  const stageIndex = index + 1
+  const { firstVictoryUnlockCatId: _unlock, ...base } = cap1
+  return {
+    ...base,
+    id: `imperio-cap4-etapa-${stageIndex}`,
+    name: `Imperio de los Gatos — Cap. 4, Etapa ${stageIndex}`,
+    enemyBaseHp: Math.round(cap1.enemyBaseHp * IMPERIO_CAP4_ENEMY_BASE_FACTOR),
+    currencyReward: Math.round(cap1.currencyReward * IMPERIO_CAP4_REWARD_FACTOR),
+    energyCost: cap1.energyCost + 5,
+    region: 'imperio-de-los-gatos-cap4',
+    difficulty: cap1.difficulty + 36,
+    treasureId: `tesoro-imperio-cap4-etapa-${stageIndex}`,
+  }
+})
+
+LEVELS.push(...IMPERIO_CAP4_LEVELS)
+
+/**
+ * specs/075 (US1). Archipiélago de Verano: 32 etapas en 4 lugares de 8, con los enemigos del mar y relleno de los del
+ * Capítulo 1. La fuerza la pone el arco (`ARCHIPIELAGO_ENEMY_STRENGTH`); el jefe es el Capitán Ancla (etapa 32).
+ */
+const ARCHIPIELAGO_SEGMENT_WAVES: string[][][] = [
+  [
+    ['enemy-cangrejo-tenaza', 'enemy-gaviota-ladrona', 'enemy-turba'],
+    ['enemy-gaviota-ladrona', 'enemy-cangrejo-tenaza', 'enemy-planeador'],
+    ['enemy-turba', 'enemy-gaviota-ladrona', 'enemy-cangrejo-tenaza'],
+  ],
+  [
+    ['enemy-cangrejo-tenaza', 'enemy-pulpo-tintero', 'enemy-gaviota-ladrona'],
+    ['enemy-pulpo-tintero', 'enemy-gaviota-ladrona', 'enemy-turba'],
+    ['enemy-gaviota-ladrona', 'enemy-cangrejo-tenaza', 'enemy-pulpo-tintero'],
+  ],
+  [
+    ['enemy-rata-corsaria', 'enemy-cangrejo-tenaza', 'enemy-rata-corsaria', 'enemy-gaviota-ladrona'],
+    ['enemy-erizo-coral', 'enemy-rata-corsaria', 'enemy-pulpo-tintero', 'enemy-turba'],
+    ['enemy-gaviota-ladrona', 'enemy-erizo-coral', 'enemy-rata-corsaria', 'enemy-planeador'],
+  ],
+  [
+    ['enemy-erizo-coral', 'enemy-rata-corsaria', 'enemy-pulpo-tintero', 'enemy-gaviota-ladrona'],
+    ['enemy-cangrejo-tenaza', 'enemy-pulpo-tintero', 'enemy-rata-corsaria', 'enemy-foca-blindada'],
+    ['enemy-rata-corsaria', 'enemy-gaviota-ladrona', 'enemy-erizo-coral', 'enemy-pulpo-tintero'],
+  ],
+]
+
+const ARCHIPIELAGO_SPAWNS = [5, 16, 30, 44]
+
+function buildArchipielagoLevel(stageIndex: number): Level {
+  const waves = ARCHIPIELAGO_SEGMENT_WAVES[Math.floor((stageIndex - 1) / 8)]
+  const wave = waves[stageIndex % waves.length]
+  return {
+    id: `archipielago-etapa-${stageIndex}`,
+    name: `Archipiélago de Verano — Etapa ${stageIndex}`,
+    playerBaseHp: 1000,
+    enemyBaseHp: 4000 + stageIndex * 100,
+    maxEnergy: 100,
+    energyRegenPerSecond: 5,
+    currencyReward: 1000 + stageIndex * 25,
+    enemyWave: wave.map((catId, i) => ({ catId, spawnAtSeconds: ARCHIPIELAGO_SPAWNS[i] })),
+    energyCost: 24 + Math.floor(stageIndex / 4),
+    region: 'archipielago-de-verano',
+    difficulty: 49 + Math.floor((stageIndex - 1) / 4),
+    mapPosition: buildImperioCap1MapPosition(stageIndex),
+    treasureId: `tesoro-archipielago-etapa-${stageIndex}`,
+  }
+}
+
+export const ARCHIPIELAGO_LEVELS: Level[] = Array.from({ length: 32 }, (_, index) => buildArchipielagoLevel(index + 1))
+ARCHIPIELAGO_LEVELS[31] = {
+  ...ARCHIPIELAGO_LEVELS[31],
+  enemyBaseHp: 12000,
+  enemyWave: [
+    { catId: 'enemy-rata-corsaria', spawnAtSeconds: 5 },
+    { catId: 'enemy-pulpo-tintero', spawnAtSeconds: 14 },
+    { catId: 'enemy-capitan-ancla', spawnAtSeconds: 24 },
+    { catId: 'enemy-gaviota-ladrona', spawnAtSeconds: 40 },
+  ],
+}
+
+LEVELS.push(...ARCHIPIELAGO_LEVELS)

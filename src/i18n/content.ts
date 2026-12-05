@@ -82,6 +82,9 @@ const CONTENT: Record<string, Other> = {
   'Capítulo 1': ['Chapter 1', '第1章', 'Chapitre 1'],
   'Capítulo 2': ['Chapter 2', '第2章', 'Chapitre 2'],
   'Capítulo 3': ['Chapter 3', '第3章', 'Chapitre 3'],
+  'Capítulo 4': ['Chapter 4', '第4章', 'Chapitre 4'],
+  'Imperio de los Gatos — Capítulo 4': ['Cat Empire — Chapter 4', '猫之帝国 — 第4章', 'Empire des chats — Chapitre 4'],
+  'Set Imperio de los Gatos — Capítulo 4': ['Cat Empire set — Chapter 4', '猫之帝国套组 — 第4章', 'Ensemble Empire des chats — Chapitre 4'],
   'Nivel 1': ['Level 1', '第1关', 'Niveau 1'],
   'Nivel 2: Hacia el Futuro': ['Level 2: Into the Future', '第2关：迈向未来', 'Niveau 2 : Vers le futur'],
   'Nivel Semilla (Demo)': ['Seed Level (Demo)', '种子关卡（演示）', 'Niveau graine (démo)'],
@@ -116,6 +119,25 @@ const CONTENT: Record<string, Other> = {
   'Noche de Faroles: Fase Especial': ['Lantern Night: Special Phase', '灯笼之夜：特别阶段', 'Nuit des lanternes : phase spéciale'],
   'Festival de Primavera': ['Spring Festival', '春日祭', 'Festival du printemps'],
   'Festival de Primavera: Fase Especial': ['Spring Festival: Special Phase', '春日祭：特别阶段', 'Festival du printemps : phase spéciale'],
+  // specs/075
+  'Nieve de Cascabel': ['Jingle Snow', '铃铛雪', 'Neige des grelots'],
+  'Nieve de Cascabel: Fase Especial': ['Jingle Snow: Special Phase', '铃铛雪：特别阶段', 'Neige des grelots : phase spéciale'],
+  'Archipiélago de Verano': ['Summer Archipelago', '夏日群岛', "Archipel d'été"],
+  'Set Archipiélago de Verano': ['Summer Archipelago set', '夏日群岛套组', "Ensemble Archipel d'été"],
+  'Faro Concha': ['Seashell Lighthouse', '贝壳灯塔', 'Phare Coquillage'],
+  'Cala Espuma': ['Foam Cove', '泡沫湾', "Crique d'Écume"],
+  'Dunas Salinas': ['Salt Dunes', '盐沙丘', 'Dunes Salines'],
+  'Bahía del Ancla': ['Anchor Bay', '船锚湾', "Baie de l'Ancre"],
+  'Cangrejo Tenaza': ['Pincer Crab', '钳子蟹', 'Crabe Tenaille'],
+  'Gaviota Ladrona': ['Thief Gull', '小偷海鸥', 'Mouette Voleuse'],
+  'Pulpo Tintero': ['Inkwell Octopus', '墨水章鱼', 'Poulpe Encrier'],
+  'Erizo Coral': ['Coral Urchin', '珊瑚海胆', 'Oursin Corail'],
+  'Rata Corsaria': ['Corsair Rat', '海盗鼠', 'Rat Corsaire'],
+  'Capitán Ancla': ['Captain Anchor', '船锚船长', 'Capitaine Ancre'],
+  'Calabazón': ['Big Pumpkin', '大南瓜', 'Grosse Citrouille'],
+  'Calabacita': ['Little Pumpkin', '小南瓜', 'Petite Citrouille'],
+  'Muñeco Escarcha': ['Frost Snowman', '冰霜雪人', 'Bonhomme Givre'],
+  'Abejorro Polen': ['Pollen Bumblebee', '花粉熊蜂', 'Bourdon Pollen'],
   'Banner Estándar': ['Standard Banner', '标准卡池', 'Bannière standard'],
   // Objetos, misiones, expediciones y mejoras
   'Aceleración de Velocidad': ['Speed Boost', '加速', 'Accélération'],
@@ -225,6 +247,8 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray, locale: Exclude<Locale, 'es'>) =>
     /^Imperio de los Gatos — Cap\. (\d+), Etapa (\d+)$/,
     (m, l) => ({ en: `Cat Empire — Ch. ${m[1]}, Stage ${m[2]}`, zh: `猫之帝国 — 第${m[1]}章 第${m[2]}关`, fr: `Empire des chats — Ch. ${m[1]}, étape ${m[2]}` })[l],
   ],
+  // specs/075
+  [/^Archipiélago de Verano — Etapa (\d+)$/, (m, l) => ({ en: `Summer Archipelago — Stage ${m[1]}`, zh: `夏日群岛 — 第${m[1]}关`, fr: `Archipel d'été — étape ${m[1]}` })[l]],
 ]
 
 export function localizeContent(text: string, locale: Locale): string {

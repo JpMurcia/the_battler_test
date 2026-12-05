@@ -126,7 +126,45 @@ export function Landmark({ art, palette, defs }: { art: PlaceArt; palette: Seaso
           <MaskFace y={-40} scale={1} />
         </g>
       )
+    case 'faro':
+      return <Lighthouse />
+    case 'barco':
+      return <Ship />
   }
+}
+
+/** specs/075. Dibujos de la hoja aprobada (lienzo de 300, base en y≈260), reducidos al tamaño de los monumentos. */
+const SHEET = 'translate(-72 -125) scale(0.48)'
+const SHEET_INK = { ...INKED, strokeWidth: 6 }
+
+function Lighthouse() {
+  return (
+    <g transform={SHEET}>
+      <path d="M172 70L260 50V90Z" fill={ART.beam} opacity={0.85} />
+      <path d="M40 260Q150 220 260 260V276H40Z" fill={ART.sand} {...SHEET_INK} />
+      <path d="M124 260L134 110H166L176 260Z" fill={ART.white} {...SHEET_INK} />
+      <path d="M128 200H172L174 224H126ZM131 150H169L170 170H130Z" fill={ART.lighthouseRoof} />
+      <path d="M120 110H180V90H120Z" fill={ART.slot} {...SHEET_INK} />
+      <path d="M128 90V60H172V90Z" fill={ART.lamp} {...SHEET_INK} />
+      <path d="M120 60L150 34L180 60Z" fill={ART.lighthouseRoof} {...SHEET_INK} />
+    </g>
+  )
+}
+
+function Ship() {
+  return (
+    <g transform="translate(-72 -134) scale(0.48)">
+      <path d="M150 230V60" stroke={ART.ink} strokeWidth={14} />
+      <path d="M150 230V60" stroke={ART.hull} strokeWidth={8} />
+      <path d="M154 70Q230 110 154 200Z M146 80Q80 120 146 190Z" fill={ART.sail} {...SHEET_INK} />
+      <path d="M150 60L196 46L150 32Z" fill={ART.flag} {...SHEET_INK} />
+      <circle cx={176} cy={44} r={5} fill={ART.white} />
+      <path d="M30 230H270L240 280H60Z" fill={ART.hull} {...SHEET_INK} />
+      <path d="M50 248H250" stroke={ART.hullDark} strokeWidth={8} />
+      <circle cx={90} cy={252} r={10} fill={ART.flag} {...SHEET_INK} />
+      <circle cx={210} cy={252} r={10} fill={ART.flag} {...SHEET_INK} />
+    </g>
+  )
 }
 
 export function MaskFace({ y, scale }: { y: number; scale: number }) {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { audio } from '../../audio/audioEngine'
 import { CATS, type Cat } from '../../data/cats'
 import { getDeployCost } from '../../data/deployCost'
+import { getRuleDeployBlock } from '../../data/stageRules'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useGameStore } from '../../state/useGameStore'
 import { MAX_ACTIVE_TEAM_SIZE, useMetaStore } from '../../state/useMetaStore'
@@ -20,17 +21,21 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
   // Medio segundo de resolución: la cuenta se lee bien y no repinta por fotograma.
   const wait = useGameStore((state) => Math.ceil((state.deployCooldowns[cat.id] ?? 0) * 2) / 2)
   const affordable = useGameStore((state) => state.energy.current >= cost)
+  // specs/066: una regla de la etapa lo impide (rareza, coste, una vez, máximo en el campo).
+  const ruleBlocked = useGameStore(
+    (state) => state.rules !== undefined && getRuleDeployBlock(state.rules, cat, state.deployedCatIds, state.units.filter((unit) => unit.team === 'Player').length) !== null,
+  )
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const heldRef = useRef(false)
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
-  const ready = wait <= 0 && affordable
-  const status = wait > 0 ? t('battle.recharging') : affordable ? '' : t('battle.noEnergy')
+  const ready = wait <= 0 && affordable && !ruleBlocked
+  const status = ruleBlocked ? t('rule.blocked') : wait > 0 ? t('battle.recharging') : affordable ? '' : t('battle.noEnergy')
   const cancelHold = () => clearTimeout(timerRef.current)
   return (
     <button
       data-sfx="none"
-      className={`deploy-card${wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
+      className={`deploy-card${ruleBlocked ? ' deploy-card--poor deploy-card--ruled' : wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
       aria-label={[tn(cat.name), `${t('battle.cost')} ${cost}`, status].filter(Boolean).join(', ')}
       aria-disabled={!ready && !infoMode}
       aria-keyshortcuts="i"
@@ -117,25 +122,65 @@ function UnitInfo({ cat, onClose }: { cat: Cat; onClose: () => void }) {
   )
 }
 
+/** specs/066 (cinta): los gatos llegan solos; tocar uno lo despliega gratis. */
+function ConveyorCards() {
+  const { t } = useTranslation()
+  const cards = useGameStore((state) => state.conveyor?.cards)
+  if (!cards) return null
+  return (
+    <div className="deploy-cards deploy-cards--conveyor" role="group" aria-label={t('rule.conveyor')}>
+      {cards.map((catId, index) => {
+        const cat = CATS.find((candidate) => candidate.id === catId)
+        if (!cat) return null
+        return (
+          <button
+            key={`${index}-${catId}`}
+            data-sfx="none"
+            className="deploy-card"
+            aria-label={tn(cat.name)}
+            onClick={() => {
+              if (!useGameStore.getState().deployUnit(cat.id)) audio.play('denied')
+            }}
+          >
+            <span className="deploy-card__art">
+              <UnitPortrait catId={cat.id} role="ally" />
+            </span>
+            <span className="deploy-card__name">{tn(cat.name)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function DeployBar() {
   const { t } = useTranslation()
   const ownedCats = useMetaStore((state) => state.ownedCats)
   const team = useMetaStore((state) => state.activeTeamCatIds)
+  const fixedTeam = useGameStore((state) => state.rules?.fixedTeam?.catIds)
+  const conveyor = useGameStore((state) => state.rules?.conveyor !== undefined)
   const [infoMode, setInfoMode] = useState(false)
   const [infoId, setInfoId] = useState<string | null>(null)
   const infoCat = CATS.find((cat) => cat.id === infoId)
 
   // specs/023 (FR-016): los equipos heredados de más de 6 se recortan.
-  const cats = CATS.filter((cat) => cat.id in ownedCats && (team.length === 0 || team.includes(cat.id))).slice(0, MAX_ACTIVE_TEAM_SIZE)
+  // specs/066: con equipo fijo se juega con esos gatos, los tengas o no.
+  const cats = fixedTeam
+    ? CATS.filter((cat) => fixedTeam.includes(cat.id))
+    : CATS.filter((cat) => cat.id in ownedCats && (team.length === 0 || team.includes(cat.id))).slice(0, MAX_ACTIVE_TEAM_SIZE)
   const close = () => setInfoId(null)
   return (
     <div className="deploy" onKeyDown={(event) => event.key === 'Escape' && (close(), setInfoMode(false))}>
       {infoCat && <UnitInfo cat={infoCat} onClose={close} />}
-      <div className="deploy-cards" role="group" aria-label={t('battle.deploy')}>
-        {cats.map((cat) => (
-          <DeployCard key={cat.id} cat={cat} infoMode={infoMode} onInfo={() => setInfoId(cat.id)} />
-        ))}
-      </div>
+      {conveyor ? (
+        <ConveyorCards />
+      ) : (
+        <div className="deploy-cards" role="group" aria-label={t('battle.deploy')}>
+          {cats.map((cat) => (
+            <DeployCard key={cat.id} cat={cat} infoMode={infoMode} onInfo={() => setInfoId(cat.id)} />
+          ))}
+        </div>
+      )}
       <button
         className={`btn btn-icon deploy__info${infoMode ? ' btn-primary' : ''}`}
         aria-label={t('battle.info')}

@@ -6,6 +6,7 @@ import { CATS } from '../../data/cats'
 import type { Level } from '../../data/levels'
 import { getMissionEnergyCost } from '../../data/missionEnergyCost'
 import { findArcByLevelId } from '../../data/sagaArcs'
+import { bossPhasesFor } from '../../data/bossPhases'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useMetaStore } from '../../state/useMetaStore'
 import { useBrand } from '../../theme/useBrand'
@@ -13,6 +14,7 @@ import { EntryNote } from '../shared/EntryNote'
 import { UnitPortrait } from '../shared/UnitPortrait'
 import { useEntryBlock } from '../shared/useEntryBlock'
 import { useScrollCue } from '../shared/useScrollCue'
+import { StarButtons } from './StarButtons'
 import '../shared/scroll-cue.css'
 
 const nameOf = (catId: string) => tn(CATS.find((cat) => cat.id === catId)?.name) ?? catId
@@ -21,10 +23,12 @@ interface StageDetailProps {
   level: Level
   onAttack: () => void
   onClose: () => void
+  /** specs/067: entra a la versión ★2/★3. */
+  onPlayStar?: (levelId: string) => void
 }
 
 /** Panel de etapa: qué cuesta, qué da, quién espera y por qué no se puede entrar (FR-013, FR-014). */
-export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
+export function StageDetail({ level, onAttack, onClose, onPlayStar }: StageDetailProps) {
   const cueRef = useRef<HTMLDivElement>(null)
   useScrollCue(cueRef)
   const { t } = useTranslation()
@@ -65,6 +69,7 @@ export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
             <b>{Math.round(level.enemyBaseHp * strength)}</b>
           </span>
         </p>
+        {bossPhasesFor(level) && <p className="stage-detail-panel__fury">{t('map.bossPhases')}</p>}
         <h2>{t('map.rewards')}</h2>
         <ul className="stage-rewards">
           <li>
@@ -109,10 +114,13 @@ export function StageDetail({ level, onAttack, onClose }: StageDetailProps) {
         )}
       </div>
       <EntryNote block={block} />
-      <button className="btn btn-primary" disabled={block !== null} onClick={onAttack}>
-        <Swords size={18} aria-hidden="true" />
-        {t('map.attack')}
-      </button>
+      <div className="stage-detail-panel__actions">
+        <button className="btn btn-primary" disabled={block !== null} onClick={onAttack}>
+          <Swords size={18} aria-hidden="true" />
+          {t('map.attack')}
+        </button>
+        {onPlayStar && <StarButtons level={level} onPlay={onPlayStar} />}
+      </div>
     </aside>
   )
 }
