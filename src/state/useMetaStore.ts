@@ -16,6 +16,8 @@ import {
 import {
   MAX_TALENT_POINTS,
   getTalentPointCost,
+  getTalentRefund,
+  hasTalentPoints,
   isTalentEligible,
   type CatTalents,
 } from '../data/talents'
@@ -173,6 +175,8 @@ interface MetaState {
   investStatBoostTalent: (catId: string, stat: 'hp' | 'damage') => boolean
   /** specs/036-talentos-orbes (US3/FR-004/FR-007). `false` = gato no elegible, rasgo distinto ya fijado, NP insuficiente, o pista al máximo. */
   investOrbTalent: (catId: string, classification: ClassificationType) => boolean
+  /** specs/059 (US1). Borra los talentos del gato y devuelve los NP gastados; `false` si no lo posee o no tiene puntos. */
+  resetTalents: (catId: string) => boolean
   selectBattleItem: (itemId: string) => boolean
   deselectBattleItem: (itemId: string) => void
   consumeSelectedBattleItems: () => { speedMultiplier: number; energyBonus: number }
@@ -759,6 +763,20 @@ export const useMetaStore = create<MetaState>((set, get) => ({
     set({ ownedCats: { ...get().ownedCats, [catId]: updated }, npCurrency })
     void db.ownedCats.put({ catId, ...updated })
     void db.playerProfile.update(1, { npCurrency })
+    return true
+  },
+
+  resetTalents: (catId) => {
+    const owned = get().ownedCats[catId]
+    if (!owned || !hasTalentPoints(owned.talents)) return false
+
+    const npCurrency = get().npCurrency + getTalentRefund(owned.talents)
+    const { talents: _reset, ...updated } = owned
+    set({ ownedCats: { ...get().ownedCats, [catId]: updated }, npCurrency })
+    void db.transaction('rw', db.ownedCats, db.playerProfile, async () => {
+      await db.ownedCats.put({ catId, ...updated })
+      await db.playerProfile.update(1, { npCurrency })
+    })
     return true
   },
 

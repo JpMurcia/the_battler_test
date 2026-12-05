@@ -1,8 +1,13 @@
+import { RotateCcw } from 'lucide-react'
 import { useState } from 'react'
+import { CATS } from '../../data/cats'
+import { tn } from '../../i18n/content'
 import { useTranslation } from '../../i18n/useTranslation'
-import { DEBUFF_RESISTANCE_OPTIONS, MAX_TALENT_POINTS, ORB_CLASSIFICATION_OPTIONS, getTalentPointCost } from '../../data/talents'
+import { DEBUFF_RESISTANCE_OPTIONS, MAX_TALENT_POINTS, ORB_CLASSIFICATION_OPTIONS, getTalentPointCost, getTalentRefund, hasTalentPoints } from '../../data/talents'
+import { PanelOverlay } from '../shared/PanelOverlay'
 import { useMetaStore } from '../../state/useMetaStore'
 import { useBrand } from '../../theme/useBrand'
+import './talents.css'
 
 /** specs/036-talentos-orbes (US1). Sección visible solo para un gato elegible (Forma Verdadera + Megarraro/Legendario). */
 export function TalentsSection({ catId }: { catId: string }) {
@@ -15,6 +20,12 @@ export function TalentsSection({ catId }: { catId: string }) {
   const investOrbTalent = useMetaStore((state) => state.investOrbTalent)
   const [debuffChoice, setDebuffChoice] = useState(DEBUFF_RESISTANCE_OPTIONS[0])
   const [orbChoice, setOrbChoice] = useState(ORB_CLASSIFICATION_OPTIONS[0])
+  // specs/059: reiniciar todos los talentos del gato, con confirmación.
+  const resetTalents = useMetaStore((state) => state.resetTalents)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const np = text(brand.currencies.np)
+  const refund = getTalentRefund(owned?.talents)
+  const catName = tn(CATS.find((cat) => cat.id === catId)?.name) ?? ''
 
   const debuffResistance = owned?.talents?.debuffResistance
   const debuffPoints = debuffResistance?.points ?? 0
@@ -111,6 +122,35 @@ export function TalentsSection({ catId }: { catId: string }) {
           </button>
         </li>
       </ul>
+
+      <div className="talent-reset">
+        <button className="btn" disabled={!hasTalentPoints(owned?.talents)} onClick={() => setConfirmReset(true)}>
+          <RotateCcw size={16} aria-hidden="true" /> {t('talent.reset')}
+        </button>
+        <span className="list-card__meta">{t('talent.resetHint')}</span>
+      </div>
+      {confirmReset && (
+        <PanelOverlay labelledBy={t('talent.resetTitle')} onClose={() => setConfirmReset(false)} compact>
+          <div className="sheet talent-reset__confirm">
+            <h2 className="sheet__title">{t('talent.resetTitle')}</h2>
+            <p>{t('talent.resetBody').replace('{cat}', catName).replace('{amount}', `${refund} ${np}`)}</p>
+            <div className="talent-reset__row">
+              <button className="btn" autoFocus onClick={() => setConfirmReset(false)}>
+                {t('ui.cancel')}
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  resetTalents(catId)
+                  setConfirmReset(false)
+                }}
+              >
+                {t('talent.resetConfirm')}
+              </button>
+            </div>
+          </div>
+        </PanelOverlay>
+      )}
     </div>
   )
 }

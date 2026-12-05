@@ -279,3 +279,38 @@ describe('UnitDetailPanel — Dinero Extra e inmunidades (specs/040-dinero-extra
     expect(screen.queryByText(/Inmune a/)).not.toBeInTheDocument()
   })
 })
+
+describe('UnitDetailPanel — Reinicio de talentos (specs/059)', () => {
+  beforeEach(() => {
+    useMetaStore.setState({
+      ownedCats: {
+        'legend-cat-eclipse': { level: 1, experienceInvested: 0, evolutionStage: 'True', talents: { orb: { classification: 'Red', points: 2 } } },
+      },
+      evolutionItems: {},
+      npCurrency: 0,
+    })
+  })
+
+  it('pide confirmación con el NP a recuperar; confirmar devuelve el NP y vuelve a ofrecer elegir rasgo', () => {
+    render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar talentos' }))
+    const dialog = screen.getByRole('dialog', { name: '¿Reiniciar los talentos?' })
+    expect(dialog).toHaveTextContent('300 NP')
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Reiniciar' }))
+    expect(useMetaStore.getState().npCurrency).toBe(300)
+    expect(screen.getByLabelText('Elegir rasgo')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reiniciar talentos' })).toBeDisabled()
+  })
+
+  it('cancelar no cambia nada', () => {
+    render(<UnitDetailPanel catId="legend-cat-eclipse" onClose={noop} />)
+    openUpgrade()
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar talentos' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(useMetaStore.getState().npCurrency).toBe(0)
+    expect(useMetaStore.getState().ownedCats['legend-cat-eclipse'].talents?.orb?.points).toBe(2)
+  })
+})

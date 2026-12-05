@@ -1850,3 +1850,43 @@ describe('useMetaStore — Cabeza de Cañón (specs/041-cabezas-de-canon US1)', 
     expect(useMetaStore.getState().ototoBuildings.cannonHead).toBe('Freeze')
   })
 })
+
+describe('useMetaStore — Reinicio de talentos (specs/059)', () => {
+  beforeEach(async () => {
+    await useMetaStore.getState().hydrate()
+    useMetaStore.setState({
+      npCurrency: 1000,
+      ownedCats: {
+        ...useMetaStore.getState().ownedCats,
+        'legend-cat-eclipse': { level: 1, experienceInvested: 0, evolutionStage: 'True' },
+      },
+    })
+  })
+
+  it('devuelve todo el NP gastado, borra los talentos, persiste y deja reelegir otro rasgo', async () => {
+    const store = useMetaStore.getState()
+    store.investOrbTalent('legend-cat-eclipse', 'Red')
+    store.investOrbTalent('legend-cat-eclipse', 'Red')
+    store.investStatBoostTalent('legend-cat-eclipse', 'hp')
+    expect(useMetaStore.getState().npCurrency).toBe(600)
+
+    expect(useMetaStore.getState().resetTalents('legend-cat-eclipse')).toBe(true)
+    expect(useMetaStore.getState().npCurrency).toBe(1000)
+    expect(useMetaStore.getState().ownedCats['legend-cat-eclipse'].talents).toBeUndefined()
+
+    await vi.waitFor(async () => {
+      await useMetaStore.getState().hydrate()
+      expect(useMetaStore.getState().npCurrency).toBe(1000)
+    })
+    expect(useMetaStore.getState().ownedCats['legend-cat-eclipse'].talents).toBeUndefined()
+
+    expect(useMetaStore.getState().investOrbTalent('legend-cat-eclipse', 'Black')).toBe(true)
+    expect(useMetaStore.getState().ownedCats['legend-cat-eclipse'].talents?.orb).toEqual({ classification: 'Black', points: 1 })
+  })
+
+  it('sin puntos o sin poseer el gato devuelve false y no cambia el NP', () => {
+    expect(useMetaStore.getState().resetTalents('legend-cat-eclipse')).toBe(false)
+    expect(useMetaStore.getState().resetTalents('no-existe')).toBe(false)
+    expect(useMetaStore.getState().npCurrency).toBe(1000)
+  })
+})

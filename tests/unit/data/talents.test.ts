@@ -40,3 +40,18 @@ describe('talents (specs/036-talentos-orbes)', () => {
     expect(isTalentEligible('True', undefined)).toBe(false)
   })
 })
+
+describe('specs/059 — reembolso del reinicio', () => {
+  it('sin talentos devuelve 0 y no hay puntos', async () => {
+    const { getTalentRefund, hasTalentPoints } = await import('../../../src/data/talents')
+    expect(getTalentRefund(undefined)).toBe(0)
+    expect(hasTalentPoints({ statBoost: { hp: 0, damage: 0 } })).toBe(false)
+  })
+
+  it('suma lo gastado en cada pista: 100+200 (resistencia) + 100 (HP) + 100+200+300 (orbe)', async () => {
+    const { getTalentRefund, hasTalentPoints } = await import('../../../src/data/talents')
+    const talents = { debuffResistance: { effect: 'Freeze' as const, points: 2 }, statBoost: { hp: 1, damage: 0 }, orb: { classification: 'Red' as const, points: 3 } }
+    expect(getTalentRefund(talents)).toBe(1000)
+    expect(hasTalentPoints(talents)).toBe(true)
+  })
+})

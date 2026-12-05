@@ -1,0 +1,29 @@
+/* specs/059: reinicio de talentos. */
+
+.talent-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bc-space-4);
+  margin-top: var(--bc-space-4);
+}
+
+.talent-reset .btn {
+  min-height: 44px;
+}
+
+.talent-reset__confirm {
+  display: grid;
+  gap: var(--bc-space-6);
+}
+
+.talent-reset__confirm p {
+  margin: 0;
+}
+
+.talent-reset__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bc-space-4);
+}

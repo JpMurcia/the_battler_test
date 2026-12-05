@@ -448,6 +448,11 @@ export type TranslationKey =
   | 'talent.orb'
   | 'talent.points'
   | 'talent.addPoint'
+  | 'talent.reset'
+  | 'talent.resetHint'
+  | 'talent.resetTitle'
+  | 'talent.resetBody'
+  | 'talent.resetConfirm'
   | 'upgrade.units'
   | 'shop.buy'
   | 'upgrade.base'
@@ -898,6 +903,11 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'talent.orb': { es: 'Orbe', en: 'Orb', zh: '宝珠', fr: 'Orbe' },
   'talent.points': { es: 'puntos', en: 'points', zh: '点', fr: 'points' },
   'talent.addPoint': { es: '+1 punto', en: '+1 point', zh: '+1点', fr: '+1 point' },
+  'talent.reset': { es: 'Reiniciar talentos', en: 'Reset talents', zh: '重置天赋', fr: 'Réinitialiser les talents' },
+  'talent.resetHint': { es: 'Recupera los NP y vuelve a elegir debuff y rasgo.', en: 'Get your NP back and choose the debuff and trait again.', zh: '返还NP，并可重新选择减益和属性。', fr: 'Récupère tes NP et choisis à nouveau l’affaiblissement et le trait.' },
+  'talent.resetTitle': { es: '¿Reiniciar los talentos?', en: 'Reset the talents?', zh: '重置天赋？', fr: 'Réinitialiser les talents ?' },
+  'talent.resetBody': { es: 'Se borran todos los puntos de {cat} y recuperas {amount}. Después puedes elegir otro debuff y otro rasgo.', en: 'All of {cat}’s points are cleared and you get back {amount}. Then you can pick another debuff and trait.', zh: '{cat}的所有天赋点将被清空，返还{amount}。之后可以重新选择减益和属性。', fr: 'Tous les points de {cat} sont effacés et tu récupères {amount}. Tu pourras ensuite choisir un autre affaiblissement et un autre trait.' },
+  'talent.resetConfirm': { es: 'Reiniciar', en: 'Reset', zh: '重置', fr: 'Réinitialiser' },
   'upgrade.units': { es: 'Unidades', en: 'Units', zh: '单位', fr: 'Unités' },
   'shop.buy': { es: 'Comprar', en: 'Buy', zh: '购买', fr: 'Acheter' },
   'upgrade.base': { es: 'Base', en: 'Base', zh: '基地', fr: 'Base' },
