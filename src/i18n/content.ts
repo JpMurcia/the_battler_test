@@ -94,6 +94,9 @@ const CONTENT: Record<string, Other> = {
   'Etapas de Fantasía': ['Fantasy Stages', '幻想关卡', 'Étapes fantastiques'],
   'Etapas de Fantasía: Fase Especial': ['Fantasy Stages: Special Phase', '幻想关卡：特别阶段', 'Étapes fantastiques : phase spéciale'],
   'Festival de Tesoros': ['Treasure Festival', '宝物节', 'Festival des trésors'],
+  'Noche de Luna Felina': ['Feline Moon Night', '猫月之夜', 'Nuit de la Lune féline'],
+  'Noche de Luna Felina: Fase Especial': ['Feline Moon Night: Special Phase', '猫月之夜：特别阶段', 'Nuit de la Lune féline : phase spéciale'],
+  'Aniversario Felino': ['Feline Anniversary', '猫咪周年庆', 'Anniversaire félin'],
   'Banner Estándar': ['Standard Banner', '标准卡池', 'Bannière standard'],
   // Objetos, misiones, expediciones y mejoras
   'Aceleración de Velocidad': ['Speed Boost', '加速', 'Accélération'],

@@ -344,6 +344,8 @@ export type TranslationKey =
   | 'event.map'
   | 'event.title'
   | 'event.none'
+  | 'event.soon'
+  | 'event.starts'
   | 'prep.items'
   | 'prep.upgradeHint'
   | 'prep.workshopHint'
@@ -799,6 +801,8 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'event.map': { es: 'Ir al mapa', en: 'Go to the map', zh: '前往地图', fr: 'Aller à la carte' },
   'event.title': { es: 'Eventos', en: 'Events', zh: '活动', fr: 'Événements' },
   'event.none': { es: 'No hay eventos activos ahora.', en: 'No active events right now.', zh: '当前没有活动。', fr: 'Aucun événement en cours.' },
+  'event.soon': { es: 'Próximamente', en: 'Coming up', zh: '即将开始', fr: 'Bientôt' },
+  'event.starts': { es: 'Empieza en', en: 'Starts in', zh: '距离开始', fr: 'Commence dans' },
   'prep.items': { es: 'Objetos de batalla', en: 'Battle items', zh: '战斗道具', fr: 'Objets de bataille' },
   'prep.upgradeHint': { es: 'Sube de nivel a tus gatos y la base', en: 'Level up your cats and base', zh: '提升猫与基地等级', fr: 'Améliorez vos chats et la base' },
   'prep.workshopHint': { es: 'Refuerza la base y el cañón', en: 'Reinforce the base and cannon', zh: '强化基地与大炮', fr: 'Renforcez la base et le canon' },

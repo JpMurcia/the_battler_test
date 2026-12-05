@@ -111,7 +111,7 @@ describe('Flujo de navegación completo (spec.md US3)', () => {
     expect(await screen.findByRole('heading', { name: 'Selección de Nivel' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Volver/ }))
     expect(await screen.findByRole('heading', { name: 'Base de Gatos' })).toBeInTheDocument()
-  })
+  }, 15_000) // flujo completo: bajo la suite entera roza los 5 s por defecto
 
   it('forzar Derrota muestra el modal de Derrota y navega de vuelta a Selección de Nivel al confirmar (US3 Scenario 6)', () => {
     useGameStore.setState({ status: 'Defeat', levelId: 'level-seed-demo' })

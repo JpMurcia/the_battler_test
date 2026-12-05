@@ -1,0 +1,33 @@
+/* specs/061 (US2): lista «Próximamente» del panel de Eventos. */
+.event-soon {
+  padding: var(--bc-space-3) var(--bc-space-4);
+  border: var(--ui-border-w) solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-glass);
+}
+
+.event-soon h2 {
+  margin: 0 0 var(--bc-space-2);
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-bold) var(--bc-text-md)/1.2 var(--ui-font-display);
+}
+
+.event-soon ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--bc-space-2);
+}
+
+.event-soon li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bc-space-4);
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-sm);
+}
+
+.event-soon li span:first-child {
+  color: var(--ui-text-primary);
+}

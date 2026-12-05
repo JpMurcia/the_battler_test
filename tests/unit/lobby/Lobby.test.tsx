@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getActiveWindow } from '../../../src/data/calendar'
 import { EVENT_BANNERS } from '../../../src/data/events'
 import { GACHA_BANNERS } from '../../../src/data/gacha'
 import { db, ensureDefaultProfile } from '../../../src/db'
@@ -84,7 +85,7 @@ describe('lobby: recursos e indicaciones', () => {
   it('un evento activo aparece con su tiempo, lleva al mapa y desaparece al terminar', () => {
     vi.useFakeTimers()
     const banner = EVENT_BANNERS[0]
-    const end = banner.timeWindows[0].endMs
+    const end = getActiveWindow(banner, new Date(2027, 0, 5).getTime())!.endMs // specs/061: días 1–10, termina el 11 a las 00:00
     vi.setSystemTime(end - 2000)
     const onNavigate = vi.fn()
     render(<HubScreen onNavigate={onNavigate} />)

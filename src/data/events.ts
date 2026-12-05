@@ -1,15 +1,12 @@
+import { getActiveWindow, type EventSchedule, type EventTimeWindow, type Recurrence } from './calendar'
 import { LEVELS, type Level } from './levels'
 
-export interface EventTimeWindow {
-  startMs: number
-  endMs: number
-}
+export type { EventTimeWindow, Recurrence }
 
 /** specs/014-banner-evento-especial (FR-001). */
-export interface EventBanner {
+export interface EventBanner extends EventSchedule {
   id: string
   name: string
-  timeWindows: EventTimeWindow[]
   /** Misma forma que `Level` (`specs/001`) — no pertenece a `LEVELS` ni a ningún `SagaArc.levelIds` (plan.md Key Design Decision 4). */
   specialStage: Level
   energyCost: number
@@ -20,7 +17,7 @@ export interface EventBanner {
  * Ventanas solapadas se resuelven por `some()` sin fusión de intervalos (FR-010, plan.md Key Design Decision 2).
  */
 export function isEventActive(banner: EventBanner, nowMs: number): boolean {
-  return banner.timeWindows.some((window) => nowMs >= window.startMs && nowMs < window.endMs)
+  return getActiveWindow(banner, nowMs) !== undefined
 }
 
 /**
@@ -48,16 +45,13 @@ export function getAllTreasureIds(): string[] {
 
 const EVENT_ENERGY_COST = 15
 
-/** Fixture de bootstrap — valores de diseño provisionales, no balanceados (tasks.md Fase 1/5). */
+/** specs/061: calendario mensual en hora local (Etapas de Fantasía días 1–10, Luna Felina días 15–21). */
 export const EVENT_BANNERS: EventBanner[] = [
   {
     id: 'evento-etapas-de-fantasia',
     name: 'Etapas de Fantasía',
-    timeWindows: [
-      // Ventana amplia que cubre el desarrollo/pruebas actuales, y una segunda ventana futura no solapada (US4).
-      { startMs: Date.parse('2026-01-01T00:00:00Z'), endMs: Date.parse('2026-12-31T23:59:59Z') },
-      { startMs: Date.parse('2027-06-01T00:00:00Z'), endMs: Date.parse('2027-06-08T00:00:00Z') },
-    ],
+    timeWindows: [],
+    recurrence: [{ kind: 'monthly', fromDay: 1, toDay: 10 }],
     specialStage: {
       id: 'evento-etapas-de-fantasia-fase-especial',
       name: 'Etapas de Fantasía: Fase Especial',
@@ -78,6 +72,33 @@ export const EVENT_BANNERS: EventBanner[] = [
       // specs/023-mapa-de-etapas-visual: esquina inferior derecha, no la superior — el panel de detalle
       // (.stage-detail-panel, right:8px/top:8px/width:190px) cubre físicamente la esquina superior derecha
       // mientras está abierto, lo que dejaba este nodo sin poder recibir clics con otro panel ya abierto.
+      mapPosition: { x: 90, y: 88 },
+    },
+    energyCost: EVENT_ENERGY_COST,
+  },
+  {
+    id: 'evento-luna-felina',
+    name: 'Noche de Luna Felina',
+    timeWindows: [],
+    recurrence: [{ kind: 'monthly', fromDay: 15, toDay: 21 }],
+    specialStage: {
+      id: 'evento-luna-felina-fase-especial',
+      name: 'Noche de Luna Felina: Fase Especial',
+      playerBaseHp: 1000,
+      enemyBaseHp: 1000,
+      maxEnergy: 100,
+      energyRegenPerSecond: 5,
+      currencyReward: 400,
+      enemyWave: [
+        { catId: 'solar-cat', spawnAtSeconds: 4 },
+        { catId: 'speed-cat', spawnAtSeconds: 10 },
+        { catId: 'speed-cat', spawnAtSeconds: 18 },
+        { catId: 'armored-cat', spawnAtSeconds: 28 },
+      ],
+      energyCost: EVENT_ENERGY_COST,
+      region: 'evento-luna-felina',
+      difficulty: 4,
+      treasureId: 'tesoro-evento-luna-felina',
       mapPosition: { x: 90, y: 88 },
     },
     energyCost: EVENT_ENERGY_COST,

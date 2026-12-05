@@ -30,4 +30,10 @@ describe('treasureFestival (specs/032-festival-de-tesoros)', () => {
   it('getFestivalTimeRemainingMs devuelve 0 si ninguna ventana contiene nowMs', () => {
     expect(getFestivalTimeRemainingMs(FESTIVAL, 3000)).toBe(0)
   })
+
+  it('specs/061 FR-003: si coinciden dos festivales gana el mayor multiplicador', () => {
+    const big = { ...FESTIVAL, id: 'grande', currencyMultiplier: 3 }
+    expect(getActiveTreasureFestival([FESTIVAL, big], 1500)).toBe(big)
+    expect(getActiveTreasureFestival([big, FESTIVAL], 1500)).toBe(big)
+  })
 })
