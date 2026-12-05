@@ -261,11 +261,11 @@ describe('LevelSelectScreen — banner de evento (specs/014-banner-evento-especi
 
 describe('LevelSelectScreen — Menú de Tesoros como panel propio (specs/026-navegacion-hub-mockup, US5/FR-010)', () => {
   it('el botón "Tesoros X%" abre TreasureMenuScreen superpuesto sin ocultar el mapa, con el mismo progreso', () => {
-    useMetaStore.setState({ obtainedTreasureIds: ['tesoro-nivel-1'] })
+    useMetaStore.setState({ obtainedTreasureIds: ['tesoro-nivel-1', 'tesoro-nivel-2'] })
     const onNavigate = vi.fn()
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
-    // specs/027-capitulo-1-imperio-gatos añadió 48 tesoros nuevos al total global (2 → 50): 1/50 ≈ 2%, no 50%.
+    // specs/027 añadió 48 tesoros al total global y specs/060 otros 48 (más el del evento): 2/99 ≈ 2%.
     fireEvent.click(screen.getByRole('button', { name: /Tesoros 2%/ }))
 
     expect(screen.getByRole('heading', { name: 'Tesoros' })).toBeInTheDocument()

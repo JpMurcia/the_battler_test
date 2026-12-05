@@ -17,6 +17,9 @@ export interface SagaArc {
   completionRewards: SagaArcCompletionRewards
 }
 
+/** specs/060 (FR-003). Multiplicador de vida y daño de los enemigos del Capítulo 2, afinado con `tests/unit/balance`. */
+export const IMPERIO_CAP2_ENEMY_STRENGTH = 1.5
+
 /** Fixture de bootstrap — valores de diseño provisionales, no balanceados (tasks.md Fase 1). */
 export const SAGA_ARCS: SagaArc[] = [
   {
@@ -66,6 +69,20 @@ export const SAGA_ARCS: SagaArc[] = [
     bossLevelId: 'imperio-cap1-etapa-48',
     bossCatId: 'enemy-la-mascara',
     completionRewards: { unlockCatIds: ['cat-veterano'] },
+  },
+  /**
+   * specs/060 (FR-003). Capítulo 2: las mismas etapas con enemigos más fuertes (`IMPERIO_CAP2_ENEMY_STRENGTH`) y el
+   * mismo descuento de despliegue. Ids por patrón, verificados 1:1 contra IMPERIO_CAP2_LEVELS en levels.test.ts.
+   */
+  {
+    id: 'arco-imperio-de-los-gatos-cap2',
+    name: 'Imperio de los Gatos — Capítulo 2',
+    levelIds: Array.from({ length: 48 }, (_, index) => `imperio-cap2-etapa-${index + 1}`),
+    costMultiplier: 0.67,
+    enemyStrengthMultiplier: IMPERIO_CAP2_ENEMY_STRENGTH,
+    bossLevelId: 'imperio-cap2-etapa-48',
+    bossCatId: 'enemy-la-mascara',
+    completionRewards: {},
   },
 ]
 

@@ -26,4 +26,11 @@ export const TREASURE_SETS: TreasureSet[] = [
     treasureIds: Array.from({ length: 48 }, (_, index) => `tesoro-imperio-cap1-etapa-${index + 1}`),
     passiveBonus: { type: 'CurrencyRewardMultiplier', value: 1.15 },
   },
+  /** specs/060 (FR-004). Los 48 tesoros del Capítulo 2. */
+  {
+    id: 'set-imperio-de-los-gatos-cap2',
+    name: 'Set Imperio de los Gatos — Capítulo 2',
+    treasureIds: Array.from({ length: 48 }, (_, index) => `tesoro-imperio-cap2-etapa-${index + 1}`),
+    passiveBonus: { type: 'EnergyRegenMultiplier', value: 1.1 },
+  },
 ]

@@ -80,6 +80,7 @@ const CONTENT: Record<string, Other> = {
   // Etapas, sagas y eventos
   'Imperio de los Gatos': ['Cat Empire', '猫之帝国', 'Empire des chats'],
   'Capítulo 1': ['Chapter 1', '第1章', 'Chapitre 1'],
+  'Capítulo 2': ['Chapter 2', '第2章', 'Chapitre 2'],
   'Nivel 1': ['Level 1', '第1关', 'Niveau 1'],
   'Nivel 2: Hacia el Futuro': ['Level 2: Into the Future', '第2关：迈向未来', 'Niveau 2 : Vers le futur'],
   'Nivel Semilla (Demo)': ['Seed Level (Demo)', '种子关卡（演示）', 'Niveau graine (démo)'],
@@ -88,6 +89,8 @@ const CONTENT: Record<string, Other> = {
   'Imperio de los Gatos — Capítulo 1': ['Cat Empire — Chapter 1', '猫之帝国 — 第1章', 'Empire des chats — Chapitre 1'],
   'Set Imperio de los Gatos': ['Cat Empire set', '猫之帝国套组', 'Ensemble Empire des chats'],
   'Set Imperio de los Gatos — Capítulo 1': ['Cat Empire set — Chapter 1', '猫之帝国套组 — 第1章', 'Ensemble Empire des chats — Chapitre 1'],
+  'Imperio de los Gatos — Capítulo 2': ['Cat Empire — Chapter 2', '猫之帝国 — 第2章', 'Empire des chats — Chapitre 2'],
+  'Set Imperio de los Gatos — Capítulo 2': ['Cat Empire set — Chapter 2', '猫之帝国套组 — 第2章', 'Ensemble Empire des chats — Chapitre 2'],
   'Etapas de Fantasía': ['Fantasy Stages', '幻想关卡', 'Étapes fantastiques'],
   'Etapas de Fantasía: Fase Especial': ['Fantasy Stages: Special Phase', '幻想关卡：特别阶段', 'Étapes fantastiques : phase spéciale'],
   'Festival de Tesoros': ['Treasure Festival', '宝物节', 'Festival des trésors'],

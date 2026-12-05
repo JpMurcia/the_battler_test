@@ -373,3 +373,26 @@ export const IMPERIO_CAP1_LEVELS: Level[] = Array.from({ length: 48 }, (_, index
 )
 
 LEVELS.push(...IMPERIO_CAP1_LEVELS)
+
+/** specs/060 (FR-002). Las mismas 48 etapas, con base enemiga y recompensas mayores; la fuerza extra de los enemigos
+ * la pone `enemyStrengthMultiplier` del arco (`sagaArcs.ts`). Sin desbloqueos de gatos: todos salen del Capítulo 1. */
+export const IMPERIO_CAP2_ENEMY_BASE_FACTOR = 1.25
+export const IMPERIO_CAP2_REWARD_FACTOR = 1.5
+
+export const IMPERIO_CAP2_LEVELS: Level[] = IMPERIO_CAP1_LEVELS.map((cap1, index) => {
+  const stageIndex = index + 1
+  const { firstVictoryUnlockCatId: _unlock, ...base } = cap1
+  return {
+    ...base,
+    id: `imperio-cap2-etapa-${stageIndex}`,
+    name: `Imperio de los Gatos — Cap. 2, Etapa ${stageIndex}`,
+    enemyBaseHp: Math.round(cap1.enemyBaseHp * IMPERIO_CAP2_ENEMY_BASE_FACTOR),
+    currencyReward: Math.round(cap1.currencyReward * IMPERIO_CAP2_REWARD_FACTOR),
+    energyCost: cap1.energyCost + 2,
+    region: 'imperio-de-los-gatos-cap2',
+    difficulty: cap1.difficulty + 12,
+    treasureId: `tesoro-imperio-cap2-etapa-${stageIndex}`,
+  }
+})
+
+LEVELS.push(...IMPERIO_CAP2_LEVELS)

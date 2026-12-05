@@ -30,6 +30,8 @@ export const toPath = (points: Point[]): string => points.map(({ x, y }, i) => `
 const REGION_BACKDROPS: Record<string, BackdropId> = {
   'imperio-de-los-gatos': 'ciudadela',
   'imperio-de-los-gatos-cap1': 'marcas',
+  // specs/060: el Capítulo 2 vuelve a la ciudadela (de noche con el tema por defecto).
+  'imperio-de-los-gatos-cap2': 'ciudadela',
 }
 
 /** Fondo de cada saga; los eventos se juegan en las islas. */
