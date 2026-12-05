@@ -264,11 +264,11 @@ describe('LevelSelectScreen — banner de evento (specs/014-banner-evento-especi
 
 describe('LevelSelectScreen — Menú de Tesoros como panel propio (specs/026-navegacion-hub-mockup, US5/FR-010)', () => {
   it('el botón "Tesoros X%" abre TreasureMenuScreen superpuesto sin ocultar el mapa, con el mismo progreso', () => {
-    useMetaStore.setState({ obtainedTreasureIds: ['tesoro-nivel-1', 'tesoro-nivel-2'] })
+    useMetaStore.setState({ obtainedTreasureIds: ['tesoro-nivel-1', 'tesoro-nivel-2', 'tesoro-imperio-cap1-etapa-1'] })
     const onNavigate = vi.fn()
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
-    // specs/027 añadió 48 tesoros al total global y specs/060 otros 48 (más el del evento): 2/99 ≈ 2%.
+    // El % cuenta los tesoros de los sets: 2 + 48 por cada capítulo (027, 060 y 063) = 146; 3/146 ≈ 2%.
     fireEvent.click(screen.getByRole('button', { name: /Tesoros 2%/ }))
 
     expect(screen.getByRole('heading', { name: 'Tesoros' })).toBeInTheDocument()
@@ -306,8 +306,8 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
     render(<LevelSelectScreen onNavigate={vi.fn()} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
-
-    expect(screen.getByRole('button', { name: 'Nivel Capítulo 1' })).toBeInTheDocument()
+    // specs/064: los capítulos se ven como el Mundo Felino; las etapas, dentro de su lugar.
+    expect(screen.getByRole('button', { name: /^Puerto Bigote,/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nivel 1' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nivel 2' })).not.toBeInTheDocument()
   })
@@ -320,7 +320,8 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
     expect(screen.getByRole('button', { name: 'Nivel 2' })).toHaveClass('stage-node--unlocked')
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
-    expect(screen.getByRole('button', { name: 'Nivel Capítulo 1' })).toHaveClass('stage-node--locked')
+    // specs/064: un lugar con todas sus etapas bloqueadas se ve bloqueado.
+    expect(screen.getByRole('button', { name: /^Puerto Bigote,/ })).toHaveAttribute('aria-disabled', 'true')
 
     fireEvent.click(screen.getByRole('button', { name: 'Imperio de los Gatos' }))
     // Mismo estado que antes de cambiar de pestaña — cambiar de pestaña es puramente presentación (FR-008).
@@ -333,9 +334,11 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
     render(<LevelSelectScreen onNavigate={onNavigate} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Nivel Capítulo 1' }))
+    // specs/064: el lugar bloqueado no se abre, así que ninguna de sus etapas se puede elegir.
+    fireEvent.click(screen.getByRole('button', { name: /^Puerto Bigote,/ }))
 
-    expect(screen.getByRole('button', { name: '¡Atacar!' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Nivel Capítulo 1' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '¡Atacar!' })).not.toBeInTheDocument()
     expect(onNavigate).not.toHaveBeenCalled()
   })
 
@@ -365,7 +368,33 @@ describe('LevelSelectScreen — pestañas de región (specs/028-ajustes-combate-
     expect(screen.getByRole('button', { name: 'Fase Especial de Prueba' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
-    expect(screen.getByRole('button', { name: 'Fase Especial de Prueba' })).toBeInTheDocument()
+    // specs/064 (US3): en el Mundo Felino el evento activo es una isla del mar.
+    expect(screen.getByRole('button', { name: /^Banner de Prueba: / })).toBeInTheDocument()
+  })
+})
+
+describe('LevelSelectScreen — Mundo Felino (specs/064)', () => {
+  it('abrir un lugar muestra sus etapas; Atrás cierra el detalle, luego el lugar', () => {
+    useMetaStore.setState({ highestUnlockedLevelIndex: 99 })
+    render(<LevelSelectScreen onNavigate={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Capítulo 1' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Puerto Bigote,/ }))
+    const stop = screen.getByRole('button', { name: 'Nivel Capítulo 1' })
+    expect(stop).toHaveClass('world-stop--unlocked')
+
+    fireEvent.click(stop)
+    expect(screen.getByRole('button', { name: '¡Atacar!' })).toBeEnabled()
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    expect(screen.queryByRole('button', { name: '¡Atacar!' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nivel Capítulo 1' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Volver al mundo' }))
+    expect(screen.queryByRole('button', { name: 'Nivel Capítulo 1' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Puerto Bigote,/ })).toBeInTheDocument()
   })
 })
 

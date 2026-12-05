@@ -2,6 +2,7 @@ import { tn } from '../i18n/content'
 import { useBackHandler } from '../navigation/backStack'
 import { ArrowLeft, Check, Flag, Gem, Lock, PartyPopper, Skull, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { getNextWindow } from '../data/calendar'
 import { EVENT_BANNERS, isEventActive, resolveLevel } from '../data/events'
 import { LEVELS } from '../data/levels'
 import { getLevelState } from '../data/levelState'
@@ -17,6 +18,9 @@ import type { Screen } from '../types/screen'
 import { regionLabel } from './lobby/sagas'
 import { getMapCanvasSize, regionBackdrop, toPath } from './map/mapModel'
 import { StageDetail } from './map/StageDetail'
+import type { WorldIsland } from './map/world/WorldMap'
+import { buildPlaces, seasonOf } from './map/world/worldModel'
+import { WorldStage } from './map/world/WorldStage'
 import { formatDuration } from './shared/formatDuration'
 import { PanelOverlay } from './shared/PanelOverlay'
 import { ThemedBackdrop } from './shared/ThemedBackdrop'
@@ -67,6 +71,8 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
     return (LEVELS.find((level) => level.region === chosen) ?? LEVELS[0])?.region ?? ''
   })
   const [showTreasures, setShowTreasures] = useState(false)
+  // specs/064: lugar abierto dentro del Mundo Felino (`null` = vista del mundo).
+  const [placeOrder, setPlaceOrder] = useState<number | null>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -85,6 +91,24 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
   const openPoints = doneCount < 0 ? points : points.slice(0, doneCount)
   const size = getMapCanvasSize(points)
   const selected = selectedId ? resolveLevel(selectedId) : undefined
+  const season = seasonOf(region)
+  const places = season ? buildPlaces(nodes, obtainedTreasureIds) : []
+  // specs/064 (US3): islas del mar del mundo — abiertas primero, luego las que abren antes.
+  const islands: WorldIsland[] = EVENT_BANNERS.map((banner) => {
+    const open = isEventActive(banner, now)
+    const next = open ? undefined : getNextWindow(banner, now)
+    return { banner, open, startsIn: next ? next.startMs - now : Infinity }
+  })
+    .filter(({ open, startsIn }) => open || Number.isFinite(startsIn))
+    .sort((a, b) => Number(b.open) - Number(a.open) || a.startsIn - b.startsIn)
+    .slice(0, 3)
+    .map(({ banner, open, startsIn }, i) => ({
+      id: banner.specialStage.id,
+      name: tn(banner.name),
+      open,
+      label: open ? t('map.world.open') : `${t('map.world.opensIn')} ${formatDuration(startsIn / 1000)}`,
+      art: (['swords', 'moon', 'tower'] as const)[i],
+    }))
 
   // FR-011: al abrir una saga el mapa queda en su etapa actual; al abrir una etapa, el panel no la deja fuera de vista.
   useEffect(() => {
@@ -122,6 +146,10 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
     if (event.key === 'Escape' && selectedId) closeDetail()
   }
   useBackHandler(() => onNavigate('MainMenu'))
+  useBackHandler(() => {
+    setPlaceOrder(null)
+    setSelectedId(null)
+  }, placeOrder !== null)
   useBackHandler(closeDetail, selectedId !== null)
   const attack = (levelId: string) => {
     if (enteringRef.current || !enterStage(levelId)) return
@@ -159,6 +187,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
                 onClick={() => {
                   setRegion(id)
                   setSelectedId(null)
+                  setPlaceOrder(null)
                 }}
               >
                 {regionLabel(id)}
@@ -174,6 +203,24 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
       )}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape cierra el panel desde cualquier nodo */}
       <div className="map-body" onKeyDown={onKeyDown}>
+        {season ? (
+          <div className="stage-map">
+            <WorldStage
+              places={places}
+              season={season}
+              placeOrder={placeOrder !== null && placeOrder < places.length ? placeOrder : null}
+              islands={islands}
+              selectedId={selectedId}
+              bossLevelId={nodes.map(({ level }) => level.id).find((id) => findArcByLevelId(id)?.bossLevelId === id)}
+              onPlace={(order) => {
+                setPlaceOrder(order)
+                setSelectedId(null)
+              }}
+              onSelect={(id, trigger) => select(id, trigger as HTMLElement)}
+              onIsland={(id, trigger) => select(id, trigger as HTMLElement)}
+            />
+          </div>
+        ) : (
         <div className="stage-map" onPointerMove={(event) => event.pointerType === 'mouse' && shift(event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5)}>
           <ThemedBackdrop id={regionBackdrop(region)} rootRef={backdropRef} />
           <div className="stage-map__frame" ref={frameRef} onScroll={onScroll}>
@@ -208,6 +255,7 @@ export function LevelSelectScreen({ onNavigate }: LevelSelectScreenProps) {
             </div>
           </div>
         </div>
+        )}
         {selected && <StageDetail level={selected} onAttack={() => attack(selected.id)} onClose={closeDetail} />}
       </div>
 

@@ -42,11 +42,13 @@ describe('nivel (US1)', () => {
 })
 
 describe('tope y coste (US2)', () => {
-  it('10, 20 y 30, en cualquier orden de arcos', () => {
-    expect([[], [ARC2], [CAP1], [ARC2, CAP1]].map(upgradeCapOf)).toEqual([10, 20, 30, 30])
+  it('10, 20, 30 y 40 (specs/063), en cualquier orden de arcos', () => {
+    const CAP2 = 'arco-imperio-de-los-gatos-cap2'
+    expect([[], [ARC2], [CAP1], [ARC2, CAP1], [CAP2, ARC2, CAP1]].map(upgradeCapOf)).toEqual([10, 20, 30, 30, 40])
     expect(nextCapStep([])).toMatchObject({ cap: 20 })
     expect(nextCapStep([ARC2])).toMatchObject({ cap: 30, arcName: expect.stringContaining('Capítulo 1') })
-    expect(nextCapStep([CAP1])).toBeUndefined()
+    expect(nextCapStep([CAP1])).toMatchObject({ cap: 40, arcName: expect.stringContaining('Capítulo 2') })
+    expect(nextCapStep([CAP1, CAP2])).toBeUndefined()
   })
 
   it('ningún nivel cuesta más que antes y llegar a 30 cuesta 24.500: ≤35 victorias con los bonos al máximo', () => {

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — Mundo Felino (mapa de capítulos por lugares y estaciones)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{--ui-surface-glass:rgba(15,24,42,.8);--ui-surface-elevated:#1d2c49;--ui-border-subtle:rgba(255,224,150,.28);--ui-border-accent:#e2bd67;--ui-text-primary:#fbf6e8;--ui-text-secondary:#c3cde0;--ui-cta-grad:linear-gradient(180deg,#ffe9a3,#f5d061 42%,#d98a1c);--ui-cta-text:#3b2004;--ui-accent-info:#8fc4ff;--ui-accent-success:#7fd08a;--ui-radius:6px;--ui-font-display:Cinzel,Georgia,serif;--ui-font-body:"Plus Jakarta Sans",system-ui,sans-serif;--ui-line:#1c1730}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1729;color:var(--ui-text-primary);font:500 14px/1.45 var(--ui-font-body)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ui-accent-info);outline-offset:2px}
+.page{max-width:1320px;margin:0 auto;padding:24px 20px 64px}
+.page>h1{font:800 30px/1.1 var(--ui-font-display);margin:0 0 6px}
+.lead{color:var(--ui-text-secondary);max-width:860px;margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 20px}
+.seg{display:inline-flex;border:1px solid var(--ui-border-subtle);border-radius:var(--ui-radius);overflow:hidden;background:var(--ui-surface-elevated)}
+.seg button{padding:0 14px;min-height:40px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ui-cta-grad);color:var(--ui-cta-text)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-bottom:28px}
+.cap{color:var(--ui-text-secondary);font-size:13px;margin:8px 0 0}
+.device{position:relative;border:10px solid #04070d;border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden;background:#000;flex:none}
+.device.land{width:864px;height:410px}
+.device.port{width:410px;height:864px}
+.screen{position:absolute;inset:0;overflow:hidden;container-type:inline-size}
+.view{position:absolute;inset:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.view[hidden]{display:block;opacity:0;pointer-events:none;transform:scale(1.6)}
+.view.place[hidden]{transform:scale(.7)}
+.view svg.map{position:absolute;inset:0;width:100%;height:100%}
+
+/* HUD */
+.hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(10,16,30,.85),rgba(10,16,30,0));z-index:5}
+.hud h2{font:800 20px/1 var(--ui-font-display);margin:0 6px;text-shadow:0 2px 0 var(--ui-line)}
+.icb{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle);font-weight:700;font-size:13px;white-space:nowrap}
+.sp{flex:1}
+.seasons{display:inline-flex;gap:4px;padding:3px;border-radius:calc(var(--ui-radius) + 3px);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle)}
+.seasons button{height:30px;padding:0 10px;border-radius:var(--ui-radius);font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.seasons button[aria-pressed=true]{background:var(--ui-cta-grad);color:var(--ui-cta-text)}
+.seasons small{opacity:.75;font-weight:600}
+.port .hud{padding:8px}.port .hud .gemchip{display:none}.port .hud h2{font-size:18px}
+.port .hud .seasons{order:9;width:100%;justify-content:space-between}
+.port .hud .seasons button{flex:1;justify-content:center;padding:0 4px}.port .hud .seasons small{display:none}
+.port .dock .here b{font-size:13px}.port .dock .bar{width:90px}.port .dock .cta{padding:0 18px;font-size:15px}
+
+/* barra inferior del mundo */
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(0deg,rgba(10,16,30,.9),rgba(10,16,30,0));z-index:5}
+.here{display:flex;align-items:center;gap:10px;min-width:0}
+.here .ico{width:42px;height:42px;flex:none;border-radius:50%;background:#f5d061;border:3px solid var(--ui-line);display:grid;place-items:center}
+.here b{display:block;font:800 15px/1.1 var(--ui-font-display)}
+.here span{font-size:12px;color:var(--ui-text-secondary)}
+.bar{height:6px;width:120px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ui-border-accent)}
+.cta{min-height:48px;padding:0 26px;background:var(--ui-cta-grad);color:var(--ui-cta-text);font:800 17px/1 var(--ui-font-display);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);white-space:nowrap}
+.cta[disabled]{filter:grayscale(1) brightness(.7);cursor:not-allowed}
+
+/* popover de eventos y aviso de estación bloqueada */
+.pop{position:absolute;z-index:8;width:230px;padding:12px;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-accent);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pop h3{font:800 15px/1.15 var(--ui-font-display);margin:0 0 4px}
+.pop p{margin:0 0 8px;font-size:12px;color:var(--ui-text-secondary)}
+.pop .cta{min-height:38px;font-size:14px;width:100%}
+.banner{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:14px 18px;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-accent);max-width:300px}
+.banner b{display:block;font:800 17px/1.2 var(--ui-font-display);margin-bottom:4px}
+.banner span{font-size:12px;color:var(--ui-text-secondary)}
+
+/* vista de lugar */
+.panel{position:absolute;z-index:5;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--ui-radius);background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle);backdrop-filter:blur(10px)}
+.land .panel{right:10px;top:58px;bottom:10px;width:250px}
+.port .panel{left:8px;right:8px;bottom:8px}
+.panel h3{font:800 17px/1.1 var(--ui-font-display);margin:0}
+.panel .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-text-secondary);font-weight:700}
+.panel .line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.gems{display:flex;gap:2px;flex:none}.gems i{width:10px;height:10px;transform:rotate(45deg);border:2px solid var(--ui-line);background:#3a4766}.gems i.on{background:#7fe3ff}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--ui-border-subtle)}
+.panel .stagebox{margin-top:auto;padding-top:8px;border-top:1px solid var(--ui-border-subtle);display:flex;flex-direction:column;gap:6px}
+.port .panel .stagebox{margin-top:0}
+.stars{color:#f5d061;letter-spacing:2px}
+.port .panel .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* partículas de estación */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fx i{position:absolute;top:-20px;width:9px;height:6px;border-radius:50%;opacity:.9;animation:fall linear infinite}
+[data-season=spring] .fx i{background:#ffc3d8;border-radius:60% 0}
+[data-season=autumn] .fx i{background:#e8743a;border-radius:0 70%;width:10px;height:8px}
+[data-season=winter] .fx i{background:#fff;width:6px;height:6px;box-shadow:0 0 4px #fff}
+@keyframes fall{to{transform:translate(var(--dx),460px) rotate(540deg)}}
+.port .fx i{animation-name:fallp}
+@keyframes fallp{to{transform:translate(var(--dx),900px) rotate(540deg)}}
+
+/* animaciones del mapa */
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.wave{animation:wave 5s ease-in-out infinite}
+@keyframes wave{50%{transform:translateX(10px)}}
+.dash{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.landmark{cursor:pointer;transition:transform .2s}
+.landmark:hover .plate rect,.landmark:focus-visible .plate rect{stroke:#f5d061;stroke-width:3}
+.stop{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fx,.bob,.pulse,.wave,.dash{animation:none!important}.fx{display:none}.view{transition:none}}
+
+/* notas */
+.notes{flex:1;min-width:300px;max-width:820px}
+.notes h2{font:800 20px/1.2 var(--ui-font-display);margin:0 0 8px}
+.notes ul{margin:0 0 16px;padding-left:18px;color:var(--ui-text-secondary)}
+.notes li{margin:0 0 6px}.notes b{color:var(--ui-text-primary)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.legend div{padding:10px;border-radius:var(--ui-radius);background:var(--ui-surface-elevated);border:1px solid var(--ui-border-subtle);font-size:12px;color:var(--ui-text-secondary)}
+.legend b{display:block;font:800 14px/1.2 var(--ui-font-display);color:var(--ui-text-primary);margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Mundo Felino — mapa de capítulos (propuesta)</h1>
+  <p class="lead">Los capítulos dejan de ser una lista de nodos y se convierten en un viaje por un mundo propio: <b>6 lugares</b> con un monumento cada uno, unidos por un camino, y <b>cada capítulo es una estación del mismo mundo</b>. Tocar un lugar acerca la cámara y muestra sus 8 etapas. Todo es interactivo: prueba las estaciones, los lugares, las etapas y las islas de eventos.</p>
+  <div class="controls">
+    <span class="mut">Estación:</span>
+    <div class="seg" id="pageSeasons"></div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="device land" id="devLand"></div>
+      <p class="cap">Horizontal 844 × 390 (como la batalla y el mapa actual).</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="device port" id="devPort"></div>
+      <p class="cap">Vertical 390 × 844 (fuera de la batalla).</p>
+    </div>
+    <div class="notes">
+      <h2>Cómo encaja con el juego</h2>
+      <div class="legend">
+        <div><b>Primavera</b>Capítulo 1. Verde, pétalos, mar claro.</div>
+        <div><b>Otoño</b>Capítulo 2. Hojas, tonos cálidos y atardecer.</div>
+        <div><b>Invierno</b>Capítulo 3. Nieve, lagos helados, la Máscara más oscura.</div>
+      </div>
+      <ul>
+        <li><b>6 lugares × 8 etapas = las 48 de un capítulo.</b> Coincide con los tramos de 8 que ya usa el balance de la <code>051</code>: cada lugar es un tramo de dificultad.</li>
+        <li><b>Las estaciones explican por qué el recorrido se repite</b> en los Capítulos 2 y 3: es el mismo mundo en otra época del año, con enemigos más duros. Un Capítulo 4 podría ser «Tormenta» o «Noche eterna».</li>
+        <li><b>Los eventos son islas en el mar</b> con su cuenta atrás. Las activas brillan; las que vienen aparecen con niebla y la fecha en que abren.</li>
+        <li><b>El gato del jugador marca dónde va</b> y camina por la ruta dorada al abrir el siguiente lugar.</li>
+        <li><b>Cada lugar muestra sus tesoros (rombos) y sus enemigos habituales</b>, para saber qué equipo llevar antes de entrar.</li>
+        <li><b>Solo presentación:</b> sale de <code>LEVELS</code> (región + índice), sin tocar datos guardados ni el motor. Dibujo vectorial propio y nombres originales.</li>
+      </ul>
+      <h2>Para decidir</h2>
+      <ul>
+        <li>¿Te gustan los nombres? Puerto Bigote, Bosque Ovillo, Dunas del Arenero, Montes Cascabel, Ciudad Lata y Fortaleza de la Máscara.</li>
+        <li>¿Estaciones del año, o prefieres otra idea por capítulo (día/noche/tormenta, o países inventados distintos en cada capítulo)?</li>
+        <li>¿La vista del lugar en panorama con camino (como aquí) o solo el mapa del mundo y el panel de etapa?</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const LINE = '#1c1730'
+const SEASONS = [
+  { id: 'spring', name: 'Primavera', cap: 'Cap. 1' },
+  { id: 'autumn', name: 'Otoño', cap: 'Cap. 2' },
+  { id: 'winter', name: 'Invierno', cap: 'Cap. 3' },
+]
+const PAL = {
+  spring: { sea: ['#6cd0ec', '#2a7fb3'], shore: '#f3dfa2', ground: ['#9ad66f', '#58ab5c', '#ecc77c', '#a7c483', '#b3cfa8', '#7a6497'], foliage: '#3d8c48', deco: '#2f7a3c', sky: ['#9fd8ff', '#e8f7ff'], tint: 'rgba(255,255,255,0)' },
+  autumn: { sea: ['#4d9cc2', '#1c537f'], shore: '#e9cf94', ground: ['#e0a854', '#c86a33', '#e6b46c', '#b8925f', '#c4a07e', '#5f4877'], foliage: '#c8532b', deco: '#a3431f', sky: ['#ffb36e', '#ffe6c2'], tint: 'rgba(255,120,40,.10)' },
+  winter: { sea: ['#8ec1dc', '#3a6a92'], shore: '#f1f5fa', ground: ['#f1f6fc', '#dbe8f3', '#efe8d8', '#e6eef6', '#e1e8f0', '#8f86ad'], foliage: '#6d8ea6', deco: '#8aa5bb', sky: ['#bcd0ea', '#f0f5ff'], tint: 'rgba(140,180,255,.12)' },
+}
+const LANDS = [
+  { id: 'puerto', name: 'Puerto Bigote', blurb: 'Muelles, redes y gaviotas curiosas: aquí empieza el viaje.', enemies: ['Merodeador', 'Escudero', 'Rondador'] },
+  { id: 'bosque', name: 'Bosque Ovillo', blurb: 'Árboles de lana enredada; los atajos se deshacen solos.', enemies: ['Turba', 'Triturador', 'Planeador'] },
+  { id: 'dunas', name: 'Dunas del Arenero', blurb: 'Pirámides de cajas de cartón bajo un sol que no perdona.', enemies: ['Carmesí', 'Planeador', 'Emperador Volador'] },
+  { id: 'montes', name: 'Montes Cascabel', blurb: 'La campana de la cumbre suena cuando alguien sube.', enemies: ['Emperador Volador', 'Foca Blindada', 'Behemot Gris'] },
+  { id: 'lata', name: 'Ciudad Lata', blurb: 'Torres de latas apiladas; huele a pescado del bueno.', enemies: ['Foca Blindada', 'Boxeador', 'Turba'] },
+  { id: 'mascara', name: 'Fortaleza de la Máscara', blurb: 'El final del camino. La Máscara espera en la etapa 48.', enemies: ['Boxeador', 'Saltarín Alado', 'La Máscara'], boss: true },
+]
+const POS = {
+  land: { w: 1000, h: 470, r: 118, lands: [[130, 335], [290, 235], [450, 345], [565, 200], [748, 305], [872, 200]], islands: [[48, 150], [400, 100], [972, 345]] },
+  port: { w: 462, h: 1000, r: 122, lands: [[125, 845], [335, 725], [125, 600], [335, 475], [125, 350], [325, 235]], islands: [[405, 905], [40, 470], [420, 345]] },
+}
+const EVENTS = [
+  { name: 'Isla Fantasía', state: 'Abierta · termina en 6 d', active: true, body: 'Etapa especial de los días 1–10 de cada mes.' },
+  { name: 'Isla Luna Felina', state: 'Abre en 10 d', active: false, body: 'Etapa especial de los días 15–21, con tesoro propio.' },
+  { name: 'Faro de Suministros', state: 'Abre en 3 d (martes)', active: false, body: 'Martes y jueves: objetos de batalla en cada victoria.' },
+]
+/** Progreso de demostración por estación: lugares completos y etapa actual dentro del lugar en curso. */
+const PROGRESS = { spring: { done: 6, at: 0 }, autumn: { done: 3, at: 3 }, winter: { done: 0, at: 0, locked: true } }
+
+let season = 'autumn'
+const devices = []
+
+/* ---------- utilidades SVG ---------- */
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+function smooth(points, closed) {
+  const n = points.length, p = (i) => points[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))]
+  let d = `M${p(0)[0].toFixed(1)} ${p(0)[1].toFixed(1)}`
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b, c, e] = [p(i - 1), p(i), p(i + 1), p(i + 2)]
+    d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`
+  }
+  return d + (closed ? 'Z' : '')
+}
+function blob(cx, cy, r, seed, k = 11) {
+  const rand = rng(seed), pts = []
+  for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2, rr = r * (0.82 + rand() * 0.3); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.86]) }
+  return smooth(pts, true)
+}
+const S = `stroke="${LINE}" stroke-width="3" stroke-linejoin="round"`
+
+/* ---------- monumentos (base en 0,0, unos 110 de alto) ---------- */
+const LANDMARKS = {
+  puerto: (p) => `
+    <path d="M-56 2 q10 -10 22 0 q10 -10 22 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <path d="M18 -6 h38 l-6 10 h-26z" fill="#b5653a" ${S}/><path d="M36 -6 v-26 l14 22z" fill="#fbf6e8" ${S}/>
+    <path d="M-34 2 L26 2 L18 -14 L-26 -14Z" fill="#8a6a4a" ${S}/>
+    <path d="M-17 -14 L11 -14 L7 -78 L-13 -78Z" fill="#fbf6e8" ${S}/>
+    <path d="M-15.6 -32 L9.6 -32 L8.8 -44 L-14.8 -44Z" fill="#d9473a"/><path d="M-14.2 -56 L8.2 -56 L7.6 -66 L-13.6 -66Z" fill="#d9473a"/>
+    <circle cx="-3" cy="-86" r="24" fill="url(#glow)"/>
+    <rect x="-16" y="-93" width="26" height="15" rx="3" fill="#ffe9a3" ${S}/>
+    <path d="M-18 -93 L-13 -108 L-7 -99 L1 -99 L7 -108 L12 -93Z" fill="#d9473a" ${S}/>`,
+  bosque: (p) => {
+    const tree = (x, s, c) => `<g transform="translate(${x} 0) scale(${s})"><rect x="-5" y="-26" width="10" height="26" fill="#7a4e2d" ${S}/><circle cx="0" cy="-46" r="26" fill="${c}" ${S}/><path d="M-20 -52 q20 -14 40 0 M-22 -40 q22 -12 44 0 M-14 -62 q14 -8 28 0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".55"/></g>`
+    return `${tree(-36, 0.9, p.foliage)}${tree(34, 0.85, '#b46ad0')}${tree(0, 1.25, '#e46a8c')}
+      <circle cx="44" cy="-10" r="12" fill="#f5d061" ${S}/><path d="M34 -14 q10 8 20 0 M36 -4 q8 -8 16 0" fill="none" stroke="${LINE}" stroke-width="2"/>
+      <path d="M32 -6 q-20 14 -50 6" fill="none" stroke="#f5d061" stroke-width="3" stroke-linecap="round"/>`
+  },
+  dunas: (p) => `
+    <path d="M-60 0 q30 -34 60 -8 q26 -22 58 8z" fill="#e2b56a" ${S}/>
+    <path d="M-30 -4 L2 -76 L34 -4Z" fill="#c9955a" ${S}/><path d="M2 -76 L-6 -58 L10 -58Z" fill="#a77446" ${S}/>
+    <path d="M-14 -34 h32 M-22 -18 h48" stroke="${LINE}" stroke-width="2" opacity=".5"/>
+    <path d="M-8 -50 l10 -6 l10 6" fill="none" stroke="${LINE}" stroke-width="2"/>
+    <circle cx="44" cy="-78" r="13" fill="#ffd35a" stroke="#f59e2a" stroke-width="3"/>
+    <g transform="translate(-46 -4)"><rect x="-5" y="-38" width="10" height="38" rx="5" fill="#4f9a55" ${S}/><path d="M-5 -22 h-8 v-12" fill="none" stroke="${LINE}" stroke-width="7" stroke-linecap="round"/><path d="M-5 -22 h-8 v-12" fill="none" stroke="#4f9a55" stroke-width="3.5" stroke-linecap="round"/><path d="M-5 -38 l2 -6 l3 6 M0 -38 l3 -6 l2 6" fill="#4f9a55" ${S}/></g>`,
+  montes: (p) => `
+    <path d="M-62 0 L-24 -70 L8 0Z" fill="#7d8aa6" ${S}/><path d="M-36 -48 L-24 -70 L-12 -48 l-6 6 l-6 -6 l-6 6z" fill="#fff" ${S}/>
+    <path d="M-20 0 L22 -96 L64 0Z" fill="#94a2bd" ${S}/><path d="M8 -64 L22 -96 L36 -64 l-7 7 l-7 -7 l-7 7z" fill="#fff" ${S}/>
+    <g transform="translate(22 -100)" class="bob"><path d="M0 -6 v6" stroke="${LINE}" stroke-width="3"/><path d="M-11 14 q0 -16 11 -16 q11 0 11 16 l4 4 h-30z" fill="#f5d061" ${S}/><circle cx="0" cy="21" r="4" fill="#d98a1c" ${S}/></g>`,
+  lata: (p) => {
+    const can = (x, h, w, c) => `<g transform="translate(${x} 0)"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${c}" ${S}/><ellipse cx="0" cy="${-h}" rx="${w / 2}" ry="5" fill="#dfe6ee" ${S}/><rect x="${-w / 2}" y="${-h * 0.62}" width="${w}" height="${h * 0.22}" fill="#fbf6e8" opacity=".85"/><path d="M${-w / 4} ${-h * 0.51} q${w / 4} -7 ${w / 2} 0 l5 -4 v8 l-5 -4 q${-w / 4} 7 ${-w / 2} 0z" fill="#3a6ea8"/>${[0.28, 0.82].map((f) => `<rect x="${-w / 4}" y="${-h * f}" width="5" height="6" fill="#ffe9a3"/><rect x="${w / 8}" y="${-h * f}" width="5" height="6" fill="#ffe9a3"/>`).join('')}</g>`
+    return `${can(-40, 52, 28, '#c46f5a')}${can(36, 64, 30, '#6f9fd1')}${can(0, 92, 34, '#9fb3c8')}`
+  },
+  mascara: (p) => `
+    <circle cx="0" cy="-60" r="58" fill="url(#aura)"/>
+    <rect x="-46" y="-58" width="92" height="58" fill="#3a2f55" ${S}/>
+    <path d="M-46 -58 v-8 h10 v8 h10 v-8 h10 v8 h12 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h4 v8" fill="#3a2f55" ${S}/>
+    <rect x="-60" y="-84" width="22" height="84" fill="#463868" ${S}/><path d="M-63 -84 L-49 -110 L-35 -84Z" fill="#6b4aa0" ${S}/>
+    <rect x="38" y="-84" width="22" height="84" fill="#463868" ${S}/><path d="M35 -84 L49 -110 L63 -84Z" fill="#6b4aa0" ${S}/>
+    <path d="M-14 0 v-20 q14 -16 28 0 v20z" fill="#1a1428" ${S}/>
+    <g transform="translate(0 -40)"><path d="M-20 -14 q20 -14 40 0 q4 18 -20 26 q-24 -8 -20 -26z" fill="#f4efe6" ${S}/><path d="M-13 -6 l9 3 l-9 3z M13 -6 l-9 3 l9 3z" fill="#c23b5a"/><path d="M-6 8 q6 4 12 0" fill="none" stroke="${LINE}" stroke-width="2"/></g>`,
+}
+
+/* ---------- mapa del mundo ---------- */
+function worldSVG(orient) {
+  const P = POS[orient], pal = PAL[season], prog = PROGRESS[season]
+  const centers = P.lands
+  const blobs = (dr, fill, extra = '') => centers.map(([x, y], i) => `<path d="${blob(x, y, P.r + dr, 7 + i * 13)}" fill="${typeof fill === 'function' ? fill(i) : fill}" ${extra}/>`).join('')
+  const rand = rng(season.length * 99 + (orient === 'land' ? 1 : 2))
+  let deco = ''
+  centers.forEach(([x, y], i) => {
+    for (let k = 0; k < 7; k++) {
+      const a = rand() * Math.PI * 2, d = P.r * (0.45 + rand() * 0.4), dx = x + Math.cos(a) * d, dy = y + Math.sin(a) * d * 0.8 + 10
+      if (Math.abs(dx - x) < 60 && dy < y + 30 && dy > y - 60) continue
+      deco += i === 2 || i === 5 ? `<path d="M${dx - 7} ${dy} q7 -9 14 0z" fill="${i === 5 ? '#4b3b66' : '#d9a95b'}" opacity=".8"/>` : `<g transform="translate(${dx.toFixed(0)} ${dy.toFixed(0)})"><rect x="-1.5" y="-4" width="3" height="5" fill="#6b4a2c"/><circle cy="-9" r="7" fill="${pal.deco}" stroke="${LINE}" stroke-width="2"/>${season === 'winter' ? '<path d="M-6 -12 q6 -7 12 0" fill="#fff"/>' : ''}</g>`
+    }
+  })
+  const routePts = centers.map(([x, y]) => [x, y + 26])
+  const doneIdx = prog.locked ? 0 : Math.min(prog.done, 5)
+  const routeDone = prog.locked ? '' : smooth(routePts.slice(0, doneIdx + 1), false)
+  const routeAll = smooth(routePts, false)
+  const waves = Array.from({ length: orient === 'land' ? 14 : 16 }, (_, i) => {
+    const r2 = rng(i * 31 + 5), x = r2() * P.w, y = r2() * P.h
+    return `<path class="wave" style="animation-delay:${-i * 0.7}s" d="M${x.toFixed(0)} ${y.toFixed(0)} q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>`
+  }).join('')
+  const islands = P.islands.map(([x, y], i) => {
+    const ev = EVENTS[i]
+    return `<g class="isle" data-isle="${i}" role="button" tabindex="0" aria-label="${ev.name}: ${ev.state}" transform="translate(${x} ${y})" style="cursor:pointer;opacity:${ev.active ? 1 : 0.72}">
+      ${ev.active ? '<circle r="40" fill="url(#glow)" class="pulse"/>' : ''}
+      <path d="${blob(0, 0, 34, 50 + i, 9)}" fill="${LINE}"/><path d="${blob(0, 0, 30, 50 + i, 9)}" fill="${pal.shore}"/><path d="${blob(0, -3, 20, 60 + i, 8)}" fill="${pal.ground[i % 2 ? 1 : 0]}"/>
+      ${i === 2 ? `<rect x="-4" y="-30" width="8" height="24" fill="#fbf6e8" ${S}/><rect x="-6" y="-36" width="12" height="7" fill="#ffe9a3" ${S}/>` : i === 1 ? `<path d="M6 -34 a14 14 0 1 0 6 22 a11 11 0 1 1 -6 -22z" fill="#ffe9a3" ${S}/>` : `<path d="M-10 -10 l20 -24 M10 -10 l-20 -24" stroke="${LINE}" stroke-width="7" stroke-linecap="round"/><path d="M-10 -10 l20 -24 M10 -10 l-20 -24" stroke="#dfe6ee" stroke-width="3.5" stroke-linecap="round"/>`}
+      ${ev.active ? '' : `<ellipse cx="0" cy="-6" rx="40" ry="20" fill="#fff" opacity=".35"/>`}
+      <g transform="translate(0 24)"><rect x="-38" y="0" width="76" height="17" rx="8" fill="${ev.active ? '#f5d061' : 'rgba(15,24,42,.85)'}" stroke="${LINE}" stroke-width="2"/><text x="0" y="12.5" text-anchor="middle" font-size="10" font-weight="800" fill="${ev.active ? '#3b2004' : '#fbf6e8'}">${ev.active ? '¡Abierta!' : ev.state.split(' (')[0]}</text></g>
+    </g>`
+  }).join('')
+  const landmarks = centers.map(([x, y], i) => {
+    const land = LANDS[i]
+    const done = !prog.locked && i < prog.done, current = !prog.locked && i === prog.done && prog.done < 6, locked = prog.locked || i > prog.done
+    const count = done ? 8 : current ? prog.at - 1 : 0
+    const pw = Math.max(120, land.name.length * 7.6 + (locked ? 40 : 24))
+    return `<g class="landmark" data-land="${i}" role="button" tabindex="0" aria-label="${land.name}, ${count} de 8" transform="translate(${x} ${y})">
+      <ellipse cx="0" cy="4" rx="54" ry="13" fill="rgba(0,0,0,.18)"/>
+      <g ${locked ? 'opacity=".55" style="filter:saturate(.35)"' : ''}>${LANDMARKS[land.id](pal)}</g>
+      ${season === 'winter' && !['montes'].includes(land.id) ? '' : ''}
+      <g class="plate" transform="translate(0 40)"><rect x="${-pw / 2}" y="-13" width="${pw}" height="${current ? 40 : 26}" rx="8" fill="rgba(15,24,42,.86)" stroke="${done ? '#e2bd67' : 'rgba(255,224,150,.35)'}" stroke-width="2"/>
+        <text x="0" y="4" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="800" font-size="12.5" fill="#fbf6e8">${locked ? '🔒 ' : ''}${land.name}</text>
+        ${current ? `<rect x="-50" y="12" width="100" height="5" rx="2.5" fill="rgba(255,255,255,.2)"/><rect x="-50" y="12" width="${(100 * count) / 8}" height="5" rx="2.5" fill="#e2bd67"/><text x="0" y="-18" text-anchor="middle" font-size="11" font-weight="800" fill="#ffe9a3" stroke="${LINE}" stroke-width="3" paint-order="stroke">${count}/8</text>` : ''}
+        ${done ? `<text x="${pw / 2 - 6}" y="-14" text-anchor="end" font-size="11" fill="#f5d061" stroke="${LINE}" stroke-width="3" paint-order="stroke">★ 8/8</text>` : ''}</g>
+    </g>`
+  }).join('')
+  const ci = prog.locked ? 0 : Math.min(prog.done, 5), [tx, ty] = centers[ci]
+  const token = prog.locked ? '' : `<g transform="translate(${tx - 60} ${ty - 20})"><g class="bob">
+    <circle cx="0" cy="0" r="22" fill="#f5d061" opacity=".45" class="pulse"/>
+    <path d="M-15 -6 L-12 -22 L-3 -13 M15 -6 L12 -22 L3 -13" fill="#f2a65a" ${S}/><circle r="15" fill="#f2a65a" ${S}/>
+    <circle cx="-5" cy="-2" r="2.2" fill="${LINE}"/><circle cx="5" cy="-2" r="2.2" fill="${LINE}"/><path d="M-3 4 q3 3 6 0" fill="none" stroke="${LINE}" stroke-width="2"/></g></g>`
+  return `<svg class="map" viewBox="0 0 ${P.w} ${P.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa del mundo, ${season}">
+    <defs>
+      <radialGradient id="sea-${orient}" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${pal.sea[0]}"/><stop offset="1" stop-color="${pal.sea[1]}"/></radialGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff4b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff4b8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aura"><stop offset="0" stop-color="#a46bff" stop-opacity=".55"/><stop offset="1" stop-color="#a46bff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="${P.w}" height="${P.h}" fill="url(#sea-${orient})"/>${waves}
+    ${blobs(16, LINE)}${blobs(11, pal.shore)}${blobs(0, (i) => pal.ground[i])}
+    ${season === 'winter' ? blobs(-30, '#fff', 'opacity=".35"') : ''}
+    ${deco}
+    <path d="${routeAll}" fill="none" stroke="${LINE}" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+    <path d="${routeAll}" fill="none" stroke="#fbf6e8" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" class="dash"/>
+    ${routeDone ? `<path d="${routeDone}" fill="none" stroke="${LINE}" stroke-width="11" stroke-linecap="round"/><path d="${routeDone}" fill="none" stroke="#f5d061" stroke-width="6" stroke-linecap="round"/>` : ''}
+    ${islands}${landmarks}${token}
+    <rect width="${P.w}" height="${P.h}" fill="${pal.tint}" pointer-events="none"/>
+  </svg>`
+}
+
+/* ---------- vista de un lugar ---------- */
+function stopsFor(orient) {
+  if (orient === 'land') return Array.from({ length: 8 }, (_, i) => [60 + i * 80, i % 2 ? 300 : 372])
+  return Array.from({ length: 8 }, (_, i) => [i % 2 ? 235 : 75, 600 - i * 46])
+}
+function placeSVG(orient, li, sel) {
+  const pal = PAL[season], prog = PROGRESS[season], land = LANDS[li]
+  const W = orient === 'land' ? 1000 : 462, H = orient === 'land' ? 470 : 1000
+  const status = (k) => { // k = 0..7
+    if (prog.locked || li > prog.done) return 'locked'
+    if (li < prog.done) return 'done'
+    return k < prog.at - 1 ? 'done' : k === prog.at - 1 ? 'current' : 'locked'
+  }
+  const pts = stopsFor(orient)
+  const horizon = orient === 'land' ? 250 : 420
+  const big = orient === 'land' ? `translate(${W * 0.5} ${horizon + 20}) scale(2.3)` : `translate(${W * 0.74} ${horizon - 40}) scale(1.6)`
+  const hills = `<path d="M0 ${horizon} q${W * 0.15} -60 ${W * 0.3} -10 q${W * 0.2} -70 ${W * 0.4} 0 q${W * 0.15} -40 ${W * 0.3} 10 V${H} H0z" fill="${pal.ground[li]}" opacity=".55" ${S}/>`
+  const ground = `<path d="M0 ${horizon + 40} q${W * 0.25} -30 ${W * 0.5} 0 t${W * 0.5} 0 V${H} H0z" fill="${pal.ground[li]}" ${S}/>`
+  const road = smooth(pts, false)
+  const stops = pts.map(([x, y], k) => {
+    const st = status(k), n = li * 8 + k + 1, last = k === 7, gate = last && !land.boss, boss = last && land.boss
+    const fill = st === 'done' ? '#f5d061' : st === 'current' ? '#fbf6e8' : '#2b3754'
+    const isSel = sel === k
+    const stars = st === 'done' ? `<text x="0" y="40" text-anchor="middle" font-size="12" fill="#f5d061" stroke="${LINE}" stroke-width="3" paint-order="stroke">${'★'.repeat(3 - ((n * 7) % 3 === 0 ? 1 : 0))}</text>` : ''
+    const gem = (st === 'done' && (n * 5) % 4 !== 0) ? `<rect x="16" y="-28" width="10" height="10" transform="rotate(45 21 -23)" fill="#7fe3ff" stroke="${LINE}" stroke-width="2"/>` : ''
+    return `<g class="stop" data-stop="${k}" role="button" tabindex="0" aria-label="Etapa ${n}${st === 'locked' ? ', bloqueada' : st === 'current' ? ', actual' : ', completada'}" aria-pressed="${isSel}" transform="translate(${x} ${y})">
+      ${st === 'current' ? `<circle r="26" fill="#fff4b8" class="pulse"/>` : ''}
+      ${isSel ? `<circle r="31" fill="none" stroke="#8fc4ff" stroke-width="3"/>` : ''}
+      <circle r="${boss ? 28 : 24}" fill="${boss ? '#5b3f86' : fill}" ${S}/>
+      ${boss ? `<path d="M-12 -6 q12 -10 24 0 q3 12 -12 18 q-15 -6 -12 -18z" fill="#f4efe6" ${S}/><path d="M-7 -1 l5 2 l-5 2z M7 -1 l-5 2 l5 2z" fill="#c23b5a"/>`
+        : gate && st === 'locked' ? `<path d="M-9 8 v-16 q9 -10 18 0 v16" fill="none" stroke="#c3cde0" stroke-width="3"/>`
+        : st === 'locked' ? `<rect x="-7" y="-3" width="14" height="11" rx="2" fill="#c3cde0"/><path d="M-4 -3 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="#c3cde0" stroke-width="2.5"/>`
+        : `<text y="5.5" text-anchor="middle" font-size="15" font-weight="800" fill="${st === 'done' ? '#3b2004' : LINE}">${n}</text>`}
+      ${gate ? `<path d="M14 -30 v20 M14 -30 l14 5 l-14 5" fill="#d9473a" stroke="${LINE}" stroke-width="2"/>` : ''}
+      ${gem}${stars}
+      ${st === 'current' ? `<g transform="translate(0 -44)" class="bob"><path d="M-11 -4 L-9 -16 L-2 -9 M11 -4 L9 -16 L2 -9" fill="#f2a65a" ${S}/><circle r="11" fill="#f2a65a" ${S}/><circle cx="-4" cy="-1" r="1.8" fill="${LINE}"/><circle cx="4" cy="-1" r="1.8" fill="${LINE}"/></g>` : ''}
+    </g>`
+  }).join('')
+  const doneCount = pts.filter((_, k) => status(k) === 'done').length
+  const roadDone = doneCount > 0 ? smooth(pts.slice(0, Math.min(8, doneCount + 1)), false) : ''
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${land.name}">
+    <defs><linearGradient id="sky-${orient}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.sky[0]}"/><stop offset="1" stop-color="${pal.sky[1]}"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff4b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff4b8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="aura"><stop offset="0" stop-color="#a46bff" stop-opacity=".55"/><stop offset="1" stop-color="#a46bff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky-${orient})"/>
+    ${season === 'autumn' ? `<circle cx="${W * 0.82}" cy="${orient === 'land' ? 90 : 170}" r="46" fill="#ffd27a" opacity=".9"/>` : season === 'winter' ? '' : `<circle cx="${W * 0.82}" cy="${orient === 'land' ? 90 : 170}" r="36" fill="#fff6c4"/>`}
+    ${hills}<g transform="${big}" opacity=".95">${LANDMARKS[land.id](pal)}</g>${ground}
+    ${season === 'winter' ? `<path d="M0 ${horizon + 40} q${W * 0.25} -30 ${W * 0.5} 0 t${W * 0.5} 0 v16 q${-W * 0.25} 20 ${-W * 0.5} 0 t${-W * 0.5} 0z" fill="#fff" opacity=".7"/>` : ''}
+    <path d="${road}" fill="none" stroke="${LINE}" stroke-width="16" stroke-linecap="round" opacity=".5"/>
+    <path d="${road}" fill="none" stroke="#e7d3a4" stroke-width="10" stroke-linecap="round"/>
+    ${roadDone ? `<path d="${roadDone}" fill="none" stroke="#f5d061" stroke-width="6" stroke-linecap="round"/>` : ''}
+    ${stops}
+    <rect width="${W}" height="${H}" fill="${pal.tint}" pointer-events="none"/>
+  </svg>`
+}
+
+/* ---------- dispositivo ---------- */
+function particles(orient) {
+  return `<div class="fx" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => {
+    const r = rng(i * 17 + 3)
+    return `<i style="left:${(r() * 100).toFixed(1)}%;--dx:${(r() * 120 - 60).toFixed(0)}px;animation-duration:${(6 + r() * 6).toFixed(1)}s;animation-delay:${(-r() * 12).toFixed(1)}s"></i>`
+  }).join('')}</div>`
+}
+const ICON = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  bolt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#8fc4ff"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  gem: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#7fe3ff" stroke="#1c1730" stroke-width="2"><path d="M12 2l9 10-9 10-9-10z"/></svg>',
+  leaf: { spring: '🌸', autumn: '🍂', winter: '❄️' },
+}
+function seasonTabs() {
+  return `<div class="seasons" role="group" aria-label="Capítulo">${SEASONS.map((s) => `<button data-season-btn="${s.id}" aria-pressed="${s.id === season}">${ICON.leaf[s.id]} ${s.name} <small>${s.cap}</small>${PROGRESS[s.id].locked ? ' 🔒' : ''}</button>`).join('')}</div>`
+}
+
+function makeDevice(el, orient) {
+  const state = { view: 'world', land: 3, stop: null, pop: null }
+  function render() {
+    const prog = PROGRESS[season]
+    el.querySelector('.screen')?.remove()
+    const screen = document.createElement('div')
+    screen.className = 'screen'
+    screen.dataset.season = season
+    const curLand = prog.locked ? 0 : Math.min(prog.done, 5)
+    const landNow = LANDS[curLand]
+    const stageNow = curLand * 8 + (prog.done >= 6 ? 8 : prog.at)
+    const done = prog.locked ? 0 : prog.done * 8 + (prog.done < 6 ? prog.at - 1 : 0)
+    // vista mundo
+    const world = `<section class="view world" ${state.view === 'world' ? '' : 'hidden'} aria-label="Mundo">
+      ${worldSVG(orient)}
+      <div class="hud"><button class="icb" aria-label="Volver al lobby">${ICON.back}</button><h2>Mundo Felino</h2>${seasonTabs()}<span class="sp"></span><span class="chip">${ICON.bolt} 96/110</span><span class="chip gemchip">${ICON.gem} ${done}/48</span></div>
+      ${prog.locked ? `<div class="banner"><b>Invierno se abre al vencer a la Máscara en Otoño</b><span>Capítulo 3 · 48 etapas · enemigos ×1,8</span></div>` : ''}
+      <div class="dock"><div class="here"><span class="ico">${ICON.leaf[season]}</span><div><b>${prog.locked ? 'Bloqueado' : prog.done >= 6 ? 'Estación completa' : landNow.name}</b><span>${prog.locked ? '0 de 48 etapas' : `${done} de 48 etapas`}</span><div class="bar"><i style="width:${(done / 48) * 100}%"></i></div></div></div><span class="sp"></span>
+        <button class="cta" data-go="${curLand}" ${prog.locked ? 'disabled' : ''}>${prog.locked ? 'Bloqueado' : prog.done >= 6 ? 'Repetir' : orient === 'port' ? `Etapa ${stageNow} ›` : `Continuar · Etapa ${stageNow}`}</button></div>
+      ${state.pop !== null ? popHTML() : ''}
+      ${particles(orient)}
+    </section>`
+    // vista lugar
+    const land = LANDS[state.land]
+    const k = state.stop ?? Math.max(0, (state.land === prog.done ? prog.at - 1 : 0))
+    const n = state.land * 8 + k + 1
+    const st = prog.locked || state.land > prog.done ? 'locked' : state.land < prog.done ? 'done' : k < prog.at - 1 ? 'done' : k === prog.at - 1 ? 'current' : 'locked'
+    const got = prog.locked || state.land > prog.done ? 0 : state.land < prog.done ? 6 : Math.max(0, prog.at - 2)
+    const place = `<section class="view place" ${state.view === 'place' ? '' : 'hidden'} aria-label="${land.name}">
+      ${placeSVG(orient, state.land, k)}
+      <div class="hud"><button class="icb" data-back aria-label="Volver al mundo">${ICON.back}</button><h2>${land.name}</h2><span class="sp"></span><span class="chip">${ICON.leaf[season]} ${SEASONS.find((s) => s.id === season).name}</span><span class="chip">${ICON.bolt} 96/110</span></div>
+      <aside class="panel">
+        <div class="cols"><div><span class="k">Lugar ${state.land + 1} de 6 · etapas ${state.land * 8 + 1}–${state.land * 8 + 8}</span><p style="margin:4px 0 0;font-size:12px;color:var(--ui-text-secondary)">${land.blurb}</p></div>
+        <div><div class="line"><span>Tesoros</span><span class="gems">${Array.from({ length: 8 }, (_, g) => `<i class="${g < got ? 'on' : ''}"></i>`).join('')}</span></div>
+        <div class="k" style="margin-top:6px">Enemigos habituales</div><div class="tags">${land.enemies.map((e) => `<span>${e}</span>`).join('')}</div></div></div>
+        <div class="stagebox"><div class="line"><h3>Etapa ${n}${land.boss && k === 7 ? ' · Jefe' : ''}</h3><span class="stars">${st === 'done' ? '★★★' : '☆☆☆'}</span></div>
+          <div class="line"><span class="mut">Dificultad ${8 + Math.floor(n / 4)} · ${ICON.bolt} ${15 + Math.floor(n / 6)}</span><span class="mut">${st === 'done' ? 'Completada' : st === 'current' ? 'Siguiente' : 'Bloqueada'}</span></div>
+          <button class="cta" ${st === 'locked' ? 'disabled' : ''}>${st === 'locked' ? 'Bloqueada' : '¡Atacar!'}</button></div>
+      </aside>
+      ${particles(orient)}
+    </section>`
+    screen.innerHTML = world + place
+    el.appendChild(screen)
+    wire(screen)
+  }
+  function popHTML() {
+    const ev = EVENTS[state.pop], [x, y] = POS[orient].islands[state.pop], P = POS[orient]
+    const left = Math.min(Math.max((x / P.w) * 100, 4), orient === 'land' ? 70 : 40)
+    const top = Math.min(Math.max((y / P.h) * 100 - 8, 14), 70)
+    return `<div class="pop" style="left:${left}%;top:${top}%"><h3>${ev.name}</h3><p>${ev.state}<br>${ev.body}</p><button class="cta" ${ev.active ? '' : 'disabled'}>${ev.active ? 'Ir a la isla' : 'Aún cerrada'}</button><button data-close style="position:absolute;top:6px;right:8px;font-weight:800" aria-label="Cerrar">✕</button></div>`
+  }
+  function wire(screen) {
+    screen.querySelectorAll('[data-season-btn]').forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.seasonBtn)))
+    const act = (sel, fn) => screen.querySelectorAll(sel).forEach((n) => { n.addEventListener('click', () => fn(n)); n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(n) } }) })
+    act('.landmark', (n) => { if (PROGRESS[season].locked) return; state.land = +n.dataset.land; state.stop = null; state.view = 'place'; state.pop = null; render() })
+    act('[data-go]', (n) => { state.land = +n.dataset.go; state.stop = null; state.view = 'place'; render() })
+    act('[data-back]', () => { state.view = 'world'; render() })
+    act('.isle', (n) => { state.pop = +n.dataset.isle; render() })
+    act('[data-close]', () => { state.pop = null; render() })
+    act('.stop', (n) => { state.stop = +n.dataset.stop; render() })
+  }
+  return { render }
+}
+
+function setSeason(id) {
+  season = id
+  document.querySelectorAll('#pageSeasons button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === id))
+  devices.forEach((d) => d.render())
+}
+document.getElementById('pageSeasons').innerHTML = SEASONS.map((s) => `<button data-s="${s.id}" aria-pressed="${s.id === season}">${ICON.leaf[s.id]} ${s.name} · ${s.cap}</button>`).join('')
+document.querySelectorAll('#pageSeasons button').forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.s)))
+devices.push(makeDevice(document.getElementById('devLand'), 'land'), makeDevice(document.getElementById('devPort'), 'port'))
+devices.forEach((d) => d.render())
+</script>
+</body>
+</html>

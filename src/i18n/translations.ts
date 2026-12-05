@@ -345,6 +345,18 @@ export type TranslationKey =
   | 'event.title'
   | 'event.none'
   | 'event.soon'
+  | 'map.world.title'
+  | 'map.world.back'
+  | 'map.world.place'
+  | 'map.world.locked'
+  | 'map.world.complete'
+  | 'map.world.continue'
+  | 'map.world.replay'
+  | 'map.world.open'
+  | 'map.world.opensIn'
+  | 'map.season.spring'
+  | 'map.season.autumn'
+  | 'map.season.winter'
   | 'event.energy'
   | 'event.starts'
   | 'prep.items'
@@ -803,6 +815,18 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'event.title': { es: 'Eventos', en: 'Events', zh: '活动', fr: 'Événements' },
   'event.none': { es: 'No hay eventos activos ahora.', en: 'No active events right now.', zh: '当前没有活动。', fr: 'Aucun événement en cours.' },
   'event.energy': { es: 'Entrar a una etapa cuesta la mitad de energía.', en: 'Entering a stage costs half the energy.', zh: '进入关卡只需一半能量。', fr: "Entrer dans une étape coûte moitié moins d'énergie." },
+  'map.world.title': { es: 'Mundo Felino', en: 'Feline World', zh: '猫咪世界', fr: 'Monde félin' },
+  'map.world.back': { es: 'Volver al mundo', en: 'Back to the world', zh: '返回世界', fr: 'Retour au monde' },
+  'map.world.place': { es: 'Lugar', en: 'Place', zh: '地点', fr: 'Lieu' },
+  'map.world.locked': { es: 'Vence al jefe del capítulo anterior para abrir esta estación.', en: "Defeat the previous chapter's boss to open this season.", zh: '击败上一章的首领以开启这个季节。', fr: 'Battez le boss du chapitre précédent pour ouvrir cette saison.' },
+  'map.world.complete': { es: 'Estación completa', en: 'Season complete', zh: '季节已完成', fr: 'Saison terminée' },
+  'map.world.continue': { es: 'Continuar', en: 'Continue', zh: '继续', fr: 'Continuer' },
+  'map.world.replay': { es: 'Repetir', en: 'Replay', zh: '重玩', fr: 'Rejouer' },
+  'map.world.open': { es: '¡Abierta!', en: 'Open!', zh: '开放中！', fr: 'Ouverte !' },
+  'map.world.opensIn': { es: 'Abre en', en: 'Opens in', zh: '开放倒计时', fr: 'Ouvre dans' },
+  'map.season.spring': { es: 'Primavera', en: 'Spring', zh: '春', fr: 'Printemps' },
+  'map.season.autumn': { es: 'Otoño', en: 'Autumn', zh: '秋', fr: 'Automne' },
+  'map.season.winter': { es: 'Invierno', en: 'Winter', zh: '冬', fr: 'Hiver' },
   'event.soon': { es: 'Próximamente', en: 'Coming up', zh: '即将开始', fr: 'Bientôt' },
   'event.starts': { es: 'Empieza en', en: 'Starts in', zh: '距离开始', fr: 'Commence dans' },
   'prep.items': { es: 'Objetos de batalla', en: 'Battle items', zh: '战斗道具', fr: 'Objets de bataille' },

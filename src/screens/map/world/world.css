@@ -1,0 +1,285 @@
+/* specs/064 — Mundo Felino. La ilustración pinta con worldPalette.ts; aquí solo interfaz y movimiento con tokens. */
+.world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.world-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.world-plate__name,
+.world-stop__num {
+  font-family: var(--ui-font-display);
+  font-weight: var(--bc-weight-black);
+}
+
+.world-plate__count {
+  font-family: var(--ui-font-body);
+  font-weight: var(--bc-weight-black);
+}
+
+.world-place,
+.world-island--open,
+.world-stop {
+  cursor: pointer;
+  outline: none;
+}
+
+.world-place[aria-disabled='true'] {
+  cursor: default;
+}
+
+.world-place:hover .world-plate rect:first-child,
+.world-place:focus-visible .world-plate rect:first-child {
+  stroke: var(--ui-accent-gold);
+  stroke-opacity: 1;
+  stroke-width: 3;
+}
+
+.world-stop:focus-visible circle:not(.world-pulse),
+.world-island--open:focus-visible path:first-of-type {
+  stroke: var(--ui-accent-info);
+  stroke-width: 5;
+}
+
+.world-place__art--locked {
+  opacity: 0.55;
+  filter: saturate(0.35);
+}
+
+/* Barra de arriba (vista de lugar) y de abajo (mundo) */
+.world-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: var(--bc-z-raised);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+  padding: var(--bc-space-2) var(--bc-space-3);
+  pointer-events: none;
+}
+
+.world-bar > * {
+  pointer-events: auto;
+}
+
+.world-bar--top {
+  top: 0;
+  background: linear-gradient(180deg, var(--ui-scrim), transparent);
+}
+
+.world-bar--bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--ui-scrim), transparent);
+}
+
+.world-bar__title {
+  margin: 0;
+  font: var(--bc-weight-black) var(--bc-text-lg) / 1.1 var(--ui-font-display);
+  color: var(--ui-text-primary);
+}
+
+.world-bar__sub {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-sm);
+}
+
+.world-bar__spacer {
+  flex: 1;
+}
+
+.world-here {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ui-text-primary);
+}
+
+.world-here b {
+  font: var(--bc-weight-black) var(--bc-text-md) / 1.1 var(--ui-font-display);
+}
+
+.world-here span {
+  font-size: var(--bc-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.world-progress {
+  width: calc(var(--bc-space-12) * 2.5);
+  height: var(--bc-space-1);
+  margin-top: var(--bc-space-1);
+  border-radius: var(--bc-radius-pill);
+  background: var(--ui-tint-strong);
+  overflow: hidden;
+}
+
+.world-progress i {
+  display: block;
+  height: 100%;
+  background: var(--ui-accent-gold);
+}
+
+.world-gems {
+  display: inline-flex;
+  gap: var(--bc-space-1);
+}
+
+.world-gems i {
+  width: var(--bc-space-2);
+  height: var(--bc-space-2);
+  transform: rotate(45deg);
+  border: var(--ui-border-w) solid var(--ui-line);
+  background: var(--ui-tint-strong);
+}
+
+.world-gems i.on {
+  background: var(--ui-accent-info);
+}
+
+.world-banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: var(--bc-z-raised);
+  transform: translate(-50%, -50%);
+  max-width: min(90%, calc(var(--bc-space-12) * 7));
+  padding: var(--bc-space-3) var(--bc-space-4);
+  border: var(--ui-border-w) solid var(--ui-border-accent);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-glass);
+  backdrop-filter: var(--ui-blur);
+  text-align: center;
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-bold) var(--bc-text-md) / 1.3 var(--ui-font-display);
+}
+
+/* Movimiento: solo CSS, sin renders (Constitución § VI). */
+.world-bob {
+  animation: world-bob var(--bc-duration-loop) var(--bc-ease-loop) infinite;
+}
+
+.world-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-pulse var(--bc-duration-loop-fast) var(--bc-ease-out) infinite;
+}
+
+.world-wave {
+  animation: world-wave calc(var(--bc-duration-loop) * 2) var(--bc-ease-loop) infinite;
+}
+
+.world-wave:nth-child(odd) {
+  animation-delay: calc(var(--bc-duration-loop) * -1);
+}
+
+.world-dash {
+  animation: world-dash var(--bc-duration-loop-fast) var(--bc-ease-loop) infinite;
+}
+
+@keyframes world-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes world-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes world-wave {
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes world-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+/* Partículas de estación: pétalos, hojas o nieve. */
+.world-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.world-fx i {
+  position: absolute;
+  top: -5%;
+  width: var(--bc-space-2);
+  height: var(--bc-space-1);
+  border-radius: var(--bc-radius-pill);
+  opacity: 0.9;
+  animation: world-fall calc(var(--bc-duration-loop) * 3) var(--bc-ease-loop) infinite;
+}
+
+.world-fx i:nth-child(3n) {
+  animation-duration: calc(var(--bc-duration-loop) * 4);
+}
+
+.world-fx i:nth-child(3n + 1) {
+  animation-duration: calc(var(--bc-duration-loop) * 5);
+}
+
+.world-fx i:nth-child(4n) {
+  animation-delay: calc(var(--bc-duration-loop) * -2);
+}
+
+.world-fx i:nth-child(4n + 1) {
+  animation-delay: calc(var(--bc-duration-loop) * -4);
+}
+
+.world-fx i:nth-child(4n + 2) {
+  animation-delay: calc(var(--bc-duration-loop) * -1);
+}
+
+.world-fx--spring i {
+  background: var(--ui-accent-pink);
+}
+
+.world-fx--autumn i {
+  background: var(--ui-accent-warm);
+}
+
+.world-fx--winter i {
+  width: var(--bc-space-1);
+  background: var(--ui-text-primary);
+}
+
+@keyframes world-fall {
+  to {
+    transform: translate(var(--bc-space-8), 110cqh) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-fx {
+    display: none;
+  }
+
+  .world-bob,
+  .world-pulse,
+  .world-wave,
+  .world-dash {
+    animation: none;
+  }
+}

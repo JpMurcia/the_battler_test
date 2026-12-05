@@ -7,6 +7,7 @@ const REGION_LABELS: Record<string, string> = {
   'imperio-de-los-gatos': 'Imperio de los Gatos',
   'imperio-de-los-gatos-cap1': 'Capítulo 1',
   'imperio-de-los-gatos-cap2': 'Capítulo 2', // specs/060
+  'imperio-de-los-gatos-cap3': 'Capítulo 3', // specs/063
 }
 
 export const regionLabel = (region: string): string => tn(REGION_LABELS[region] ?? region)

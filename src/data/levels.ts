@@ -396,3 +396,26 @@ export const IMPERIO_CAP2_LEVELS: Level[] = IMPERIO_CAP1_LEVELS.map((cap1, index
 })
 
 LEVELS.push(...IMPERIO_CAP2_LEVELS)
+
+/** specs/063 (FR-002). Tercera vuelta al mismo recorrido: base enemiga y recompensas mayores que en el Capítulo 2; la
+ * fuerza de los enemigos la pone el arco (`IMPERIO_CAP3_ENEMY_STRENGTH`). Sin desbloqueos de gatos. */
+export const IMPERIO_CAP3_ENEMY_BASE_FACTOR = 1.5
+export const IMPERIO_CAP3_REWARD_FACTOR = 2
+
+export const IMPERIO_CAP3_LEVELS: Level[] = IMPERIO_CAP1_LEVELS.map((cap1, index) => {
+  const stageIndex = index + 1
+  const { firstVictoryUnlockCatId: _unlock, ...base } = cap1
+  return {
+    ...base,
+    id: `imperio-cap3-etapa-${stageIndex}`,
+    name: `Imperio de los Gatos — Cap. 3, Etapa ${stageIndex}`,
+    enemyBaseHp: Math.round(cap1.enemyBaseHp * IMPERIO_CAP3_ENEMY_BASE_FACTOR),
+    currencyReward: Math.round(cap1.currencyReward * IMPERIO_CAP3_REWARD_FACTOR),
+    energyCost: cap1.energyCost + 4,
+    region: 'imperio-de-los-gatos-cap3',
+    difficulty: cap1.difficulty + 24,
+    treasureId: `tesoro-imperio-cap3-etapa-${stageIndex}`,
+  }
+})
+
+LEVELS.push(...IMPERIO_CAP3_LEVELS)
