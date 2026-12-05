@@ -124,7 +124,7 @@ export function TeamScreen() {
           {visibleCats.map((cat) => {
             const checked = selectedIds.includes(cat.id)
             // specs/022-datos-semilla-flujo-navegacion (FR-008): equipo equipable de hasta 10 (no confundir con
-            // MAX_ACTIVE_TEAM_SIZE, tope de 6 de la grilla de despliegue en batalla, specs/023).
+            // MAX_ACTIVE_TEAM_SIZE, la barra de despliegue en batalla, specs/023 y 076).
             const full = !checked && selectedIds.length >= MAX_TEAM_ROSTER_SIZE
             return (
               <li key={cat.id} className={`pick${full ? ' pick--off' : ''}`} style={rarityStyle(cat.id)}>

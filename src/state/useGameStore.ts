@@ -9,17 +9,16 @@ import {
   getCannonRangeBonus,
   getResearchCooldownReduction,
 } from '../data/baseUpgrades'
-import { OTOTO_DAMAGE_REDUCTION, OTOTO_DEBUFF_RESISTANCE, getCannonHeadSpec } from '../data/ototoCorps'
-import { getDebuffResistanceMultiplier, getOrbDamageMultiplier, getStatBoostMultiplier } from '../data/talents'
-import { CATS, getEffectiveCatStats } from '../data/cats'
+import { getCannonHeadSpec } from '../data/ototoCorps'
+import { CATS } from '../data/cats'
 import { resolveLevel } from '../data/events'
 import { findArcByLevelId } from '../data/sagaArcs'
 import { getDeployCost } from '../data/deployCost'
-import { effectiveLevelOf } from '../data/unitLevels'
 import { withinRange1D } from '../engine/collision'
 import { applyCannonHead } from '../engine/combat'
 import { getPlayerBaseExtent, LANE_LENGTH, stepSimulation } from '../engine/simulation'
 import { useMetaStore } from './useMetaStore'
+import { getBattleCatLoadout } from './battleCatStats'
 import type { BattleSummary } from './battleRewards'
 import type { EnemyWaveEntry } from '../data/levels'
 import type { BattleUnit } from '../engine/types'
@@ -242,61 +241,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!fromConveyor && (deployCooldowns[catId] ?? 0) > 0) return false
     // specs/066: reglas de la etapa (rareza, coste, una vez, máximo a la vez).
     if (getRuleDeployBlock(rules, cat, deployedCatIds, units.filter((unit) => unit.team === 'Player').length)) return false
-    // specs/074 (Puzles): equipo fijo con su propio nivel, sin mejoras ni talentos del jugador.
-    const fixed = rules?.fixedTeam
-
-    // specs/010-evolucion-de-gatos: único punto de aplicación del multiplicador de evolución —
-    // src/engine/ nunca vuelve a mirar Cat, solo opera sobre el BattleUnit ya resuelto (FR-008).
-    // specs/018-bibliotecas-consulta (US1): misma fórmula reutilizada por CatGuideScreen vía getEffectiveCatStats.
-    const owned = fixed ? undefined : useMetaStore.getState().ownedCats[catId]
-    const baseStats = getEffectiveCatStats(cat, owned?.evolutionStage ?? 'Base', fixed ? fixed.level : effectiveLevelOf(owned))
-    // specs/066: multiplicadores de la etapa (Expedición, Arena).
-    const effectiveStats = { ...baseStats, hp: baseStats.hp * (rules?.playerHpMultiplier ?? 1), damage: baseStats.damage * (rules?.playerDamageMultiplier ?? 1) }
-
-    // specs/036-talentos-orbes (US2/FR-006): multiplicador adicional sobre effectiveStats, no sobre
-    // getEffectiveCatStats (que solo conoce el Cat de catálogo, no datos por-gato-poseído; research.md Decisión 3).
-    const statBoostTalent = owned?.talents?.statBoost
-    const boostedStats = {
-      hp: effectiveStats.hp * getStatBoostMultiplier(statBoostTalent?.hp ?? 0),
-      damage: effectiveStats.damage * getStatBoostMultiplier(statBoostTalent?.damage ?? 0),
-    }
-
-    // specs/035-ototo-corps (US1/US2/FR-006): antepuesto (no `push`) para que, si el propio gato ya tiene
-    // una entrada para el mismo rasgo/debuff, el motor (que devuelve la primera coincidencia) prefiera el
-    // bono de Ototo — research.md Decisión 3, sin cambios en src/engine/.
-    const { foundation, style } = fixed ? {} : useMetaStore.getState().ototoBuildings
-    const abilitiesWithOtoto = foundation
-      ? [{ kind: 'TraitResistance' as const, targetClassifications: [foundation], damageTakenMultiplier: OTOTO_DAMAGE_REDUCTION }, ...(cat.abilities ?? [])]
-      : cat.abilities
-    const resistantToWithOtoto = style
-      ? [{ effect: style, durationMultiplier: OTOTO_DEBUFF_RESISTANCE }, ...(cat.resistantTo ?? [])]
-      : cat.resistantTo
-
-    // specs/036-talentos-orbes (US1/FR-005): antepuesto igual que Ototo Corps (research.md Decisión 3).
-    const debuffResistanceTalent = owned?.talents?.debuffResistance
-    const resistantTo = debuffResistanceTalent
-      ? [
-          {
-            effect: debuffResistanceTalent.effect,
-            durationMultiplier: getDebuffResistanceMultiplier(debuffResistanceTalent.points),
-          },
-          ...(resistantToWithOtoto ?? []),
-        ]
-      : resistantToWithOtoto
-
-    // specs/036-talentos-orbes (US3/FR-004/FR-007): antepuesto igual que la Resistencia a Debuff (research.md Decisión 3) —
-    // necesario porque resolveAbilityMultiplier (src/engine/combat.ts) devuelve la primera Ability que coincide.
-    const orbTalent = owned?.talents?.orb
-    const abilities = orbTalent
-      ? [
-          {
-            kind: 'TraitTargeting' as const,
-            targetClassifications: [orbTalent.classification],
-            damageMultiplier: getOrbDamageMultiplier(orbTalent.points),
-          },
-          ...(abilitiesWithOtoto ?? []),
-        ]
-      : abilitiesWithOtoto
+    // specs/076: forma, nivel, etapa, talentos y Ototo se resuelven en un solo sitio, el mismo que usa la ficha del gato.
+    const { hp, damage, abilities, resistantTo } = getBattleCatLoadout(cat, rules)
 
     const unit: BattleUnit = {
       instanceId: `${catId}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -304,9 +250,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       team: 'Player',
       x: 0,
       width: cat.width,
-      hp: boostedStats.hp,
-      maxHp: boostedStats.hp,
-      damage: boostedStats.damage,
+      hp,
+      maxHp: hp,
+      damage,
       attackIntervalSeconds: cat.attackIntervalSeconds,
       attackCooldownRemaining: 0,
       // specs/017-objetos-de-batalla (US2/FR-008): "Aceleración de Velocidad" consumida, simétrica jugador/enemigo.

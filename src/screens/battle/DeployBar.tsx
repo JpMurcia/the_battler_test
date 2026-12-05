@@ -1,8 +1,9 @@
 import { tn } from '../../i18n/content'
-import { Info, X, Zap } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Info, Zap } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { audio } from '../../audio/audioEngine'
 import { CATS, type Cat } from '../../data/cats'
+import { UnitInfo } from './UnitInfo'
 import { getDeployCost } from '../../data/deployCost'
 import { getRuleDeployBlock } from '../../data/stageRules'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -11,9 +12,6 @@ import { MAX_ACTIVE_TEAM_SIZE, useMetaStore } from '../../state/useMetaStore'
 import { UnitPortrait } from '../shared/UnitPortrait'
 
 const LONG_PRESS_MS = 450
-/** Aguanta más de 20 golpes de los suyos: está para recibir, no para pegar. */
-const isWall = (cat: Cat) => cat.attackType === 'Single' && cat.hp >= cat.damage * 20
-
 function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; onInfo: () => void }) {
   const { t } = useTranslation()
   const levelId = useGameStore((state) => state.levelId)
@@ -27,23 +25,33 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
   )
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const heldRef = useRef(false)
+  // specs/076: mientras se mantiene pulsado, la ficha se va llenando para avisar de que se abrirá su información.
+  const [holding, setHolding] = useState(false)
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const ready = wait <= 0 && affordable && !ruleBlocked
   const status = ruleBlocked ? t('rule.blocked') : wait > 0 ? t('battle.recharging') : affordable ? '' : t('battle.noEnergy')
-  const cancelHold = () => clearTimeout(timerRef.current)
+  const cancelHold = () => {
+    clearTimeout(timerRef.current)
+    setHolding(false)
+  }
   return (
     <button
       data-sfx="none"
-      className={`deploy-card${ruleBlocked ? ' deploy-card--poor deploy-card--ruled' : wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
+      className={`deploy-card${holding ? ' deploy-card--holding' : ''}${ruleBlocked ? ' deploy-card--poor deploy-card--ruled' : wait > 0 ? ' deploy-card--wait' : affordable ? '' : ' deploy-card--poor'}`}
       aria-label={[tn(cat.name), `${t('battle.cost')} ${cost}`, status].filter(Boolean).join(', ')}
       aria-disabled={!ready && !infoMode}
       aria-keyshortcuts="i"
+      // specs/076: la barra que se llena al mantener pulsado dura lo mismo que la pulsación larga.
+      style={{ '--deploy-hold': `${LONG_PRESS_MS}ms` } as CSSProperties}
       onPointerDown={() => {
         heldRef.current = false
         cancelHold()
+        setHolding(true)
         timerRef.current = setTimeout(() => {
           heldRef.current = true
+          setHolding(false)
+          audio.play('tap')
           onInfo()
         }, LONG_PRESS_MS)
       }}
@@ -79,46 +87,6 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
         </span>
       )}
     </button>
-  )
-}
-
-/** Quién es y contra quién sirve, sin cifras (FR-018). No detiene la batalla ni roba el foco. */
-function UnitInfo({ cat, onClose }: { cat: Cat; onClose: () => void }) {
-  const { t } = useTranslation()
-  const abilities = [
-    ...(cat.abilities ?? []).map((ability) => {
-      const against = 'targetClassifications' in ability ? ` ${ability.targetClassifications.map((id) => t(`trait.${id}`)).join(', ')}` : ''
-      return t(`ability.kind.${ability.kind}`) + against
-    }),
-    ...(cat.appliesEffect ? [t(`ability.${cat.appliesEffect.type}`)] : []),
-    ...(cat.immuneEffects?.length || cat.immuneAbilities?.length
-      ? [`${t('ability.immune')}: ${[...(cat.immuneEffects ?? []).map((id) => t(`ability.${id}`)), ...(cat.immuneAbilities ?? []).map((id) => t(`ability.kind.${id}`))].join(', ')}`]
-      : []),
-  ]
-  return (
-    <section className="unit-info" aria-label={tn(cat.name)} role="status">
-      <div className="unit-info__head">
-        <b>{tn(cat.name)}</b>
-        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={`${t('ui.close')} ${tn(cat.name)}`}>
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
-      <p>
-        {t('battle.role')}: <b>{t(isWall(cat) ? 'role.wall' : `role.${cat.attackType}`)}</b>
-      </p>
-      <p>
-        {t('heroes.trait')}: <b>{t(`trait.${cat.classification}`)}</b>
-      </p>
-      {abilities.length > 0 ? (
-        <ul>
-          {abilities.map((text, index) => (
-            <li key={index}>{text}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>{t('battle.noAbilities')}</p>
-      )}
-    </section>
   )
 }
 
@@ -178,6 +146,10 @@ export function DeployBar() {
         <div className="deploy-cards" role="group" aria-label={t('battle.deploy')}>
           {cats.map((cat) => (
             <DeployCard key={cat.id} cat={cat} infoMode={infoMode} onInfo={() => setInfoId(cat.id)} />
+          ))}
+          {/* specs/076: huecos libres hasta 10, para que se vea el espacio del equipo completo. */}
+          {Array.from({ length: Math.max(0, MAX_ACTIVE_TEAM_SIZE - cats.length) }, (_, index) => (
+            <span key={`empty-${index}`} className="deploy-card deploy-card--empty" aria-hidden="true" />
           ))}
         </div>
       )}

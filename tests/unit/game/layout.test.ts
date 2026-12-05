@@ -3,6 +3,7 @@ import {
   BATTLE_REFERENCE_SCREEN,
   BATTLE_VISUAL_SCALE_MAX,
   BATTLE_VISUAL_SCALE_MIN,
+  getBaseVisualScale,
   getBattleVisualScale,
   getLaneScreenX,
   getLaneScreenY,
@@ -28,6 +29,24 @@ describe('getBattleVisualScale (specs/045)', () => {
 
   it('con dimensiones 0 no lanza y devuelve el mínimo', () => {
     expect(getBattleVisualScale(0, 0)).toBe(BATTLE_VISUAL_SCALE_MIN)
+  })
+})
+
+describe('specs/076: pantallas bajas (móvil apaisado)', () => {
+  it('en un canvas de 880×210 el Gato Básico mide al menos 50 px', () => {
+    expect(18.5 * getBattleVisualScale(880, 210)).toBeGreaterThanOrEqual(50)
+  })
+
+  it('no supera el tamaño de referencia ni el 7 % del ancho', () => {
+    expect(getBattleVisualScale(880, 2000)).toBeLessThanOrEqual(getBattleVisualScale(BATTLE_REFERENCE_SCREEN.width, BATTLE_REFERENCE_SCREEN.height) + 1e-9)
+    expect(18.5 * getBattleVisualScale(360, 300)).toBeLessThanOrEqual(Math.max(360 * 0.07, 18.5 * BATTLE_VISUAL_SCALE_MIN) + 1e-9)
+  })
+
+  it('la base cabe sobre el carril y en el canvas de referencia sigue al 75 % de las unidades', () => {
+    const { width, height } = BATTLE_REFERENCE_SCREEN
+    expect(getBaseVisualScale(width, height)).toBeCloseTo(getBattleVisualScale(width, height) * 0.75)
+    // Base ≈ 2,8 veces el Gato Básico a escala de unidad (la escala de base ya lleva el 0,75).
+    expect((getBaseVisualScale(880, 210) / 0.75) * 18.5 * 2.8).toBeLessThanOrEqual(getLaneScreenY(210))
   })
 })
 

@@ -12,7 +12,7 @@
 export const LANE_MARGIN_FRACTION = 0.08
 
 /** Fracción de la altura de pantalla donde se apoya el carril (resto de la altura = fondo/profundidad). */
-export const LANE_Y_FRACTION = 0.62
+export const LANE_Y_FRACTION = 0.68
 
 /** Convierte una coordenada `x` del carril de simulación a píxeles de pantalla horizontales. */
 export function getLaneScreenX(unitX: number, laneLength: number, screenWidth: number): number {
@@ -48,8 +48,33 @@ export const BASE_VISUAL_SCALE_RATIO = 0.75
  * Sigue al lado más limitante del canvas para que las proporciones con el carril no se rompan en pantallas
  * muy anchas o muy bajas.
  */
+/**
+ * specs/076: en pantallas bajas (un móvil apaisado deja un canvas de ~880×210) la regla de referencia dejaba al
+ * Gato Básico en 27 px. Ahí manda un mínimo propio: el gato ocupa hasta el 26 % del alto del canvas, sin pasar del
+ * 7 % del ancho (para que el carril no se llene) ni del tamaño de referencia.
+ */
+export const LOW_SCREEN_CAT_HEIGHT_FRACTION = 0.26
+export const LOW_SCREEN_CAT_WIDTH_FRACTION = 0.07
+const BASIC_CAT_BODY_HEIGHT = 18.5
+/** Alto de la base respecto al Gato Básico a la misma escala (specs/045, medido en 1256×535). */
+const BASE_TO_CAT_HEIGHT = 2.8
+/** La base no pasa del 85 % del espacio que hay sobre el carril, para que su barra de vida quepa. */
+const BASE_MAX_LANE_FRACTION = 0.85
+
 export function getBattleVisualScale(screenWidth: number, screenHeight: number): number {
   if (screenWidth <= 0 || screenHeight <= 0) return BATTLE_VISUAL_SCALE_MIN
   const factor = Math.min(screenWidth / BATTLE_REFERENCE_SCREEN.width, screenHeight / BATTLE_REFERENCE_SCREEN.height)
-  return Math.min(BATTLE_VISUAL_SCALE_MAX, Math.max(BATTLE_VISUAL_SCALE_MIN, BATTLE_VISUAL_SCALE_AT_REFERENCE * factor))
+  const reference = BATTLE_VISUAL_SCALE_AT_REFERENCE * factor
+  const lowScreen = Math.min(
+    (screenHeight * LOW_SCREEN_CAT_HEIGHT_FRACTION) / BASIC_CAT_BODY_HEIGHT,
+    (screenWidth * LOW_SCREEN_CAT_WIDTH_FRACTION) / BASIC_CAT_BODY_HEIGHT,
+    BATTLE_VISUAL_SCALE_AT_REFERENCE,
+  )
+  return Math.min(BATTLE_VISUAL_SCALE_MAX, Math.max(BATTLE_VISUAL_SCALE_MIN, reference, lowScreen))
+}
+
+/** specs/076: escala de las bases — la de las unidades al 75 %, con tope para que la base quepa sobre el carril. */
+export function getBaseVisualScale(screenWidth: number, screenHeight: number): number {
+  const fit = (getLaneScreenY(screenHeight) * BASE_MAX_LANE_FRACTION) / (BASE_TO_CAT_HEIGHT * BASIC_CAT_BODY_HEIGHT)
+  return Math.max(BATTLE_VISUAL_SCALE_MIN * 0.5, Math.min(getBattleVisualScale(screenWidth, screenHeight), fit)) * BASE_VISUAL_SCALE_RATIO
 }

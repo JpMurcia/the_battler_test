@@ -126,19 +126,20 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--bc-space-3);
+  /* specs/076: hasta 10 gatos en dos filas de cinco, como el prototipo aprobado. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--bc-space-2);
 }
 
 .deploy-card {
   position: relative;
   min-width: 0;
-  min-height: 92px;
+  height: clamp(60px, 14vh, 84px);
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
   justify-items: center;
-  gap: var(--bc-space-1);
-  padding: var(--bc-space-2);
+  align-items: end;
+  padding: var(--bc-space-1) var(--bc-space-2) 0;
   overflow: hidden;
   border: 2px solid var(--ui-border-accent);
   border-radius: var(--ui-radius);
@@ -150,6 +151,13 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.deploy-card--empty {
+  border-style: dashed;
+  border-color: var(--ui-border-subtle);
+  background: transparent;
+  cursor: default;
 }
 
 .deploy-card:focus-visible {
@@ -166,7 +174,16 @@
   position: relative;
   width: 100%;
   max-width: 72px;
-  min-height: 38px;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.deploy-card__art .unit-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
 }
 
 .deploy-card--wait .deploy-card__art {
@@ -178,16 +195,21 @@
   opacity: 0.6;
 }
 
+/* El nombre lo lee el lector de pantalla (aria-label de la ficha); a la vista, como en el prototipo, solo dibujo y coste. */
 .deploy-card__name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: none;
 }
 
 .deploy-card__cost {
+  position: absolute;
+  right: var(--bc-space-1);
+  bottom: var(--bc-space-1);
   display: inline-flex;
   align-items: center;
+  padding: 0 var(--bc-space-2);
+  border-radius: var(--bc-radius-sm);
+  background: color-mix(in srgb, var(--ui-bg-canvas) 85%, transparent);
+  font-size: var(--bc-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -197,10 +219,10 @@
 
 .deploy-card__wait {
   position: absolute;
-  inset: 0 0 auto;
-  height: 46px;
+  inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
   pointer-events: none;
   font-size: var(--bc-text-xl);
 }
@@ -210,38 +232,135 @@
   height: 5px;
 }
 
+/* specs/076: mantener pulsado un gato — la ficha se llena y abre su información. */
+.deploy-card::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--ui-accent-info);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.deploy-card--holding::after {
+  transform: scaleX(1);
+  transition: transform var(--deploy-hold) var(--bc-ease-standard);
+}
+
+.deploy-card--holding {
+  border-color: var(--ui-accent-info);
+}
+
+/* specs/076: ficha breve del gato — sus habilidades y contra quién es fuerte. */
 .unit-info {
   position: absolute;
   z-index: var(--bc-z-popover);
-  right: 0;
+  left: 0;
   bottom: calc(100% + 8px);
-  width: min(300px, 100%);
-  max-height: 50vh;
+  width: min(280px, 100%);
+  max-height: min(50vh, 220px);
   overflow: auto;
   box-sizing: border-box;
   display: grid;
   gap: var(--bc-space-2);
-  padding: var(--bc-space-5);
+  padding: var(--bc-space-3) var(--bc-space-4);
   border: var(--ui-border-w) solid var(--ui-border-accent);
   border-radius: var(--ui-radius);
   background: var(--ui-surface-elevated);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text-primary);
   font-size: var(--bc-text-sm);
+  animation: unit-info-in var(--bc-duration-fast) var(--bc-ease-out);
+}
+
+@keyframes unit-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .unit-info__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--bc-text-md);
+  gap: var(--bc-space-2);
 }
 
-.unit-info p,
-.unit-info ul {
+.unit-info__head b {
+  font-family: var(--ui-font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit-info__head .btn-icon {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.unit-info__abilities {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--bc-space-1);
 }
 
-.unit-info ul {
-  padding-left: var(--bc-space-8);
+.unit-info__ability {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  line-height: 1.2;
+}
+
+.unit-info__ability .ui-icon {
+  flex: none;
+}
+
+.unit-info__strong {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bc-space-2);
+  padding-top: var(--bc-space-2);
+  border-top: var(--ui-border-w) solid var(--ui-border-subtle);
+}
+
+.unit-info__strong > span:first-child {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+.unit-info__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-1);
+  padding: var(--bc-space-1) var(--bc-space-3);
+  border-radius: var(--bc-radius-pill);
+  background: color-mix(in srgb, var(--ui-accent-info) 20%, transparent);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-bold);
+  white-space: nowrap;
+}
+
+.unit-info__chip img,
+.unit-info__chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-info {
+    animation: none;
+  }
+
+  .deploy-card--holding::after {
+    transition: none;
+  }
 }
 
 .pause-panel {
@@ -496,10 +615,6 @@
     justify-content: flex-end;
   }
 
-  .deploy-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .deploy {
     align-items: stretch;
   }
@@ -512,14 +627,6 @@
 
   .battle-power {
     width: 128px;
-  }
-
-  .deploy-card {
-    min-height: 62px;
-  }
-
-  .deploy-card__name {
-    display: none;
   }
 
   .result-card {

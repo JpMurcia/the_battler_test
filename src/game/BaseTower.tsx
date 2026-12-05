@@ -25,7 +25,7 @@ import {
   getHpFraction,
 } from './graphics/baseTower'
 import { getHitFlashFilter } from './graphics/hitFlash'
-import { BASE_VISUAL_SCALE_RATIO, getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
+import { getBaseVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { prefersReducedMotion } from './motionPreference'
 import { useGameStore } from '../state/useGameStore'
 
@@ -108,7 +108,7 @@ export function BaseTower({ role }: BaseTowerProps) {
     outer.x = getLaneScreenX(mirrored ? laneLength : 0, laneLength, app.screen.width)
     outer.y = getLaneScreenY(app.screen.height)
     // specs/045: la base crece en proporción a las unidades (pivote en el centro de su suelo).
-    outer.scale.set(getBattleVisualScale(app.screen.width, app.screen.height) * BASE_VISUAL_SCALE_RATIO * BASE_CANVAS_TO_WORLD)
+    outer.scale.set(getBaseVisualScale(app.screen.width, app.screen.height) * BASE_CANVAS_TO_WORLD)
 
     const reduced = prefersReducedMotion()
     const base = mirrored ? store.enemyBase : store.playerBase

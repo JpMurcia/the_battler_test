@@ -456,6 +456,11 @@ export type TranslationKey =
   | 'ability.desc.Slow'
   | 'ability.desc.Curse'
   | 'ability.desc.Immune'
+  | 'attack.desc.Single'
+  | 'attack.desc.Area'
+  | 'attack.desc.LongRange'
+  | 'attack.desc.MultiHit'
+  | 'attack.desc.Critical'
   | 'panel.materials'
   | 'expedition.camp'
   | 'expedition.back'
@@ -1070,6 +1075,11 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'ability.desc.Slow': { es: 'Frena a los enemigos', en: 'Slows enemies', zh: '减速敌人', fr: 'Ralentit les ennemis' },
   'ability.desc.Curse': { es: 'Anula habilidades un momento', en: 'Briefly cancels abilities', zh: '短暂封印能力', fr: 'Annule un moment les capacités' },
   'ability.desc.Immune': { es: 'Ignora ese efecto', en: 'Ignores that effect', zh: '免疫该效果', fr: 'Ignore cet effet' },
+  'attack.desc.Single': { es: 'Golpea al primer enemigo que tiene delante', en: 'Hits the first enemy in front', zh: '攻击最前方的敌人', fr: 'Frappe le premier ennemi devant lui' },
+  'attack.desc.Area': { es: 'Golpea a todos los enemigos de la zona', en: 'Hits every enemy in the zone', zh: '攻击范围内所有敌人', fr: 'Frappe tous les ennemis de la zone' },
+  'attack.desc.LongRange': { es: 'Ataca desde lejos, detrás de sus compañeros', en: 'Attacks from afar, behind its allies', zh: '在队友后方远距离攻击', fr: 'Attaque de loin, derrière ses alliés' },
+  'attack.desc.MultiHit': { es: 'Encadena varios golpes en cada ataque', en: 'Chains several hits per attack', zh: '每次攻击连击多次', fr: 'Enchaîne plusieurs coups par attaque' },
+  'attack.desc.Critical': { es: 'A veces hace el doble de daño', en: 'Sometimes deals double damage', zh: '有时造成双倍伤害', fr: 'Inflige parfois le double de dégâts' },
   'panel.materials': { es: 'Materiales', en: 'Materials', zh: '材料', fr: 'Matériaux' },
   'expedition.camp': { es: 'El grupo descansa en el campamento', en: 'The group is resting at camp', zh: '队伍正在营地休息', fr: 'Le groupe se repose au camp' },
   'expedition.back': { es: 'El grupo ha vuelto con el botín', en: 'The group is back with the loot', zh: '队伍带着战利品回来了', fr: 'Le groupe est revenu avec le butin' },

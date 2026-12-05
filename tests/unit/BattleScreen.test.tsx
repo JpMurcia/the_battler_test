@@ -17,6 +17,7 @@ vi.mock('../../src/data/treasureFestival', () => ({
 const { BattleScreen } = await import('../../src/screens/BattleScreen')
 const { useGameStore } = await import('../../src/state/useGameStore')
 const { useMetaStore } = await import('../../src/state/useMetaStore')
+const { CATS } = await import('../../src/data/cats')
 
 const noop = () => {}
 
@@ -63,21 +64,17 @@ describe('BattleScreen DeployBar', () => {
   })
 })
 
-describe('BattleScreen DeployBar — tope de equipo heredado (specs/023-mapa-de-etapas-visual US3/FR-016)', () => {
-  const SEVEN_OWNED_CAT_IDS = ['basic-cat', 'tank-cat', 'speed-cat', 'heavy-cat', 'solar-cat', 'armored-cat', 'frost-cat']
-
-  it('con activeTeamCatIds de 7 catId (dato heredado), muestra como máximo los primeros 6 sin error', () => {
+describe('BattleScreen DeployBar — tope de equipo (specs/023, ampliado a 10 en specs/076)', () => {
+  it('con 11 gatos en el equipo (dato heredado) muestra los 10 primeros sin error', () => {
+    const ids = CATS.filter((cat) => !cat.id.startsWith('enemy-')).slice(0, 11).map((cat) => cat.id)
     useMetaStore.setState({
-      ownedCats: Object.fromEntries(
-        SEVEN_OWNED_CAT_IDS.map((catId) => [catId, { level: 1, experienceInvested: 0, evolutionStage: 'Base' as const }]),
-      ),
-      activeTeamCatIds: SEVEN_OWNED_CAT_IDS,
+      ownedCats: Object.fromEntries(ids.map((catId) => [catId, { level: 1, experienceInvested: 0, evolutionStage: 'Base' as const }])),
+      activeTeamCatIds: ids,
     })
 
     render(<BattleScreen onNavigate={noop} />)
 
-    expect(screen.getByRole('button', { name: /Gato Blindado/ })).toBeInTheDocument() // 6º (armored-cat)
-    expect(screen.queryByRole('button', { name: /Gato Escarcha/ })).not.toBeInTheDocument() // 7º excluido
+    expect(screen.getAllByRole('button', { name: /coste/i })).toHaveLength(10)
   })
 })
 
@@ -202,7 +199,7 @@ describe('BattleScreen — despliegue y ficha (specs/049 US3)', () => {
     render(<BattleScreen onNavigate={noop} />)
     const card = screen.getByRole('button', { name: /Gato Tanque/ })
     fireEvent.keyDown(card, { key: 'i' })
-    expect(screen.getByRole('status', { name: 'Gato Tanque' })).toHaveTextContent('Muro')
+    expect(screen.getByRole('status', { name: 'Gato Tanque' })).toHaveTextContent('Un objetivo')
     fireEvent.keyDown(card, { key: 'Escape' })
     expect(screen.queryByRole('status', { name: 'Gato Tanque' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Información de unidades' }))
