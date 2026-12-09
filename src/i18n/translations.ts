@@ -70,6 +70,32 @@ export type TranslationKey =
   | 'map.block.event'
   | 'map.block.energy'
   | 'map.enemyBase'
+  | 'cannon.fire'
+  | 'cannon.recharging'
+  | 'cannon.off'
+  | 'cannon.rule'
+  | 'cannon.title'
+  | 'cannon.where'
+  | 'cannon.power.base'
+  | 'cannon.power.Knockback'
+  | 'cannon.power.Weaken'
+  | 'cannon.power.Freeze'
+  | 'cannon.power.Slow'
+  | 'cannon.power.Curse'
+  | 'cannon.desc.base'
+  | 'cannon.desc.Knockback'
+  | 'cannon.desc.Weaken'
+  | 'cannon.desc.Freeze'
+  | 'cannon.desc.Slow'
+  | 'cannon.desc.Curse'
+  | 'pause.resumeHint'
+  | 'pause.restartHint'
+  | 'pause.leaveHint'
+  | 'pause.restartAsk'
+  | 'pause.leaveAsk'
+  | 'pause.keepPlaying'
+  | 'pause.music'
+  | 'pause.effects'
   | 'battle.energy'
   | 'battle.playerBase'
   | 'battle.enemyBase'
@@ -689,6 +715,32 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'map.block.event': { es: 'Este evento ha terminado.', en: 'This event has ended.', zh: '活动已结束。', fr: 'Cet événement est terminé.' },
   'map.block.energy': { es: 'Falta energía', en: 'Energy needed', zh: '能量不足', fr: 'Énergie manquante' },
   'map.enemyBase': { es: 'Base enemiga', en: 'Enemy base', zh: '敌方基地', fr: 'Base ennemie' },
+  'cannon.fire': { es: '¡Fuego!', en: 'Fire!', zh: '开炮！', fr: 'Feu !' },
+  'cannon.recharging': { es: 'Recargando', en: 'Recharging', zh: '装填中', fr: 'Rechargement' },
+  'cannon.off': { es: 'Sin cañón', en: 'No cannon', zh: '无大炮', fr: 'Pas de canon' },
+  'cannon.rule': { es: 'Regla de la etapa', en: 'Stage rule', zh: '关卡规则', fr: 'Règle de l’étape' },
+  'cannon.title': { es: 'Poder del cañón', en: 'Cannon power', zh: '大炮能力', fr: 'Pouvoir du canon' },
+  'cannon.where': { es: 'Se cambia en', en: 'Changed at', zh: '在此更换：', fr: 'Se change à :' },
+  'cannon.power.base': { es: 'Descarga', en: 'Blast', zh: '轰击', fr: 'Décharge' },
+  'cannon.power.Knockback': { es: 'Retroceso', en: 'Knockback', zh: '击退', fr: 'Recul' },
+  'cannon.power.Weaken': { es: 'Debilitar', en: 'Weaken', zh: '削弱', fr: 'Affaiblir' },
+  'cannon.power.Freeze': { es: 'Congelar', en: 'Freeze', zh: '冰冻', fr: 'Geler' },
+  'cannon.power.Slow': { es: 'Ralentizar', en: 'Slow', zh: '减速', fr: 'Ralentir' },
+  'cannon.power.Curse': { es: 'Maldecir', en: 'Curse', zh: '诅咒', fr: 'Maudire' },
+  'cannon.desc.base': { es: 'Una bala de cañón que barre a los enemigos cercanos a tu base.', en: 'A cannonball that sweeps the enemies near your base.', zh: '一发炮弹，横扫基地附近的敌人。', fr: 'Un boulet qui balaie les ennemis près de votre base.' },
+  'cannon.desc.Knockback': { es: 'Una onda que además empuja hacia atrás a los enemigos alcanzados.', en: 'A wave that also pushes the enemies it hits back.', zh: '冲击波还会把被击中的敌人击退。', fr: 'Une onde qui repousse aussi les ennemis touchés.' },
+  'cannon.desc.Weaken': { es: 'Les quita fuerza: los enemigos alcanzados hacen menos daño.', en: 'Saps their strength: enemies hit deal less damage.', zh: '削弱力量：被击中的敌人伤害降低。', fr: 'Les affaiblit : les ennemis touchés font moins de dégâts.' },
+  'cannon.desc.Freeze': { es: 'Los deja quietos, sin moverse ni atacar.', en: 'Leaves them frozen, unable to move or attack.', zh: '让敌人停住，无法移动或攻击。', fr: 'Les fige, sans bouger ni attaquer.' },
+  'cannon.desc.Slow': { es: 'Los enemigos alcanzados avanzan más despacio.', en: 'Enemies hit move more slowly.', zh: '被击中的敌人移动更慢。', fr: 'Les ennemis touchés avancent plus lentement.' },
+  'cannon.desc.Curse': { es: 'Anula sus habilidades especiales mientras dura.', en: 'Cancels their special abilities while it lasts.', zh: '持续期间使其特殊能力失效。', fr: 'Annule leurs capacités spéciales pendant sa durée.' },
+  'pause.resumeHint': { es: 'Vuelve justo donde lo dejaste', en: 'Back right where you left off', zh: '回到暂停的地方', fr: 'Reprenez là où vous vous êtes arrêté' },
+  'pause.restartHint': { es: 'Empieza la etapa de nuevo', en: 'Start the stage over', zh: '重新开始本关', fr: 'Recommencez l’étape' },
+  'pause.leaveHint': { es: 'Vuelve al mapa', en: 'Back to the map', zh: '返回地图', fr: 'Retour à la carte' },
+  'pause.restartAsk': { es: '¿Empezar de nuevo?', en: 'Start over?', zh: '要重新开始吗？', fr: 'Recommencer ?' },
+  'pause.leaveAsk': { es: '¿Salir al mapa?', en: 'Leave to the map?', zh: '要返回地图吗？', fr: 'Retourner à la carte ?' },
+  'pause.keepPlaying': { es: 'Seguir jugando', en: 'Keep playing', zh: '继续游戏', fr: 'Continuer à jouer' },
+  'pause.music': { es: 'Música', en: 'Music', zh: '音乐', fr: 'Musique' },
+  'pause.effects': { es: 'Efectos', en: 'Effects', zh: '音效', fr: 'Effets' },
   'battle.energy': { es: 'Energía', en: 'Energy', zh: '能量', fr: 'Énergie' },
   'battle.playerBase': { es: 'Base jugador', en: 'Your base', zh: '我方基地', fr: 'Votre base' },
   'battle.enemyBase': { es: 'Base enemiga', en: 'Enemy base', zh: '敌方基地', fr: 'Base ennemie' },

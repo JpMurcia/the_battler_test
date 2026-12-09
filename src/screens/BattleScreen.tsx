@@ -6,7 +6,8 @@ import { useGameStore } from '../state/useGameStore'
 import { useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
 import { DeployBar } from './battle/DeployBar'
-import { CannonControl, EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, RulesReadout, SpeedControls } from './battle/HudReadouts'
+import { CannonControl, CannonShot } from './battle/Cannon'
+import { EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, RulesReadout, SpeedControls } from './battle/HudReadouts'
 import './challenges/challenges.css'
 import { PausePanel } from './battle/PausePanel'
 import { BattleTips } from '../tutorial/BattleTips'
@@ -94,16 +95,19 @@ export function BattleScreen({ onNavigate }: BattleScreenProps) {
     <div className="battle-screen">
       <div className="battle-hud">
         <PlayerBaseReadout />
+        <SpeedControls />
         <EnemyBaseReadout />
         <RulesReadout />
-        <SpeedControls />
       </div>
       <BattleStage />
-      <div className="battle-power">
-        <EnergyReadout />
+      <CannonShot />
+      <div className="battle-cannon-slot">
         <CannonControl />
       </div>
       <DeployBar />
+      <div className="battle-energy-slot">
+        <EnergyReadout />
+      </div>
       {showPause && <PausePanel onLeave={leave} />}
       {tips.open && <BattleTips onClose={tips.close} />}
       <BattleOutcomeWatcher onNavigate={onNavigate} />

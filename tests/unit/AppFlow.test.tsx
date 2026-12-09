@@ -90,8 +90,8 @@ describe('Flujo de navegación completo (spec.md US3)', () => {
     expect(useGameStore.getState().paused).toBe(true)
     fireEvent.click(await screen.findByRole('button', { name: '¡A luchar!' }))
     expect(useGameStore.getState().paused).toBe(false)
-    expect(await screen.findByText(/Base jugador:/)).toBeInTheDocument()
-    expect(screen.getByText(/Base enemiga:/)).toBeInTheDocument()
+    expect(await screen.findByText('Base jugador')).toBeInTheDocument()
+    expect(screen.getByText('Base enemiga')).toBeInTheDocument()
     expect(useGameStore.getState().levelId).toBe('level-seed-demo')
     for (const unit of SEED_UNITS) {
       expect(screen.getByRole('button', { name: new RegExp(unit.name.replace(/[()]/g, '\\$&')) })).toBeInTheDocument()

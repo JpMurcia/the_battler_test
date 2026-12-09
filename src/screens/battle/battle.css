@@ -6,7 +6,7 @@
   width: 100%;
   box-sizing: border-box;
   display: grid;
-  grid-template: 'hud hud' auto 'stage stage' minmax(0, 1fr) 'power deploy' auto / auto minmax(0, 1fr);
+  grid-template: 'hud hud hud' auto 'stage stage stage' minmax(0, 1fr) 'cannon deploy energy' auto / auto minmax(0, 1fr) auto;
   gap: var(--bc-space-4);
   padding: max(var(--bc-space-4), env(safe-area-inset-top)) max(var(--bc-space-5), env(safe-area-inset-right)) max(var(--bc-space-4), env(safe-area-inset-bottom)) max(var(--bc-space-5), env(safe-area-inset-left));
   overflow: hidden;
@@ -18,9 +18,13 @@
 .battle-hud {
   grid-area: hud;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: center;
-  gap: var(--bc-space-4);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--bc-space-3);
+}
+
+.battle-hud > .battle-rules {
+  grid-column: 1 / -1;
 }
 
 .battle-readout {
@@ -36,13 +40,42 @@
   flex: none;
 }
 
-.battle-readout .progress-bar {
+.battle-readout__body {
   flex: 1;
-  min-width: 20px;
+  min-width: 0;
+  display: grid;
+  gap: var(--bc-space-1);
+}
+
+.battle-readout__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bc-space-3);
+}
+
+.battle-readout__row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .battle-readout__value {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
   white-space: nowrap;
+}
+
+.battle-readout--enemy {
+  flex-direction: row-reverse;
+}
+
+.battle-readout--enemy .battle-readout__row {
+  flex-direction: row-reverse;
+}
+
+.battle-readout--enemy .progress-bar__fill {
+  margin-left: auto;
 }
 
 .battle-readout__barrier {
@@ -86,27 +119,231 @@
   height: 100%;
 }
 
-.battle-power {
-  grid-area: power;
-  width: 170px;
+/* specs/077: el cañón a la izquierda y la energía a la derecha de la barra de despliegue, como el prototipo. */
+.battle-cannon-slot {
+  grid-area: cannon;
   display: grid;
-  gap: var(--bc-space-3);
-  align-content: center;
+}
+
+.battle-energy-slot {
+  grid-area: energy;
+  display: grid;
 }
 
 .battle-cannon {
+  --pw: var(--ui-accent-gold);
   position: relative;
-  min-height: 44px;
-  justify-content: center;
+  width: 108px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--bc-space-1);
+  padding: var(--bc-space-2);
   overflow: hidden;
-  padding: var(--bc-space-2) var(--bc-space-4);
+  --glow: 30%;
+  border: var(--ui-border-w) solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--pw) var(--glow), transparent), transparent 70%), var(--ui-surface-elevated);
+  color: var(--ui-text-primary);
+  font: var(--bc-weight-bold) var(--bc-text-sm)/1.1 var(--ui-font-body);
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.battle-cannon .progress-bar {
+.battle-cannon:disabled {
+  cursor: default;
+}
+
+.battle-cannon__ring {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+}
+
+.battle-cannon__ring svg {
   position: absolute;
-  inset: auto 0 0;
-  height: 5px;
-  border-radius: 0;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.battle-cannon__ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.battle-cannon__track {
+  stroke: color-mix(in srgb, var(--ui-text-primary) 12%, transparent);
+}
+
+.battle-cannon__fill {
+  stroke: var(--pw);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--bc-duration-slow) var(--bc-ease-standard);
+}
+
+.cannon-icon {
+  filter: grayscale(0.55) brightness(0.8);
+  transition: filter var(--bc-duration-fast) var(--bc-ease-standard), transform var(--bc-duration-fast) var(--bc-ease-standard);
+}
+
+.battle-cannon__head {
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-cannon__sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+.battle-cannon--ready {
+  --glow: 55%;
+  border-color: var(--pw);
+  outline: 2px solid var(--pw);
+  filter: drop-shadow(0 0 var(--bc-space-5) color-mix(in srgb, var(--pw) 70%, transparent));
+  animation: cannon-pulse var(--bc-duration-loop-fast) var(--bc-ease-loop) infinite;
+}
+
+.battle-cannon--ready .cannon-icon {
+  filter: none;
+  transform: scale(1.08);
+}
+
+.battle-cannon--ready .battle-cannon__head {
+  color: var(--pw);
+  font-family: var(--ui-font-display);
+  font-size: var(--bc-text-md);
+}
+
+.battle-cannon--ready::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 40%;
+  transform: rotate(20deg);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui-text-primary) 35%, transparent), transparent);
+  animation: cannon-sweep var(--bc-duration-loop) var(--bc-ease-loop) infinite;
+}
+
+@keyframes cannon-pulse {
+  50% {
+    filter: drop-shadow(0 0 var(--bc-space-8) color-mix(in srgb, var(--pw) 90%, transparent));
+  }
+}
+
+@keyframes cannon-sweep {
+  0%,
+  40% {
+    left: -60%;
+  }
+  80%,
+  100% {
+    left: 130%;
+  }
+}
+
+.battle-cannon--fired {
+  animation: cannon-kick var(--bc-duration-slow) var(--bc-ease-out);
+}
+
+.battle-cannon--fired .cannon-icon {
+  filter: none;
+}
+
+@keyframes cannon-kick {
+  20% {
+    transform: translateY(3px) scale(0.96);
+  }
+  60% {
+    transform: translateY(-2px);
+  }
+}
+
+.battle-cannon--off {
+  opacity: 0.55;
+}
+
+.battle-cannon--off .cannon-icon {
+  filter: grayscale(1);
+}
+
+.battle-cannon--off .battle-cannon__ring::after {
+  content: '';
+  position: absolute;
+  width: 74%;
+  height: 4px;
+  border-radius: var(--bc-radius-sm);
+  background: var(--ui-accent-danger);
+  transform: rotate(-40deg);
+}
+
+/* La estela del disparo cruza el carril (el carril está al 68 % del alto del escenario). */
+.battle-shot {
+  grid-area: stage;
+  position: relative;
+  pointer-events: none;
+}
+
+.battle-shot svg {
+  position: absolute;
+  top: 40%;
+  left: 8%;
+  width: 84%;
+  height: 40%;
+  opacity: 0;
+  transform-origin: left;
+  animation: cannon-shot calc(var(--bc-duration-slow) * 1.5) var(--bc-ease-out) forwards;
+}
+
+@keyframes cannon-shot {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.battle-energy {
+  width: 108px;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--bc-space-1);
+  padding: var(--bc-space-2) var(--bc-space-4);
+  background: var(--ui-surface-elevated);
+  border-color: var(--ui-border-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-energy__value {
+  font-size: var(--bc-text-xl);
+  line-height: 1;
+}
+
+.battle-energy__value span {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-medium);
+}
+
+.battle-energy .progress-bar {
+  width: 100%;
 }
 
 .deploy {
@@ -363,38 +600,288 @@
   }
 }
 
-.pause-panel {
+/* specs/077: pausa — el gato dormido, la etapa, el poder del cañón, el sonido y las tres acciones. */
+.pz {
   display: grid;
-  gap: var(--bc-space-5);
-}
-
-.pause-panel p {
-  margin: 0;
-}
-
-.pause-panel .btn {
-  min-height: 44px;
-  justify-content: center;
-}
-
-.pause-panel__row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: var(--bc-space-4);
 }
 
-.pause-panel__volume {
-  display: grid;
-  grid-template-columns: minmax(90px, auto) minmax(0, 1fr);
+.pz__head {
+  display: flex;
   align-items: center;
-  gap: var(--bc-space-5);
-  min-height: 44px;
-  font-size: var(--bc-text-sm);
+  gap: var(--bc-space-3);
 }
 
-.pause-panel__volume input {
+.pz__head .sheet__title {
+  margin: 0;
+}
+
+.pz-nap {
+  flex: none;
+  width: 84px;
+  height: 62px;
+  margin: calc(var(--bc-space-6) * -1) calc(var(--bc-space-2) * -1) calc(var(--bc-space-4) * -1) calc(var(--bc-space-3) * -1);
+}
+
+.pz-nap__tail {
+  transform-origin: 46px 34px;
+  animation: pz-tail var(--bc-duration-loop) var(--bc-ease-loop) infinite;
+}
+
+.pz-nap__body {
+  transform-origin: 30px 40px;
+  animation: pz-breathe var(--bc-duration-loop) var(--bc-ease-loop) infinite;
+}
+
+.pz-nap__z text {
+  opacity: 0;
+  animation: pz-z var(--bc-duration-loop) var(--bc-ease-out) infinite;
+}
+
+.pz-nap__z text:nth-child(2) {
+  animation-delay: calc(var(--bc-duration-loop) / 3);
+}
+
+.pz-nap__z text:nth-child(3) {
+  animation-delay: calc(var(--bc-duration-loop) * 2 / 3);
+}
+
+@keyframes pz-tail {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes pz-breathe {
+  50% {
+    transform: scaleY(1.05);
+  }
+}
+
+@keyframes pz-z {
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px);
+  }
+}
+
+.pz__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--bc-space-6);
+  min-height: 0;
+}
+
+.pz__info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--bc-space-3);
+  min-width: 0;
+}
+
+.pz-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-2) var(--bc-space-4);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-text-primary) 5%, transparent);
+}
+
+.pz-stage b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-1);
+  padding: var(--bc-space-1) var(--bc-space-3);
+  border-radius: var(--bc-radius-pill);
+  background: color-mix(in srgb, var(--ui-bg-canvas) 70%, transparent);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pz-power {
+  --pw: var(--ui-accent-gold);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--bc-space-4);
+  align-items: center;
+  padding: var(--bc-space-3) var(--bc-space-4);
+  border: var(--ui-border-w) solid color-mix(in srgb, var(--pw) 55%, transparent);
+  border-radius: var(--ui-radius);
+  background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--pw) 26%, transparent), transparent 55%), color-mix(in srgb, var(--ui-text-primary) 3%, transparent);
+}
+
+.pz-power__icon {
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pw) 35%, var(--ui-surface-elevated)), var(--ui-surface-elevated) 70%);
+  outline: 2px solid var(--pw);
+  filter: drop-shadow(0 0 var(--bc-space-4) color-mix(in srgb, var(--pw) 50%, transparent));
+}
+
+.pz-power__text {
+  display: grid;
+  gap: var(--bc-space-1);
+  min-width: 0;
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-sm);
+  line-height: 1.3;
+}
+
+.pz-power__text > small:first-child {
+  color: var(--pw);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-black);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pz-power__text h3 {
+  margin: 0;
+  color: var(--ui-text-primary);
+  font-family: var(--ui-font-display);
+  font-size: var(--bc-text-lg);
+}
+
+.pz-power__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-2);
+}
+
+.pz-power__where {
+  font-size: var(--bc-text-xs);
+}
+
+.pz-sound {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--bc-space-3);
+}
+
+.pz-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  padding: var(--bc-space-1) var(--bc-space-3);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-text-primary) 5%, transparent);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-bold);
+}
+
+.pz-volume svg {
+  flex: none;
+  color: var(--ui-accent-info);
+}
+
+.pz-volume input {
+  flex: 1;
+  min-width: 0;
   min-height: 44px;
   accent-color: var(--ui-accent-info);
+}
+
+.pz__acts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--bc-space-3);
+}
+
+.pz__acts .btn {
+  min-height: 54px;
+  justify-content: flex-start;
+  gap: var(--bc-space-4);
+  padding-inline: var(--bc-space-6);
+  text-align: left;
+}
+
+.pz__acts .btn span {
+  display: grid;
+  line-height: 1.15;
+}
+
+.pz__acts .btn small {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+  font-weight: var(--bc-weight-medium);
+}
+
+.pz__acts .pz__go {
+  min-height: 64px;
+  font-family: var(--ui-font-display);
+  font-size: var(--bc-text-md);
+}
+
+.pz__acts .pz__go small {
+  color: inherit;
+  opacity: 0.75;
+  font-family: var(--ui-font-body);
+}
+
+.pz__leave {
+  border-color: color-mix(in srgb, var(--ui-accent-danger) 45%, transparent);
+}
+
+.pz-ask {
+  display: grid;
+  justify-items: center;
+  gap: var(--bc-space-3);
+  padding: var(--bc-space-5);
+  border: var(--ui-border-w) solid color-mix(in srgb, var(--ui-accent-danger) 50%, transparent);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-accent-danger) 9%, transparent);
+  text-align: center;
+}
+
+.pz-ask h3,
+.pz-ask p {
+  margin: 0;
+}
+
+.pz-ask__row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--bc-space-3);
+}
+
+.pz-ask .btn {
+  min-height: 48px;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-nap *,
+  .battle-cannon,
+  .battle-cannon::after,
+  .battle-shot svg {
+    animation: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .pz__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* — resultado — */
@@ -592,12 +1079,14 @@
 
 @media (orientation: portrait) {
   .battle-screen {
-    grid-template: 'hud' auto 'stage' minmax(0, 1fr) 'power' auto 'deploy' auto / minmax(0, 1fr);
+    grid-template: 'hud hud' auto 'stage stage' minmax(0, 1fr) 'deploy deploy' auto 'cannon energy' auto / minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .battle-power {
-    width: auto;
-    grid-template-columns: 1fr 1fr;
+  .battle-cannon,
+  .battle-energy {
+    width: 100%;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
   }
 
   .unit-info {
@@ -606,12 +1095,22 @@
 }
 
 @media (orientation: portrait) and (max-width: 600px) {
+  .battle-readout > svg {
+    display: none;
+  }
+
+  .battle-readout__row {
+    flex-wrap: wrap;
+    gap: 0 var(--bc-space-3);
+  }
+
   .battle-hud {
     grid-template-columns: 1fr 1fr;
   }
 
   .battle-speed {
     grid-column: 1 / -1;
+    grid-row: 1;
     justify-content: flex-end;
   }
 
@@ -625,8 +1124,19 @@
     gap: var(--bc-space-3);
   }
 
-  .battle-power {
-    width: 128px;
+  .battle-cannon,
+  .battle-energy {
+    width: 92px;
+  }
+
+  .battle-cannon__ring {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cannon-icon {
+    width: 34px;
+    height: 34px;
   }
 
   .result-card {

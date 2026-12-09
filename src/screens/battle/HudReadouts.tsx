@@ -1,8 +1,7 @@
-import { Castle, Flame, Heart, Pause, ShieldCheck, Target, Timer, Zap } from 'lucide-react'
+import { Castle, Flame, Heart, Pause, ShieldCheck, Timer, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useGameStore } from '../../state/useGameStore'
-import { useMetaStore } from '../../state/useMetaStore'
 import { RulesList } from '../challenges/RulesList'
 import { formatClock } from '../../state/modeHandlers'
 
@@ -15,15 +14,20 @@ function Bar({ value, max, tone = '' }: { value: number; max: number; tone?: str
   )
 }
 
-function Readout({ icon, label, value, max, tone }: { icon: ReactNode; label: string; value: number; max: number; tone?: string }) {
+/** specs/077: como el prototipo — el nombre de la base, su vida y debajo la barra. */
+function Readout({ icon, label, value, max, tone, side = '' }: { icon: ReactNode; label: string; value: number; max: number; tone?: string; side?: string }) {
   return (
-    <div className="hud-chip battle-readout" title={label}>
+    <div className={`hud-chip battle-readout${side}`} title={label}>
       {icon}
-      <span className="sr-only">{label}: </span>
-      <span className="battle-readout__value">
-        {value}/{max}
+      <span className="battle-readout__body">
+        <span className="battle-readout__row">
+          <b>{label}</b>
+          <span className="battle-readout__value">
+            {value}/{max}
+          </span>
+        </span>
+        <Bar value={value} max={max} tone={tone} />
       </span>
-      <Bar value={value} max={max} tone={tone} />
     </div>
   )
 }
@@ -32,7 +36,7 @@ export function PlayerBaseReadout() {
   const { t } = useTranslation()
   const hp = useGameStore((state) => Math.max(0, Math.ceil(state.playerBase.hp)))
   const max = useGameStore((state) => state.playerBase.maxHp)
-  return <Readout icon={<Heart size={16} aria-hidden="true" color="var(--ui-accent-info)" />} label={t('battle.playerBase')} value={hp} max={max} />
+  return <Readout icon={<Heart size={22} aria-hidden="true" color="var(--ui-accent-info)" />} label={t('battle.playerBase')} value={hp} max={max} />
 }
 
 export function EnemyBaseReadout() {
@@ -44,14 +48,15 @@ export function EnemyBaseReadout() {
   if (survival) return null
   const icon = barrier ? (
     <span role="img" aria-label={t('battle.barrier')} className="battle-readout__barrier">
-      <ShieldCheck size={18} aria-hidden="true" />
+      <ShieldCheck size={22} aria-hidden="true" />
     </span>
   ) : (
-    <Castle size={16} aria-hidden="true" color="var(--ui-accent-danger)" />
+    <Castle size={22} aria-hidden="true" color="var(--ui-accent-danger)" />
   )
-  return <Readout icon={icon} label={t('battle.enemyBase')} value={hp} max={max} tone=" progress-bar__fill--danger" />
+  return <Readout icon={icon} label={t('battle.enemyBase')} value={hp} max={max} tone=" progress-bar__fill--danger" side=" battle-readout--enemy" />
 }
 
+/** specs/077: ficha alta a la derecha, con el rayo y la energía en grande. */
 export function EnergyReadout() {
   const { t } = useTranslation()
   const current = useGameStore((state) => Math.floor(state.energy.current))
@@ -59,7 +64,17 @@ export function EnergyReadout() {
   // specs/074: en la Cinta no se usa energía.
   const conveyor = useGameStore((state) => state.rules?.conveyor !== undefined)
   if (conveyor) return null
-  return <Readout icon={<Zap size={16} aria-hidden="true" color="var(--ui-accent-gold)" />} label={t('battle.energy')} value={current} max={max} tone=" progress-bar__fill--gold" />
+  return (
+    <div className="hud-chip battle-energy" role="group" aria-label={t('battle.energy')}>
+      <Zap size={22} aria-hidden="true" color="var(--ui-accent-gold)" />
+      <span className="sr-only">{t('battle.energy')}: </span>
+      <b className="battle-energy__value">
+        {current}
+        <span aria-hidden="true">/{max}</span>
+      </b>
+      <Bar value={current} max={max} tone=" progress-bar__fill--gold" />
+    </div>
+  )
 }
 
 /** specs/066: reglas de la etapa y, si hay límite, el tiempo que queda (en segundos enteros). */
@@ -90,26 +105,6 @@ export function RulesReadout() {
       )}
       {rules && <RulesList rules={{ ...rules, timeLimitSeconds: undefined }} compact />}
     </div>
-  )
-}
-
-/** specs/029 (US1) y specs/041: cañón con el efecto de su cabeza. */
-export function CannonControl() {
-  const { t } = useTranslation()
-  const disabledByRule = useGameStore((state) => state.rules?.noCannon === true)
-  const ready = useGameStore((state) => state.specialCannon.rechargeRemaining <= 0)
-  const pct = useGameStore(({ specialCannon: { rechargeRemaining, rechargeDurationSeconds } }) =>
-    rechargeDurationSeconds > 0 ? Math.round((1 - rechargeRemaining / rechargeDurationSeconds) * 50) * 2 : 100,
-  )
-  const head = useMetaStore((state) => state.ototoBuildings.cannonHead)
-  const effect = head && t(head === 'Knockback' ? 'ability.kind.Knockback' : `ability.${head}`)
-  if (disabledByRule) return null
-  return (
-    <button data-sfx="none" className={`btn battle-cannon${ready ? ' btn-primary' : ''}`} disabled={!ready} onClick={() => useGameStore.getState().activateSpecialCannon()}>
-      <Target size={16} aria-hidden="true" />
-      <span>{effect ? `${t('battle.cannon')} · ${effect}` : t('battle.cannon')}</span>
-      <Bar value={pct} max={100} tone=" progress-bar__fill--gold" />
-    </button>
   )
 }
 

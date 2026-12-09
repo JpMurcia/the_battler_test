@@ -239,9 +239,9 @@ describe('BattleScreen — panel de pausa (specs/049 US4)', () => {
   it('reiniciar pide confirmación, cobra energía y gasta el radar pendiente', () => {
     start(100)
     render(<BattleScreen onNavigate={noop} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Reiniciar/ }))
     expect(useGameStore.getState().elapsedSeconds).toBe(33)
-    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Reiniciar/ }))
     expect(useGameStore.getState()).toMatchObject({ elapsedSeconds: 0, paused: false, status: 'InProgress' })
     expect(useMetaStore.getState().missionEnergy.current).toBeLessThan(100)
     expect(useMetaStore.getState().pendingTreasureRadar).toBe(false)
@@ -250,7 +250,7 @@ describe('BattleScreen — panel de pausa (specs/049 US4)', () => {
   it('sin energía no deja reiniciar y explica por qué', () => {
     start(0)
     render(<BattleScreen onNavigate={noop} />)
-    expect(screen.getByRole('button', { name: 'Reiniciar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Reiniciar/ })).toBeDisabled()
     expect(screen.getByText(/Falta energía/)).toBeInTheDocument()
   })
 
@@ -258,9 +258,9 @@ describe('BattleScreen — panel de pausa (specs/049 US4)', () => {
     start(100)
     const onNavigate = vi.fn()
     render(<BattleScreen onNavigate={onNavigate} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Abandonar' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Abandonar/ }))
     expect(onNavigate).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Abandonar' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Abandonar/ }))
     expect(onNavigate).toHaveBeenCalledWith('MainMenu')
     expect(useGameStore.getState().status).toBe('Idle')
   })
@@ -362,17 +362,17 @@ describe('BattleScreen — efecto de la Cabeza de Cañón en el HUD (specs/041-c
 
     render(<BattleScreen onNavigate={noop} />)
 
-    expect(screen.getByRole('button', { name: /cañón/i })).toHaveTextContent('Cañón · Retroceso')
+    expect(screen.getByRole('button', { name: /cañón/i })).toHaveTextContent('Retroceso')
   })
 
-  it('sin ninguna cabeza, el control de cañón se muestra exactamente como antes (solo "Cañón")', () => {
+  it('sin ninguna cabeza, el cañón dispara el poder normal (Descarga)', () => {
     useMetaStore.setState({ ototoBuildings: {} })
 
     render(<BattleScreen onNavigate={noop} />)
 
     const button = screen.getByRole('button', { name: /cañón/i })
-    expect(button).toHaveTextContent(/^Cañón$/)
-    expect(button).not.toHaveTextContent('·')
+    expect(button).toHaveTextContent('Descarga')
+    expect(button).not.toHaveTextContent('Retroceso')
   })
 
   it('el efecto mostrado no cambia el estado habilitado/deshabilitado del control', () => {
