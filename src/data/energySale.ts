@@ -27,5 +27,6 @@ export function getActiveEnergySale(sales: EnergySale[], nowMs: number): EnergyS
 
 /** Redondeo hacia arriba y mínimo 1: una etapa nunca sale gratis. */
 export function applyEnergySale(cost: number, sale: EnergySale | undefined): number {
-  return sale ? Math.max(1, Math.ceil(cost * sale.energyCostMultiplier)) : cost
+  if (!sale || cost <= 0) return cost
+  return Math.max(1, Math.ceil(cost * sale.energyCostMultiplier))
 }
