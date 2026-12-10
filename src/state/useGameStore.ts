@@ -16,7 +16,7 @@ import { findArcByLevelId } from '../data/sagaArcs'
 import { getDeployCost } from '../data/deployCost'
 import { withinRange1D } from '../engine/collision'
 import { applyCannonHead } from '../engine/combat'
-import { getPlayerBaseExtent, LANE_LENGTH, stepSimulation } from '../engine/simulation'
+import { getPlayerBaseExtent, LANE_LENGTH, stepSimulation, summonOnDeath } from '../engine/simulation'
 import { useMetaStore } from './useMetaStore'
 import { getBattleCatLoadout } from './battleCatStats'
 import type { BattleSummary } from './battleRewards'
@@ -303,7 +303,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const headSpec = cannonHead ? getCannonHeadSpec(cannonHead) : undefined
 
     const playerBaseExtent = getPlayerBaseExtent(laneLength)
-    const nextUnits = units
+    const hit = units
       .map((unit) => {
         if (unit.team !== 'Enemy' || !withinRange1D(playerBaseExtent, unit, specialCannon.areaRadius)) return unit
         const hp = Math.max(0, unit.hp - specialCannon.damage)
@@ -311,7 +311,10 @@ export const useGameStore = create<GameState>((set, get) => ({
         // Solo los enemigos alcanzados que sobreviven reciben el efecto secundario (los derrotados se descartan abajo).
         return hp > 0 && headSpec ? applyCannonHead(damaged, headSpec, laneLength) : damaged
       })
-      .filter((unit) => unit.state !== 'Dead')
+    // specs/038: lo que muere por el cañón invoca igual que lo que muere en combate.
+    const { levelId, enemyStrengthMultiplier, unitSpeedMultiplier } = get()
+    const strength = enemyStrengthMultiplier ?? findArcByLevelId(levelId ?? '')?.enemyStrengthMultiplier ?? 1
+    const nextUnits = [...hit.filter((unit) => unit.state !== 'Dead'), ...summonOnDeath(hit, strength, unitSpeedMultiplier)]
 
     set({
       units: nextUnits,

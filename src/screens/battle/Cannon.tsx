@@ -25,7 +25,7 @@ export function CannonControl() {
   const disabledByRule = useGameStore((state) => state.rules?.noCannon === true)
   const ready = useGameStore((state) => state.specialCannon.rechargeRemaining <= 0)
   const pct = useGameStore(({ specialCannon: { rechargeRemaining, rechargeDurationSeconds } }) =>
-    rechargeDurationSeconds > 0 ? Math.round((1 - rechargeRemaining / rechargeDurationSeconds) * 50) * 2 : 100,
+    rechargeDurationSeconds > 0 ? Math.floor((1 - rechargeRemaining / rechargeDurationSeconds) * 50) * 2 : 100,
   )
   const recharge = useGameStore((state) => state.specialCannon.rechargeDurationSeconds)
   const fired = useFiredFlag(ready)

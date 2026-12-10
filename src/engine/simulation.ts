@@ -115,6 +115,25 @@ function spawnUnitFromCat(
 }
 
 /**
+ * specs/038 (FR-005/FR-007): invocaciones de las unidades que acaban de morir con `SummonOnDeath` (una maldita no
+ * invoca). La usan el paso de simulación y el cañón especial, que mata fuera de él.
+ */
+export function summonOnDeath(units: Iterable<BattleUnit>, enemyStrengthMultiplier: number, unitSpeedMultiplier: number): BattleUnit[] {
+  const summoned: BattleUnit[] = []
+  for (const unit of units) {
+    if (unit.state !== 'Dead' || (unit.curseRemainingSeconds ?? 0) > 0) continue
+    for (const ability of unit.abilities ?? []) {
+      if (ability.kind !== 'SummonOnDeath') continue
+      for (let i = 0; i < ability.count; i += 1) {
+        const newUnit = spawnUnitFromCat(ability.summonCatId, unit.team, unit.x, enemyStrengthMultiplier, unitSpeedMultiplier)
+        if (newUnit) summoned.push(newUnit)
+      }
+    }
+  }
+  return summoned
+}
+
+/**
  * Spawn de oleada enemiga en el borde del carril — envoltorio delgado sobre `spawnUnitFromCat` que resuelve
  * `x` a partir del `width` del gato (no disponible para el llamador sin su propio `CATS.find`, specs/038).
  */
@@ -376,17 +395,7 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
   // specs/038-catalogo-habilidades-avanzado (FR-005/FR-007): toda unidad que murió este mismo tick con
   // `SummonOnDeath` genera sus invocaciones — nunca una que ya estuviera Dead al empezar el tick, porque
   // `units` filtra a las muertas al final de cada tick (invariante ya existente, nunca persisten a `state.units`).
-  const summoned: BattleUnit[] = []
-  for (const unit of byId.values()) {
-    if (unit.state !== 'Dead' || (unit.curseRemainingSeconds ?? 0) > 0) continue
-    for (const ability of unit.abilities ?? []) {
-      if (ability.kind !== 'SummonOnDeath') continue
-      for (let i = 0; i < ability.count; i += 1) {
-        const newUnit = spawnUnitFromCat(ability.summonCatId, unit.team, unit.x, enemyStrengthMultiplier, state.unitSpeedMultiplier)
-        if (newUnit) summoned.push(newUnit)
-      }
-    }
-  }
+  const summoned = summonOnDeath(byId.values(), enemyStrengthMultiplier, state.unitSpeedMultiplier)
 
   // specs/040-dinero-extra-inmunidades (FR-001/FR-002, research.md Decisión 4): Dinero Extra. `applyHit` marcó el
   // `defeatBounty` en cada enemigo derrotado por el golpe de una unidad del jugador con la habilidad; se suma aquí, una
