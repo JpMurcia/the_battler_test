@@ -8,6 +8,7 @@ import { effectiveLevelOf, getLevelMultiplier, nextCapStep, upgradeCapOf, upgrad
 import { getAllies, isEnemyOnly } from '../../../src/data/unitRoster'
 import { useGameStore } from '../../../src/state/useGameStore'
 import { useMetaStore } from '../../../src/state/useMetaStore'
+import { EARLY_ENEMIES } from '../../../src/game/cats/enemiesEarly'
 import { SEA_ENEMIES } from '../../../src/game/cats/enemiesSea'
 import { BOSS_LEVEL, playStage, segmentOf, waveHp } from './campaign'
 
@@ -93,8 +94,8 @@ describe('campaña (US4)', () => {
 
   it('todos los enemigos del capítulo siguen apareciendo', () => {
     const seen = new Set(IMPERIO_CAP1_LEVELS.flatMap((l) => l.enemyWave.map((e) => e.catId)))
-    // specs/075: los del Archipiélago y los de evento salen en sus propias etapas (tests/unit/archipelago).
-    const elsewhere = new Set(SEA_ENEMIES.map(({ id }) => id))
+    // specs/075 y 078: los del Archipiélago, los de evento y los de las primeras etapas salen en sus propias etapas (tests/unit/archipelago).
+    const elsewhere = new Set([...SEA_ENEMIES, ...EARLY_ENEMIES].map(({ id }) => id))
     expect(CATS.filter((cat) => cat.id.startsWith('enemy-') && isEnemyOnly(cat.id) && !seen.has(cat.id) && !elsewhere.has(cat.id)).map((cat) => cat.id)).toEqual([])
   })
 })

@@ -52,6 +52,13 @@ export const EXTRA_UNIT_DESIGNS: Record<string, ProceduralDesign> = {
 
 /** specs/075. Respaldo de los enemigos del Archipiélago y de los eventos; el color es el de su ficha (`enemiesSea.ts`). */
 export const SEA_UNIT_DESIGNS: Record<string, ProceduralDesign> = {
+  // specs/078
+  'enemy-chucho': { primaryColor: 0x8a6a4a, baseShape: 'circle', size: 16, distinctiveFeature: 'fangs' },
+  'enemy-tortuga-muralla': { primaryColor: 0x5a7a4a, baseShape: 'rect', size: 24, distinctiveFeature: 'shield' },
+  'enemy-comadreja': { primaryColor: 0xb07a3a, baseShape: 'poly', size: 12, distinctiveFeature: 'tail' },
+  'enemy-jabali': { primaryColor: 0x6a4a44, baseShape: 'rect', size: 28, distinctiveFeature: 'horns' },
+  'enemy-lagarto-solar': { primaryColor: 0xa84a2a, baseShape: 'circle', size: 14, distinctiveFeature: 'crest' },
+  'enemy-armadillo': { primaryColor: 0x7a6a7a, baseShape: 'rect', size: 30, distinctiveFeature: 'shield' },
   'enemy-cangrejo-tenaza': { primaryColor: 0xa8452a, baseShape: 'rect', size: 26, distinctiveFeature: 'horns' }, // tanque
   'enemy-gaviota-ladrona': { primaryColor: 0x6a7682, baseShape: 'poly', size: 18, distinctiveFeature: 'wings' }, // aéreo rápido
   'enemy-pulpo-tintero': { primaryColor: 0x6e3a88, baseShape: 'circle', size: 24, distinctiveFeature: 'none' }, // control: Ralentizar

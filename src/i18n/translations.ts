@@ -116,7 +116,6 @@ export type TranslationKey =
   | 'battle.info'
   | 'battle.infoHint'
   | 'battle.role'
-  | 'battle.noAbilities'
   | 'result.victory'
   | 'result.defeat'
   | 'result.reward'
@@ -761,7 +760,6 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'battle.info': { es: 'Información de unidades', en: 'Unit info', zh: '单位信息', fr: 'Infos des unités' },
   'battle.infoHint': { es: 'Toca un gato para ver su ficha.', en: 'Tap a cat to see its details.', zh: '点击猫查看详情。', fr: 'Touchez un chat pour voir sa fiche.' },
   'battle.role': { es: 'Rol', en: 'Role', zh: '定位', fr: 'Rôle' },
-  'battle.noAbilities': { es: 'Sin habilidades especiales', en: 'No special abilities', zh: '无特殊技能', fr: 'Aucune capacité spéciale' },
   'result.victory': { es: 'Victoria', en: 'Victory', zh: '胜利', fr: 'Victoire' },
   'result.defeat': { es: 'Derrota', en: 'Defeat', zh: '失败', fr: 'Défaite' },
   'result.reward': { es: 'Recompensa', en: 'Reward', zh: '奖励', fr: 'Récompense' },

@@ -47,10 +47,10 @@ export const SAGA_ARCS: SagaArc[] = [
     levelIds: ['level-2'],
     costMultiplier: 1,
     enemyStrengthMultiplier: 1,
-    // specs/020-barrera-de-base: level-2 es su propio nivel jefe — armored-cat (ya en su enemyWave) protege
+    // specs/020-barrera-de-base: level-2 es su propio nivel jefe — enemy-armadillo (ya en su enemyWave, specs/078) protege
     // la base enemiga hasta ser derrotado.
     bossLevelId: 'level-2',
-    bossCatId: 'armored-cat',
+    bossCatId: 'enemy-armadillo',
     // specs/023-mapa-de-etapas-visual (US2/FR-010/FR-011): los 2 de specs/016-multigolpe-critico + los 4
     // gatos semilla jugables de specs/022-datos-semilla-flujo-navegacion.
     completionRewards: {

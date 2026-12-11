@@ -1,3 +1,4 @@
+import { EARLY_ENEMIES } from '../../../src/game/cats/enemiesEarly'
 import { describe, expect, it } from 'vitest'
 import { CATS } from '../../../src/data/cats'
 import {
@@ -14,10 +15,13 @@ describe('getVisualProfile', () => {
   })
 
   it('produce parámetros distintos para los 4 tipos de gato del catálogo', () => {
-    const profiles = CATS.map((cat) => getVisualProfile(cat))
+    // specs/078: los rivales de las primeras etapas copian a propósito las estadísticas del gato al que relevan.
+    const copies = new Set(EARLY_ENEMIES.map(({ id }) => id))
+    const catalog = CATS.filter((cat) => !copies.has(cat.id))
+    const profiles = catalog.map((cat) => getVisualProfile(cat))
     const serialized = profiles.map((profile) => JSON.stringify(profile))
 
-    expect(new Set(serialized).size).toBe(CATS.length)
+    expect(new Set(serialized).size).toBe(catalog.length)
   })
 
   it('un gato con más hp produce un cuerpo más alto', () => {

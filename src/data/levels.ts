@@ -60,9 +60,9 @@ export const LEVELS: Level[] = [
     energyRegenPerSecond: 5,
     currencyReward: 100,
     enemyWave: [
-      { catId: 'basic-cat', spawnAtSeconds: 5 },
-      { catId: 'speed-cat', spawnAtSeconds: 15 },
-      { catId: 'tank-cat', spawnAtSeconds: 30 },
+      { catId: 'enemy-chucho', spawnAtSeconds: 5 },
+      { catId: 'enemy-comadreja', spawnAtSeconds: 15 },
+      { catId: 'enemy-tortuga-muralla', spawnAtSeconds: 30 },
     ],
     energyCost: 20,
     region: 'imperio-de-los-gatos',
@@ -70,7 +70,7 @@ export const LEVELS: Level[] = [
     mapPosition: { x: 15, y: 80 },
     // specs/012-saga-imperio-de-los-gatos: contenido mínimo de ejemplo — población completa fuera de alcance (spec.md Assumptions).
     baseHpTriggers: [
-      { thresholdPercent: 50, reinforcementWave: [{ catId: 'speed-cat', spawnAtSeconds: 0 }, { catId: 'speed-cat', spawnAtSeconds: 3 }] },
+      { thresholdPercent: 50, reinforcementWave: [{ catId: 'enemy-comadreja', spawnAtSeconds: 0 }, { catId: 'enemy-comadreja', spawnAtSeconds: 3 }] },
     ],
     maxSimultaneousEnemies: 3,
     treasureId: 'tesoro-nivel-1',
@@ -78,10 +78,10 @@ export const LEVELS: Level[] = [
     // specs/017-objetos-de-batalla: contenido mínimo de ejemplo — población completa fuera de alcance.
     battleItemRewards: [{ itemId: 'extra-energy', count: 1 }],
     zombieWave: [
-      { catId: 'basic-cat', spawnAtSeconds: 3 },
-      { catId: 'basic-cat', spawnAtSeconds: 8 },
-      { catId: 'tank-cat', spawnAtSeconds: 15 },
-      { catId: 'speed-cat', spawnAtSeconds: 20 },
+      { catId: 'enemy-chucho', spawnAtSeconds: 3 },
+      { catId: 'enemy-chucho', spawnAtSeconds: 8 },
+      { catId: 'enemy-tortuga-muralla', spawnAtSeconds: 15 },
+      { catId: 'enemy-comadreja', spawnAtSeconds: 20 },
     ],
   },
   // specs/011-nivel-2-hacia-el-futuro: segundo nivel, desbloqueado vía specs/005-mapa-de-niveles
@@ -95,18 +95,18 @@ export const LEVELS: Level[] = [
     energyRegenPerSecond: 6,
     currencyReward: 150,
     enemyWave: [
-      { catId: 'speed-cat', spawnAtSeconds: 4 },
-      { catId: 'basic-cat', spawnAtSeconds: 8 },
-      { catId: 'armored-cat', spawnAtSeconds: 18 },
-      { catId: 'heavy-cat', spawnAtSeconds: 28 },
-      { catId: 'solar-cat', spawnAtSeconds: 40 },
+      { catId: 'enemy-comadreja', spawnAtSeconds: 4 },
+      { catId: 'enemy-chucho', spawnAtSeconds: 8 },
+      { catId: 'enemy-armadillo', spawnAtSeconds: 18 },
+      { catId: 'enemy-jabali', spawnAtSeconds: 28 },
+      { catId: 'enemy-lagarto-solar', spawnAtSeconds: 40 },
     ],
     energyCost: 25,
     region: 'imperio-de-los-gatos',
     difficulty: 2,
     mapPosition: { x: 45, y: 55 },
     // specs/012-saga-imperio-de-los-gatos: contenido mínimo de ejemplo — población completa fuera de alcance (spec.md Assumptions).
-    baseHpTriggers: [{ thresholdPercent: 40, reinforcementWave: [{ catId: 'armored-cat', spawnAtSeconds: 0 }] }],
+    baseHpTriggers: [{ thresholdPercent: 40, reinforcementWave: [{ catId: 'enemy-armadillo', spawnAtSeconds: 0 }] }],
     maxSimultaneousEnemies: 5,
     treasureId: 'tesoro-nivel-2',
     firstVictoryUnlockCatId: 'solar-cat',
@@ -116,9 +116,9 @@ export const LEVELS: Level[] = [
       { itemId: 'treasure-radar', count: 1 },
     ],
     zombieWave: [
-      { catId: 'speed-cat', spawnAtSeconds: 2 },
-      { catId: 'speed-cat', spawnAtSeconds: 6 },
-      { catId: 'armored-cat', spawnAtSeconds: 20 },
+      { catId: 'enemy-comadreja', spawnAtSeconds: 2 },
+      { catId: 'enemy-comadreja', spawnAtSeconds: 6 },
+      { catId: 'enemy-armadillo', spawnAtSeconds: 20 },
     ],
   },
   // specs/022-datos-semilla-flujo-navegacion (research.md Decisión 3, data-model.md § Nivel de demostración):

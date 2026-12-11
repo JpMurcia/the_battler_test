@@ -511,8 +511,8 @@ describe('useGameStore.startLevel — Brote Zombi (specs/012-saga-imperio-de-los
     useGameStore.getState().startLevel('level-2', true)
 
     const activeEnemyWave = useGameStore.getState().activeEnemyWave!
-    expect(activeEnemyWave.some((entry) => entry.catId === 'armored-cat')).toBe(false)
-    expect(activeEnemyWave).toEqual(level2.zombieWave!.filter((entry) => entry.catId !== 'armored-cat'))
+    expect(activeEnemyWave.some((entry) => entry.catId === 'enemy-armadillo')).toBe(false)
+    expect(activeEnemyWave).toEqual(level2.zombieWave!.filter((entry) => entry.catId !== 'enemy-armadillo'))
   })
 })
 

@@ -501,6 +501,13 @@ export const CATS: Cat[] = [
    * specs/075. Enemigos del Archipiélago de Verano (el arco multiplica su vida y daño) y de los eventos. Solo usan
    * habilidades y efectos que el motor ya resuelve; las púas del Erizo son un Escudo.
    */
+  // specs/078: rivales propios de las primeras etapas, con las estadísticas del gato al que relevan.
+  { id: 'enemy-chucho', name: 'Chucho Gruñón', cost: 0, cooldownSeconds: 3, hp: 50, damage: 5, speed: 20, width: 16, attackIntervalSeconds: 1, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-tortuga-muralla', name: 'Tortuga Muralla', cost: 0, cooldownSeconds: 3, hp: 200, damage: 3, speed: 10, width: 24, attackIntervalSeconds: 1.5, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-comadreja', name: 'Comadreja Ratera', cost: 0, cooldownSeconds: 3, hp: 30, damage: 4, speed: 40, width: 12, attackIntervalSeconds: 0.8, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-jabali', name: 'Jabalí Bruto', cost: 0, cooldownSeconds: 3, hp: 150, damage: 20, speed: 8, width: 28, attackIntervalSeconds: 2, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
+  { id: 'enemy-lagarto-solar', name: 'Lagarto Solar', cost: 0, cooldownSeconds: 3, hp: 40, damage: 12, speed: 18, width: 14, attackIntervalSeconds: 1.2, attackType: 'LongRange', attackRange: 60, classification: 'Traitless' },
+  { id: 'enemy-armadillo', name: 'Armadillo Acorazado', cost: 0, cooldownSeconds: 3, hp: 250, damage: 8, speed: 6, width: 30, attackIntervalSeconds: 1.8, attackType: 'Area', attackRange: 0, areaRadius: 25, classification: 'Traitless' },
   { id: 'enemy-cangrejo-tenaza', name: 'Cangrejo Tenaza', cost: 0, cooldownSeconds: 3, hp: 1600, damage: 60, speed: 8, width: 26, attackIntervalSeconds: 1.6, attackType: 'Single', attackRange: 0, classification: 'Traitless' },
   { id: 'enemy-gaviota-ladrona', name: 'Gaviota Ladrona', cost: 0, cooldownSeconds: 3, hp: 500, damage: 60, speed: 26, width: 18, attackIntervalSeconds: 1.2, attackType: 'Single', attackRange: 0, classification: 'Floating', abilities: [{ kind: 'Dodge', chance: 0.2 }] },
   { id: 'enemy-pulpo-tintero', name: 'Pulpo Tintero', cost: 0, cooldownSeconds: 3, hp: 1400, damage: 50, speed: 10, width: 24, attackIntervalSeconds: 2.0, attackType: 'LongRange', attackRange: 100, classification: 'Floating', appliesEffect: { type: 'Slow', durationSeconds: 1.5, magnitude: 0.4 } },

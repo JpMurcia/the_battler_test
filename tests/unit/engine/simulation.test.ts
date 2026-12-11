@@ -192,7 +192,7 @@ describe('stepSimulation', () => {
     expect(after.enemiesSpawnedCount).toBe(1)
     expect(after.units).toHaveLength(1)
     expect(after.units[0].team).toBe('Enemy')
-    expect(after.units[0].catId).toBe('basic-cat')
+    expect(after.units[0].catId).toBe('enemy-chucho')
   })
 
   it('resuelve Defeat cuando la base del jugador llega a 0 y detiene todo movimiento posterior', () => {

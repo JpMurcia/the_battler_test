@@ -3,6 +3,7 @@ import type { AttackType } from '../../engine/types'
 import { CAT_ART, CAT_FEET_Y, type CatArt, type CatPartId } from './catArt'
 import { CAT_ATTACK, getCatGesture, type CatAttackKind, type CatGesture } from './catGestures'
 import { getEnemyGesture } from './enemyGestures'
+import { liven } from './catMotion'
 import { CAT_TEXTURE_SCALE, type CatFrameId, type CatFrames } from './catTextures'
 
 const HIPS = { x: 150, y: 262 }
@@ -72,11 +73,14 @@ export class CatRig {
     // 30 posturas por segundo bastan; la posición de la unidad sigue yendo a cada fotograma.
     if (!reduced && Math.abs(seconds - this.lastPose) < POSE_INTERVAL) return
     this.lastPose = seconds
-    const g =
+    const base =
       this.body && this.body !== 'biped'
         ? getEnemyGesture(this.body, seconds, walking, strike, reduced, type)
         : getCatGesture(this.attack, seconds, walking, strike, reduced, type)
-    if (this.body) this.view.pivot.set(HIPS.x - g.dash, CAT_FEET_Y + g.rise)
+    // specs/078: aplastar y estirar desde los pies, con arrastre de cola y cabeza.
+    const g = liven(base, seconds, walking, strike, reduced)
+    this.view.scale.set(g.squashX / BODY_HEIGHT, g.squashY / BODY_HEIGHT)
+    this.view.pivot.set(HIPS.x - (this.body ? g.dash : 0), CAT_FEET_Y + g.rise)
     const { sprites, shoulder, grip } = this
     this.rear.rotation = this.front.rotation = g.lean
     this.turn('tail', g.tail)
