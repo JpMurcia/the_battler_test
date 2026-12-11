@@ -18,6 +18,7 @@ import { withinRange1D } from '../engine/collision'
 import { applyCannonHead } from '../engine/combat'
 import { getPlayerBaseExtent, LANE_LENGTH, stepSimulation, summonOnDeath } from '../engine/simulation'
 import { useMetaStore } from './useMetaStore'
+import { resolveComfort } from '../comfort/comfort'
 import { getBattleCatLoadout } from './battleCatStats'
 import type { BattleSummary } from './battleRewards'
 import type { EnemyWaveEntry } from '../data/levels'
@@ -193,7 +194,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       // specs/017-objetos-de-batalla (US2/FR-008): "Aceleración de Velocidad" consumida, aplicada a toda unidad creada.
       unitSpeedMultiplier: battleItemEffects.speedMultiplier ?? 1,
       // specs/029-pulido-batalla-hud (US2): control manual de ritmo, reseteado a cada nivel nuevo.
-      speedMultiplier: 1,
+      // specs/082 (FR-005): la batalla empieza con la última velocidad que eligió el jugador.
+      speedMultiplier: resolveComfort(useMetaStore.getState().settings).battleSpeed,
       paused: false,
       battleSummary: null,
       rules,
@@ -330,7 +332,11 @@ export const useGameStore = create<GameState>((set, get) => ({
     return true
   },
 
-  setSpeedMultiplier: (value) => set({ speedMultiplier: value }),
+  setSpeedMultiplier: (value) => {
+    set({ speedMultiplier: value })
+    // specs/082 (FR-005): se recuerda por jugador para la próxima batalla.
+    if (useMetaStore.getState().settings.battleSpeed !== value) useMetaStore.getState().updateSettings({ battleSpeed: value })
+  },
 
   setPaused: (value) => set({ paused: value }),
 

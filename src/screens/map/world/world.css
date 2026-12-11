@@ -284,6 +284,18 @@
   }
 }
 
+/* specs/082 (FR-003): lo mismo con el interruptor «Reducir movimiento y destellos» de Ajustes. */
+:root[data-reduce-motion] .world-fx {
+  display: none;
+}
+
+:root[data-reduce-motion] .world-bob,
+:root[data-reduce-motion] .world-pulse,
+:root[data-reduce-motion] .world-wave,
+:root[data-reduce-motion] .world-dash {
+  animation: none;
+}
+
 /* specs/072: verano, motas de sol */
 .world-fx--summer i {
   border-radius: 50%;

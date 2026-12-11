@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AppErrorBoundary, StatusScreen } from './AppStatus'
 import { useAudioSync } from './audio/useAudioSync'
+import { useComfortSync } from './comfort/useComfortSync'
 import { UpdateNotice } from './pwa/UpdateNotice'
+import { ToastHost } from './ui/toast/ToastHost'
 import { BattleScreen } from './screens/BattleScreen'
 import { ChallengesScreen } from './screens/challenges/ChallengesScreen'
 import { HubScreen } from './screens/HubScreen'
@@ -41,6 +43,9 @@ function App() {
     document.documentElement.lang = locale
   }, [locale])
 
+  // specs/082: escala de texto, movimiento reducido y vibración del jugador actual.
+  useComfortSync(loadFailed || !isHydrated ? null : screen)
+
   // specs/055: música de la vista actual; sin música mientras carga o si falla la carga.
   useAudioSync(loadFailed || !isHydrated ? null : screen)
 
@@ -54,6 +59,8 @@ function App() {
       </AppErrorBoundary>
       {/* specs/057 (FR-007): «Nueva versión lista», nunca durante una batalla. */}
       <UpdateNotice screen={screen} />
+      {/* specs/082 (US5): avisos breves de todas las pantallas. */}
+      <ToastHost inBattle={screen === 'Battle'} />
     </>
   )
 }

@@ -646,9 +646,10 @@ describe('useGameStore — velocidad y pausa (specs/029-pulido-batalla-hud US2)'
     expect(useGameStore.getState().paused).toBe(true)
   })
 
-  it('startLevel() restaura speedMultiplier a 1 y paused a false', () => {
+  it('startLevel() usa la velocidad recordada (specs/082 FR-005) y quita la pausa', () => {
     useGameStore.getState().setSpeedMultiplier(2)
     useGameStore.getState().setPaused(true)
+    useMetaStore.setState({ settings: { ...useMetaStore.getState().settings, battleSpeed: 1 } })
 
     useGameStore.getState().startLevel('level-1')
 

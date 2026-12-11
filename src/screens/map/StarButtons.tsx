@@ -13,7 +13,8 @@ function StarButton({ level, star, onPlay }: { level: Level; star: StarLevel; on
   return (
     <button
       className={`btn star-button${won ? ' star-button--won' : ''}`}
-      disabled={block !== null}
+      disabled={block !== null && block.kind !== 'energy'}
+      aria-disabled={block !== null}
       onClick={() => onPlay(id)}
       aria-label={`${t('mode.star.play')} ${star}${won ? ` (${t('map.obtained')})` : ''}`}
     >

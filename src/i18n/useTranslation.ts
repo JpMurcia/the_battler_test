@@ -16,3 +16,8 @@ export function useTranslation() {
 
   return { locale, t: (key: TranslationKey) => translate(translations, key, locale) }
 }
+
+/** Fuera de React (acciones del store, avisos): traduce con el idioma del jugador actual. */
+export function translateNow(key: TranslationKey): string {
+  return translate(translations, key, resolveLocale(useMetaStore.getState().settings.language))
+}

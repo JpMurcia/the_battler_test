@@ -541,6 +541,14 @@ export type TranslationKey =
   | 'team.remove'
   | 'team.pick'
   | 'settings.sound'
+  | 'settings.comfort'
+  | 'settings.textSize'
+  | 'settings.reduceMotion'
+  | 'settings.reduceMotionSystem'
+  | 'settings.haptics'
+  | 'toast.saved'
+  | 'toast.noEnergy'
+  | 'toast.reward'
   | 'save.heading'
   | 'save.hint'
   | 'save.hintApp'
@@ -1187,6 +1195,14 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'team.remove': { es: 'Quitar', en: 'Remove', zh: '移除', fr: 'Retirer' },
   'team.pick': { es: 'Elige hasta 10 gatos', en: 'Choose up to 10 cats', zh: '最多选择10只猫', fr: 'Choisissez jusqu’à 10 chats' },
   'settings.sound': { es: 'Sonido', en: 'Sound', zh: '声音', fr: 'Son' },
+  'settings.comfort': { es: 'Comodidad', en: 'Comfort', zh: '舒适', fr: 'Confort' },
+  'settings.textSize': { es: 'Tamaño del texto', en: 'Text size', zh: '文字大小', fr: 'Taille du texte' },
+  'settings.reduceMotion': { es: 'Reducir movimiento y destellos', en: 'Reduce motion and flashes', zh: '减少动态和闪光', fr: 'Réduire mouvements et flashs' },
+  'settings.reduceMotionSystem': { es: 'Lo pide tu dispositivo', en: 'Requested by your device', zh: '由设备设置启用', fr: 'Demandé par votre appareil' },
+  'settings.haptics': { es: 'Vibración', en: 'Vibration', zh: '振动', fr: 'Vibration' },
+  'toast.saved': { es: 'Guardado', en: 'Saved', zh: '已保存', fr: 'Enregistré' },
+  'toast.noEnergy': { es: 'Energía insuficiente: faltan {missing} · lista en {time}', en: 'Not enough energy: {missing} short · ready in {time}', zh: '能量不足：还差 {missing} · {time} 后就绪', fr: 'Énergie insuffisante : il manque {missing} · prête dans {time}' },
+  'toast.reward': { es: 'Recibido: {reward}', en: 'Received: {reward}', zh: '已获得：{reward}', fr: 'Reçu : {reward}' },
   'save.heading': { es: 'Partida', en: 'Save data', zh: '存档', fr: 'Partie' },
   'save.hint': { es: 'Tu partida solo vive en este navegador. Guarda una copia para no perderla o para pasarla a otro dispositivo.', en: 'Your progress lives only in this browser. Save a backup so you never lose it, or to move it to another device.', zh: '你的进度只保存在这个浏览器里。保存一份备份，避免丢失，也可以转移到其他设备。', fr: 'Ta partie n’existe que dans ce navigateur. Enregistre une copie pour ne pas la perdre ou la passer sur un autre appareil.' },
   'save.hintApp': { es: 'Tu partida solo vive en este teléfono. Guarda una copia para no perderla o para pasarla a otro dispositivo.', en: 'Your progress lives only on this phone. Save a backup so you never lose it, or to move it to another device.', zh: '你的进度只保存在这部手机上。保存一份备份，避免丢失，也可以转移到其他设备。', fr: 'Ta partie n’existe que sur ce téléphone. Enregistre une copie pour ne pas la perdre ou la passer sur un autre appareil.' },

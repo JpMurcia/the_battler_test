@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { ComfortSettings } from '../comfort/comfort'
 import { db, ensureDefaultProfile, type GachaStorageRow, type LobbyPreferences, type TutorialProgress } from '../db'
 import { BASE_UPGRADES, getAccountingMultiplier, getBaseUpgradeCost, getEnergyCapBonus, type BaseUpgradeId } from '../data/baseUpgrades'
 import { BATTLE_ITEMS, MAX_BATTLE_ITEMS_PER_BATTLE } from '../data/battleItems'
@@ -59,7 +60,7 @@ interface OwnedCatMeta {
   talents?: CatTalents
 }
 
-interface MetaSettings {
+interface MetaSettings extends ComfortSettings {
   musicVolume: number
   sfxVolume: number
   language: string

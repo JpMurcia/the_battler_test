@@ -40,7 +40,8 @@ export function ModeStageCard({ levelId, title, children, onEnter, playLabel }: 
       {children}
       <button
         className="btn btn-primary mode-card__play"
-        disabled={block !== null}
+        disabled={block !== null && block.kind !== 'energy'}
+        aria-disabled={block !== null}
         onClick={() => {
           if (enterStage(levelId)) onEnter()
         }}

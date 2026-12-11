@@ -1,4 +1,5 @@
 import { CheckCircle2, Gift } from 'lucide-react'
+import { toastReward } from '../../ui/toast/rewardToast'
 import { ACHIEVEMENTS, loginState, LOGIN_REWARDS } from '../../data/modes/rewardsCalendar'
 import { useTranslation } from '../../i18n/useTranslation'
 import { achievementStats, claimAchievement, claimLoginReward } from '../../state/rewardActions'
@@ -35,7 +36,7 @@ export function RewardsTab() {
             )
           })}
         </ol>
-        <button className="btn btn-primary mode-card__play" disabled={login.claimed} onClick={() => claimLoginReward()}>
+        <button className="btn btn-primary mode-card__play" disabled={login.claimed} onClick={() => claimLoginReward() && toastReward(rewardText(LOGIN_REWARDS[login.day - 1]))}>
           {login.claimed ? t('mode.login.claimed') : t('mode.claim')}
         </button>
       </article>
@@ -58,7 +59,7 @@ export function RewardsTab() {
               {claimed ? (
                 <CheckCircle2 size={20} aria-label={t('mode.login.claimed')} />
               ) : (
-                <button className="btn" disabled={value < target} onClick={() => claimAchievement(id)} aria-label={`${t('mode.claim')}: ${t(`ach.${stat}`)} ${target}`}>
+                <button className="btn" disabled={value < target} onClick={() => claimAchievement(id) && toastReward(rewardText(reward))} aria-label={`${t('mode.claim')}: ${t(`ach.${stat}`)} ${target}`}>
                   {value}/{target}
                 </button>
               )}

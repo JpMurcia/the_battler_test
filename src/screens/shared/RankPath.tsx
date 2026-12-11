@@ -1,4 +1,5 @@
 import { tn } from '../../i18n/content'
+import { toastReward } from '../../ui/toast/rewardToast'
 import { BATTLE_ITEMS } from '../../data/battleItems'
 import { USER_RANK_THRESHOLDS } from '../../data/userRankThresholds'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -33,7 +34,7 @@ export function RankPath() {
               </span>
               <b>{`${t('rank.label')} ${goal}: ${tn(BATTLE_ITEMS.find((item) => item.id === reward.itemId)?.name) ?? reward.itemId} ×${reward.count}${claimed ? t('ui.claimedTag') : ''}`}</b>
               {!claimed && (
-                <button data-sfx="claim" className={`btn${reached ? ' btn-primary' : ''}`} disabled={!reached} onClick={() => claim(goal)} aria-describedby={reached ? undefined : `rank-${goal}`}>
+                <button data-sfx="claim" className={`btn${reached ? ' btn-primary' : ''}`} disabled={!reached} onClick={() => claim(goal) && toastReward(`${tn(BATTLE_ITEMS.find((item) => item.id === reward.itemId)?.name) ?? reward.itemId} ×${reward.count}`)} aria-describedby={reached ? undefined : `rank-${goal}`}>
                   {t('ui.claim')}
                 </button>
               )}

@@ -169,7 +169,7 @@ describe('LevelSelectScreen — mapa de nodos (specs/023-mapa-de-etapas-visual U
 
     fireEvent.click(screen.getByRole('button', { name: 'Nivel 1' }))
     const attackButton = screen.getByRole('button', { name: '¡Atacar!' })
-    expect(attackButton).toBeDisabled()
+    expect(attackButton).toHaveAttribute('aria-disabled', 'true') // specs/082: sin energía explica el motivo al tocarlo
 
     fireEvent.click(attackButton)
 
@@ -187,7 +187,7 @@ describe('LevelSelectScreen — mapa de nodos (specs/023-mapa-de-etapas-visual U
       useMetaStore.setState({ missionEnergy: { current: 0, max: 100, regenPerSecond: 0, lastUpdatedAt: 0 } })
     })
 
-    expect(screen.getByRole('button', { name: '¡Atacar!' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '¡Atacar!' })).toHaveAttribute('aria-disabled', 'true') // specs/082: sin energía explica el motivo al tocarlo
   })
 })
 
@@ -253,7 +253,7 @@ describe('LevelSelectScreen — banner de evento (specs/014-banner-evento-especi
 
     fireEvent.click(screen.getByRole('button', { name: 'Fase Especial de Prueba' }))
     const attackButton = screen.getByRole('button', { name: '¡Atacar!' })
-    expect(attackButton).toBeDisabled()
+    expect(attackButton).toHaveAttribute('aria-disabled', 'true') // specs/082: sin energía explica el motivo al tocarlo
 
     fireEvent.click(attackButton)
 

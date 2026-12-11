@@ -10,6 +10,8 @@ import {
 } from './graphics/cyberEffects'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { useGameStore } from '../state/useGameStore'
+import { getTextScale } from '../comfort/applyComfort'
+import { prefersReducedMotion } from './motionPreference'
 
 extend({ Container, Graphics, Text })
 
@@ -40,7 +42,11 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
   const sparkRefs = useRef<(Graphics | null)[]>([])
   const textRef = useRef<Text>(null)
 
-  const sparkCount = useMemo(() => getSparkCount(), [])
+  // specs/082 (FR-004): con movimiento reducido no hay onda ni chispas; el número de daño se sigue viendo.
+  const reducedMotion = useMemo(() => prefersReducedMotion(), [])
+  const sparkCount = useMemo(() => (reducedMotion ? 0 : getSparkCount()), [reducedMotion])
+  // specs/082 (FR-002): el número de daño sigue la escala de texto del jugador.
+  const fontSize = useMemo(() => 12 * getTextScale(), [])
 
   // El getter `app.screen` hace `this.renderer.screen` internamente — hay que comprobar
   // `app?.renderer` (no `app?.screen`, que ya invoca el getter y puede lanzar) antes de tocarlo, por
@@ -111,7 +117,7 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
 
   return (
     <pixiContainer x={screenX} y={screenY} scale={visualScale}>
-      <pixiGraphics ref={shockwaveRef} draw={drawShockwave} />
+      {!reducedMotion && <pixiGraphics ref={shockwaveRef} draw={drawShockwave} />}
       {Array.from({ length: sparkCount }, (_unused, index) => (
         <pixiGraphics
           key={index}
@@ -127,7 +133,7 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
         anchor={{ x: 0.5, y: 1 }}
         // texto rasterizado a la escala a la que se ve, para que no salga borroso al escalar el contenedor
         resolution={Math.ceil(visualScale * (globalThis.devicePixelRatio || 1))}
-        style={{ fontSize: 12, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x000000, width: 3 } }}
+        style={{ fontSize, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x000000, width: 3 } }}
       />
     </pixiContainer>
   )

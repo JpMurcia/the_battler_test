@@ -1,4 +1,7 @@
 import { EVENT_BANNERS, isEventActive, isEventStageId, resolveLevel } from '../data/events'
+import { translateNow } from '../i18n/useTranslation'
+import { formatDuration } from '../screens/shared/formatDuration'
+import { toast } from '../ui/toast/toast'
 import { LEVELS } from '../data/levels'
 import { getMissionEnergyCost } from '../data/missionEnergyCost'
 import { isModeStageId } from '../data/modes/modeIds'
@@ -33,7 +36,11 @@ export function enterStage(levelId: string): boolean {
   if (!resolveLevel(levelId)) return false
   meta.refreshMissionEnergy()
   const { highestUnlockedLevelIndex, missionEnergy } = useMetaStore.getState()
-  if (getEntryBlock(levelId, highestUnlockedLevelIndex, missionEnergy, Date.now())) return false
+  const block = getEntryBlock(levelId, highestUnlockedLevelIndex, missionEnergy, Date.now())
+  if (block) {
+    if (block.kind === 'energy') showNoEnergy(block.missing, block.waitSeconds)
+    return false
+  }
   if (!meta.spendMissionEnergy(levelId)) return false
   useGameStore.getState().startLevel(levelId, false, meta.consumeSelectedBattleItems())
   return true
@@ -44,4 +51,10 @@ export function getNextLevelId(levelId: string | null): string | null {
   if (isModeStageId(levelId)) return nextModeStageId(levelId)
   const index = LEVELS.findIndex((level) => level.id === levelId)
   return index >= 0 ? (LEVELS[index + 1]?.id ?? null) : null
+}
+
+/** specs/082 (FR-009): «Energía insuficiente» con cuánto falta y cuándo estará lista. */
+function showNoEnergy(missing: number, waitSeconds: number | null): void {
+  const time = waitSeconds === null ? '—' : formatDuration(Math.ceil(waitSeconds / 60) * 60)
+  toast.show({ kind: 'warning', text: translateNow('toast.noEnergy').replace('{missing}', String(missing)).replace('{time}', time) })
 }

@@ -115,7 +115,7 @@ export function StageDetail({ level, onAttack, onClose, onPlayStar }: StageDetai
       </div>
       <EntryNote block={block} />
       <div className="stage-detail-panel__actions">
-        <button className="btn btn-primary" disabled={block !== null} onClick={onAttack}>
+        <button className="btn btn-primary" disabled={block !== null && block.kind !== 'energy'} aria-disabled={block !== null} onClick={onAttack}>
           <Swords size={18} aria-hidden="true" />
           {t('map.attack')}
         </button>

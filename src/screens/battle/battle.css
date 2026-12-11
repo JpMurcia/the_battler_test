@@ -600,6 +600,15 @@
   }
 }
 
+/* specs/082 (FR-003): lo mismo con el interruptor «Reducir movimiento y destellos» de Ajustes. */
+:root[data-reduce-motion] .unit-info {
+  animation: none;
+}
+
+:root[data-reduce-motion] .deploy-card--holding::after {
+  transition: none;
+}
+
 /* specs/077: pausa — el gato dormido, la etapa, el poder del cañón, el sonido y las tres acciones. */
 .pz {
   display: grid;
@@ -876,6 +885,14 @@
   .battle-shot svg {
     animation: none;
   }
+}
+
+/* specs/082 (FR-003): lo mismo con el interruptor «Reducir movimiento y destellos» de Ajustes. */
+:root[data-reduce-motion] .pz-nap *,
+:root[data-reduce-motion] .battle-cannon,
+:root[data-reduce-motion] .battle-cannon::after,
+:root[data-reduce-motion] .battle-shot svg {
+  animation: none;
 }
 
 @media (max-width: 620px) {

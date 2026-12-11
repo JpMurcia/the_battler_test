@@ -1,4 +1,5 @@
 import { tn } from '../i18n/content'
+import { toastReward } from '../ui/toast/rewardToast'
 import { useState } from 'react'
 import {
   CANNON_HEAD_LABELS,
@@ -79,7 +80,7 @@ export function OtotoCorpsPanel() {
                 <UiIcon name={remainingMs > 0 ? 'hour' : 'star'} size={20} /> {remainingMs > 0 ? `${t('workshop.building')}: ${formatDuration(remainingMs / 1000)}` : t('workshop.done')}
               </p>
               {remainingMs <= 0 && (
-                <button data-sfx="claim" className="btn btn-primary" onClick={() => claim()}>
+                <button data-sfx="claim" className="btn btn-primary" onClick={() => claim() && toastReward(`${tn(active.name)} — ${describe(active.id, construction.choice)}`)}>
                   {t('ui.claim')}
                 </button>
               )}

@@ -438,6 +438,11 @@
   }
 }
 
+/* specs/082 (FR-003): lo mismo con el interruptor «Reducir movimiento y destellos» de Ajustes. */
+:root[data-reduce-motion] .capsule-card--reveal {
+  animation: none;
+}
+
 .capsule-actions p {
   margin: 0;
   font-size: var(--bc-text-sm);

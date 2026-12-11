@@ -94,7 +94,7 @@ describe('resultado (specs/049 US5)', () => {
   it('derrota: reintentar sin energía queda bloqueado con motivo y mejorar abre el panel', () => {
     act(() => useMetaStore.setState({ missionEnergy: energy(0) }))
     open('Defeat')
-    expect(screen.getByRole('button', { name: /Reintentar/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Reintentar/ })).toHaveAttribute('aria-disabled', 'true') // specs/082: sin energía explica el motivo al tocarlo
     expect(screen.getByText(/Falta energía/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mejorar equipo' }))
     expect(screen.getByRole('dialog', { name: 'Mejorar equipo' })).toBeInTheDocument()

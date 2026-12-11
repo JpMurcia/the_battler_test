@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SettingsScreen } from '../../src/screens/SettingsScreen'
 import { ThemeProvider } from '../../src/theme/ThemeContext'
@@ -43,7 +43,7 @@ describe('SettingsScreen — selector de tema (specs/046)', () => {
   it('ofrece tres temas en un grupo con nombre y marca el predeterminado', () => {
     setup()
     expect(screen.getByRole('group', { name: 'Tema' })).toBeInTheDocument()
-    expect(screen.getAllByRole('radio')).toHaveLength(3)
+    expect(within(screen.getByRole('group', { name: 'Tema' })).getAllByRole('radio')).toHaveLength(3)
     expect(radio('Citadel Gold')).toBeChecked()
     expect(active()).toBe('citadel-gold')
   })

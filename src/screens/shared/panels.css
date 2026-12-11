@@ -816,3 +816,59 @@
     height: 36px;
   }
 }
+
+/* specs/082: comodidad (tamaño de texto, movimiento, vibración). */
+.setting input[type='checkbox'],
+.setting input[type='radio'] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  justify-self: start;
+}
+
+.setting__label {
+  font-weight: var(--bc-weight-semibold);
+}
+
+.comfort-settings__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-3);
+  grid-column: 3 / -1;
+}
+
+.comfort-settings__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  min-height: 44px;
+  padding: 0 var(--bc-space-4);
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--bc-radius-pill);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.comfort-settings__choice:has(input:checked) {
+  border-color: var(--ui-border-accent);
+  background: var(--ui-surface-elevated);
+}
+
+.comfort-settings__note {
+  grid-column: 2 / -1;
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .setting input[type='checkbox'],
+  .setting input[type='radio'] {
+    grid-column: auto;
+    grid-row: auto;
+    width: 24px;
+  }
+
+  .comfort-settings__choices {
+    grid-column: 1 / -1;
+  }
+}

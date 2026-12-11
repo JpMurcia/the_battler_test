@@ -1,0 +1,89 @@
+/* specs/082 (FR-008): avisos breves centrados bajo la barra superior, para no tapar los botones principales, que
+   van abajo (¡Batalla!, ¡Atacar!, la barra de despliegue). Solo tokens del tema. */
+.toast-host {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  z-index: var(--bc-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bc-space-3);
+  width: min(92vw, 420px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast-host--battle {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-3);
+  width: 100%;
+  padding: var(--bc-space-3) var(--bc-space-4);
+  border: var(--ui-border-w) solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-elevated);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text-primary);
+  font-size: var(--bc-text-sm);
+  pointer-events: auto;
+  animation: toast-in var(--bc-duration-fast) var(--bc-ease-out);
+}
+
+.toast--success {
+  border-color: var(--ui-accent-success);
+}
+
+.toast--success > svg {
+  color: var(--ui-accent-success);
+}
+
+.toast--warning {
+  border-color: var(--ui-accent-warm);
+}
+
+.toast--warning > svg {
+  color: var(--ui-accent-warm);
+}
+
+.toast--info > svg {
+  color: var(--ui-accent-info);
+}
+
+.toast__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast__close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(-1 * var(--bc-space-3)) calc(-1 * var(--bc-space-3)) calc(-1 * var(--bc-space-3)) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+:root[data-reduce-motion] .toast {
+  animation: none;
+}

@@ -199,12 +199,12 @@ export function ResultScreen({ onNavigate }: ResultScreenProps) {
         <EntryNote block={note} />
         <div className="result-actions">
           {nextId && (
-            <button className="btn btn-primary" disabled={nextBlock !== null} onClick={() => go(nextId)}>
+            <button className="btn btn-primary" disabled={nextBlock !== null && nextBlock.kind !== 'energy'} aria-disabled={nextBlock !== null} onClick={() => go(nextId)}>
               <ArrowRight size={18} aria-hidden="true" /> {t('result.next')} {cost(nextId)}
             </button>
           )}
           {levelId && level && (
-            <button className={`btn${isVictory ? '' : ' btn-primary'}`} disabled={replayBlock !== null} onClick={() => go(levelId)}>
+            <button className={`btn${isVictory ? '' : ' btn-primary'}`} disabled={replayBlock !== null && replayBlock.kind !== 'energy'} aria-disabled={replayBlock !== null} onClick={() => go(levelId)}>
               <RotateCcw size={18} aria-hidden="true" /> {t(isVictory ? 'result.repeat' : 'ui.retry')} {cost(levelId)}
             </button>
           )}

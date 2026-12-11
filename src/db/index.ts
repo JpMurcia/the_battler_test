@@ -1,3 +1,4 @@
+import type { ComfortSettings } from '../comfort/comfort'
 import Dexie, { type Table } from 'dexie'
 import { currentDbName } from '../players/playerRegistry'
 import type { ModesProgress } from '../data/modes/progress'
@@ -97,7 +98,7 @@ export interface LobbyPreferences {
   regionId?: string
 }
 
-export interface SettingsRow {
+export interface SettingsRow extends ComfortSettings {
   id: 1 // fila única (singleton)
   musicVolume: number
   sfxVolume: number
@@ -106,6 +107,7 @@ export interface SettingsRow {
   lobby?: LobbyPreferences // specs/047: opcional, sin migración
   seenScenes?: string[] // specs/048: opcional, sin migración
   tutorial?: TutorialProgress // specs/058: opcional, sin migración — solo lo traen las partidas creadas desde la 058
+  // specs/082: textScale, reduceMotion, haptics y battleSpeed llegan de ComfortSettings, opcionales y sin migración
 }
 
 /** specs/058 (FR-006). Pasos marcados a mano (los demás se derivan del estado), guía oculta y consejos de batalla vistos. */

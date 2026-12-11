@@ -1,4 +1,5 @@
 import { tn } from '../i18n/content'
+import { toastReward } from '../ui/toast/rewardToast'
 import type { CSSProperties } from 'react'
 import { GAMATOTO_EXPEDITION_OPTIONS, getExpeditionRemainingMs } from '../data/gamatoto'
 import { useTranslation } from '../i18n/useTranslation'
@@ -98,7 +99,7 @@ export function GamatotoPanel() {
               </section>
             </div>
             {ready && (
-              <button data-sfx="claim" className="btn btn-primary" onClick={() => claim()}>
+              <button data-sfx="claim" className="btn btn-primary" onClick={() => claim() && toastReward(`${option.materialsReward} ${t('panel.materials').toLowerCase()}`)}>
                 {t('ui.claim')} ({option.materialsReward} {t('panel.materials').toLowerCase()})
               </button>
             )}

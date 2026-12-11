@@ -1026,6 +1026,12 @@ button.hero-scene {
   }
 }
 
+/* specs/082 (FR-003): lo mismo con el interruptor «Reducir movimiento y destellos» de Ajustes. */
+:root[data-reduce-motion] .hero-show__flash,
+:root[data-reduce-motion] .comic-panel--animated .comic-actor__pose {
+  animation: none;
+}
+
 /* Hueco del botón de cerrar (44px) y su margen. */
 .hero-sheet,
 .comic-viewer {

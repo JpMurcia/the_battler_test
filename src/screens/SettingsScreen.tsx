@@ -1,6 +1,11 @@
-import { Check, Languages, Music, RotateCcw, Volume2 } from 'lucide-react'
+import { Check, Languages, Music, RotateCcw, Smartphone, Sparkles, Type, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { audio } from '../audio/audioEngine'
+import { applyComfort } from '../comfort/applyComfort'
+import { resolveComfort, TEXT_SCALES } from '../comfort/comfort'
+import { systemPrefersReducedMotion } from '../game/motionPreference'
+import { hapticsAvailable } from '../native/haptics'
+import { toast } from '../ui/toast/toast'
 import { useTranslation } from '../i18n/useTranslation'
 import type { Locale } from '../i18n/translations'
 import { InstallSection } from '../pwa/InstallSection'
@@ -37,6 +42,15 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
   useEffect(() => () => preview(null), [preview])
   // specs/055 (FR-003): el volumen se oye mientras se ajusta; sin aplicar, vuelve al guardado.
   useEffect(() => () => audio.previewVolumes(null), [])
+  // specs/082: el tamaño de texto y el movimiento se ven al elegirlos; sin aplicar, vuelven a lo guardado.
+  useEffect(() => () => applyComfort(useMetaStore.getState().settings), [])
+  const comfort = resolveComfort(draft)
+  const systemReduced = systemPrefersReducedMotion()
+  const changeComfort = (partial: Partial<typeof comfort>) => {
+    const next = { ...draft, ...partial }
+    setDraft(next)
+    applyComfort(next)
+  }
   const changeVolume = (key: 'musicVolume' | 'sfxVolume', value: number) => {
     const next = { ...draft, [key]: value }
     setDraft(next)
@@ -46,6 +60,7 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
 
   const handleApply = () => {
     updateSettings(draft)
+    toast.show({ kind: 'success', text: t('toast.saved') })
     onNavigate('MainMenu')
   }
 
@@ -99,6 +114,47 @@ export function SettingsScreen({ onNavigate }: SettingsScreenProps) {
               <output htmlFor={key}>{Math.round(draft[key] * 100)} %</output>
             </div>
           ))}
+        </fieldset>
+        <fieldset className="box setting-group comfort-settings">
+          <legend>{t('settings.comfort')}</legend>
+          <div className="setting" role="radiogroup" aria-labelledby="text-size-label">
+            <Type size={22} aria-hidden="true" />
+            <span id="text-size-label" className="setting__label">
+              {t('settings.textSize')}
+            </span>
+            <span className="comfort-settings__choices">
+              {TEXT_SCALES.map((scale) => (
+                <label key={scale} className="comfort-settings__choice">
+                  <input type="radio" name="textScale" checked={comfort.textScale === scale} onChange={() => changeComfort({ textScale: scale })} />
+                  {Math.round(scale * 100)} %
+                </label>
+              ))}
+            </span>
+          </div>
+          <div className="setting">
+            <Sparkles size={22} aria-hidden="true" />
+            <label htmlFor="reduceMotion">{t('settings.reduceMotion')}</label>
+            <input
+              id="reduceMotion"
+              type="checkbox"
+              checked={systemReduced || comfort.reduceMotion}
+              disabled={systemReduced}
+              aria-describedby={systemReduced ? 'reduceMotionSystem' : undefined}
+              onChange={(e) => changeComfort({ reduceMotion: e.target.checked })}
+            />
+            {systemReduced && (
+              <small id="reduceMotionSystem" className="comfort-settings__note">
+                {t('settings.reduceMotionSystem')}
+              </small>
+            )}
+          </div>
+          {hapticsAvailable() && (
+            <div className="setting">
+              <Smartphone size={22} aria-hidden="true" />
+              <label htmlFor="haptics">{t('settings.haptics')}</label>
+              <input id="haptics" type="checkbox" checked={comfort.haptics} onChange={(e) => changeComfort({ haptics: e.target.checked })} />
+            </div>
+          )}
         </fieldset>
         <div className="box setting">
           <Languages size={22} aria-hidden="true" />

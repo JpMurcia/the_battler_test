@@ -1,4 +1,5 @@
 import { tn } from '../i18n/content'
+import { toastReward } from '../ui/toast/rewardToast'
 import { MISSIONS, type MissionMetric } from '../data/missions'
 import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
@@ -79,7 +80,7 @@ export function MissionsPanel() {
                 {claimed ? (
                   <span className="mission__state">{t('ui.claimed')}</span>
                 ) : completed ? (
-                  <button data-sfx="claim" className="btn btn-primary" onClick={() => claimMission(mission.id)}>
+                  <button data-sfx="claim" className="btn btn-primary" onClick={() => claimMission(mission.id) && toastReward(`${mission.currencyReward} ${text(brand.currencies.coin)}`)}>
                     {t('ui.claim')}
                   </button>
                 ) : (
