@@ -178,6 +178,14 @@ describe('stepSimulation', () => {
     expect(next.units[0].x).toBe(ENEMY_BASE_EXTENT.x) // no avanza mientras ataca la base
   })
 
+  it('varios gatos en fila golpean la base a la vez, no uno a uno', () => {
+    const units = [0, 1, 2].map((i) =>
+      makeUnit({ instanceId: `p${i}`, x: ENEMY_BASE_EXTENT.x - i * 14, width: 16, damage: 10, attackCooldownRemaining: 0 }),
+    )
+    const next = stepSimulation(makeState({ units, enemyBase: { hp: 100, maxHp: 100 } }), 0.2)
+    expect(next.enemyBase.hp).toBe(70)
+  })
+
   it('regenera energía con el tiempo hasta el máximo del nivel', () => {
     const next = stepSimulation(makeState({ energy: { current: 98, max: 100, regenPerSecond: 5 } }), 1)
     expect(next.energy.current).toBe(100) // clamp al máximo, no 103

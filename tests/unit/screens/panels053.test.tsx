@@ -6,7 +6,13 @@ import { NewsPanel } from '../../../src/screens/NewsPanel'
 import { UnitSlots } from '../../../src/screens/shared/UnitSlots'
 import { useMetaStore } from '../../../src/state/useMetaStore'
 
-beforeEach(() => useMetaStore.setState({ activeTeamCatIds: ['basic-cat'], readNewsIds: [] }))
+beforeEach(() =>
+  useMetaStore.setState({
+    activeTeamCatIds: ['basic-cat'],
+    ownedCats: { 'basic-cat': { level: 1, experienceInvested: 0, evolutionStage: 'Base', plusLevel: 0 } },
+    readNewsIds: [],
+  }),
+)
 
 describe('Paneles (specs/053)', () => {
   it('Eventos lleva al mapa', () => {

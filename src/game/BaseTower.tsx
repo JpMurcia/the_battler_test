@@ -25,6 +25,7 @@ import {
   getHpFraction,
 } from './graphics/baseTower'
 import { getHitFlashFilter } from './graphics/hitFlash'
+import { Z_BASE } from './graphics/depth'
 import { getBaseVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { prefersReducedMotion } from './motionPreference'
 import { useGameStore } from '../state/useGameStore'
@@ -177,7 +178,7 @@ export function BaseTower({ role }: BaseTowerProps) {
   )
 
   return (
-    <pixiContainer ref={outerRef} pivot={{ x: BASE_CANVAS.width / 2, y: BASE_CANVAS.height }}>
+    <pixiContainer ref={outerRef} pivot={{ x: BASE_CANVAS.width / 2, y: BASE_CANVAS.height }} zIndex={Z_BASE}>
       <pixiContainer ref={worldRef} x={restX} scale={{ x: mirrored ? -1 : 1, y: 1 }}>
         {textures && piece(textures.body)}
         {textures && piece(textures.cracks1, cracks1Ref, false)}

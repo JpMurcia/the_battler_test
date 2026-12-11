@@ -1,3 +1,4 @@
+import { useEquippedTeam } from '../state/equippedTeam'
 import { tn } from '../i18n/content'
 import { useBackHandler } from '../navigation/backStack'
 import { ArrowRight, Map as MapIcon, RotateCcw, Users, Zap } from 'lucide-react'
@@ -14,7 +15,6 @@ import { TREASURE_SETS } from '../data/treasureSets'
 import { useTranslation } from '../i18n/useTranslation'
 import { enterStage, getNextLevelId } from '../state/stageEntry'
 import { useGameStore } from '../state/useGameStore'
-import { useMetaStore } from '../state/useMetaStore'
 import { useBrand } from '../theme/useBrand'
 import type { Screen } from '../types/screen'
 import { RARITY_RANK } from './capsule/capsuleModel'
@@ -131,7 +131,7 @@ function ModeNotes() {
 
 /** Los tres del equipo con más rareza; el mejor, en el centro. */
 function Crew() {
-  const teamIds = useMetaStore((state) => state.activeTeamCatIds)
+  const teamIds = useEquippedTeam()
   const rank = (id: string) => RARITY_RANK[CATS.find((cat) => cat.id === id)?.rarity ?? 'Normal']
   const [main, left, right] = [...teamIds].sort((a, b) => rank(b) - rank(a))
   return (

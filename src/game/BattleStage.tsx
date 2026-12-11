@@ -1,6 +1,6 @@
 import { Application, extend, useApplication, useTick } from '@pixi/react'
-import { Graphics } from 'pixi.js'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Container, Graphics } from 'pixi.js'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { resolveLevel } from '../data/events'
 import type { BattleUnit } from '../engine/types'
 import { useGameStore } from '../state/useGameStore'
@@ -12,7 +12,12 @@ import { getPlayerForm } from './cats/useCatForm'
 import { loadCatFrames } from './cats/catTextures'
 import { DeathEchoSprite } from './DeathEchoSprite'
 import { findNewlyActiveEnemyCatIds, type ActiveUnitSnapshot } from './enemyEncounters'
-import { getLaneScreenY } from './graphics/layout'
+import { cameraTransform, defaultZoom, stepFollow } from './camera/camera'
+import { cameraStore, resetCamera, setCamera } from './camera/cameraStore'
+import { useCameraGestures } from './camera/useCameraGestures'
+import { DEPTH_BAND, getUnitDepth } from './graphics/depth'
+import { getBattleVisualScale, getLaneBottomReserve, getLaneScreenX, getLaneScreenY } from './graphics/layout'
+import { prefersReducedMotion } from './motionPreference'
 import { ImpactEffect } from './ImpactEffect'
 import { getScenePalette, type ScenePalette } from './lobby/backdrops'
 import { regionBackdrop } from '../screens/map/mapModel'
@@ -20,7 +25,10 @@ import { ThemedBackdrop } from '../screens/shared/ThemedBackdrop'
 import { useTheme } from '../theme/useTheme'
 import { UnitSprite } from './UnitSprite'
 
-extend({ Graphics })
+extend({ Container, Graphics })
+
+/** specs/083: el fondo temático se mueve a esta fracción de la cámara (parallax). */
+const SKY_PARALLAX = 0.3
 
 /** Daño e impacto en dorado, distinto de los colores de equipo. */
 const IMPACT_COLOR = 0xfacc15
@@ -42,14 +50,16 @@ function LaneBackground({ palette }: { palette: ScenePalette }) {
     // `app.screen` lanza si el renderer aún no existe (primer fotograma).
     if (!g || !app?.renderer) return
     const { width, height } = app.screen
-    const key = `${width}x${height}`
+    const key = `${width}x${height}x${getLaneBottomReserve()}`
     if (key === drawnRef.current && palette === drawnPaletteRef.current) return
     drawnRef.current = key
     drawnPaletteRef.current = palette
     const laneY = getLaneScreenY(height)
+    // specs/083 (US5): la hierba cubre también la franja de profundidad, donde pisan las unidades de atrás.
+    const band = DEPTH_BAND * getBattleVisualScale(width, height)
     g.clear()
-    g.rect(0, laneY - 8, width, height - laneY + 8).fill(palette.near)
-    g.rect(0, laneY - 8, width, 18).fill(palette.mid)
+    g.rect(0, laneY - band - 10, width, height - laneY + band + 10).fill(palette.near)
+    g.rect(0, laneY - band - 10, width, band + 20).fill(palette.mid)
     g.rect(0, laneY + 10, width, 3).fill({ color: palette.line, alpha: palette.outline > 0 ? 1 : 0.35 })
     for (let i = 0; i < 7; i += 1) {
       const y = laneY + 10 + ((height - laneY - 10) * ((i * 3) % 7) + 12) / 7
@@ -74,6 +84,7 @@ interface ImpactEffectState {
   id: string
   laneX: number
   damage: number
+  depth?: number
 }
 
 function sameActiveUnits(a: ActiveUnitSnapshot[], b: ActiveUnitSnapshot[]): boolean {
@@ -84,7 +95,51 @@ function sameActiveUnits(a: ActiveUnitSnapshot[], b: ActiveUnitSnapshot[]): bool
   return true
 }
 
-function BattleField({ palette }: { palette: ScenePalette }) {
+/**
+ * specs/083 (US3): aplica la cámara al contenedor del mundo en cada fotograma, sin React. Sigue al gato propio más
+ * adelantado (o a la base propia); tras un gesto espera 3 s. En pausa no se mueve. El fondo temático va al 30 %.
+ */
+function useBattleCamera(worldRef: RefObject<Container | null>, skyRef: RefObject<HTMLDivElement | null>) {
+  const { app } = useApplication()
+  const skyShiftRef = useRef(Number.NaN)
+  useTick(({ deltaMS }) => {
+    const world = worldRef.current
+    if (!world || !app?.renderer) return
+    const { width, height } = app.screen
+    if (width <= 0 || height <= 0) return
+    if (cameraStore.screenWidth <= 0) {
+      resetCamera(useMetaStore.getState().settings.battleZoom ?? defaultZoom(height), width)
+    } else if (cameraStore.screenWidth !== width) {
+      // Cambio de tamaño u orientación: mismo punto relativo del campo.
+      setCamera({ ...cameraStore.state, centerX: (cameraStore.state.centerX / cameraStore.screenWidth) * width })
+    }
+    cameraStore.screenWidth = width
+    const laneY = getLaneScreenY(height)
+    cameraStore.laneY = laneY
+
+    const store = useGameStore.getState()
+    if (!store.paused) {
+      let front = 0
+      for (const unit of store.units) if (unit.team === 'Player' && unit.x > front) front = unit.x
+      const frontScreenX = getLaneScreenX(front, store.laneLength, width)
+      setCamera(stepFollow(cameraStore.state, frontScreenX, width, deltaMS / 1000, performance.now(), prefersReducedMotion()))
+    }
+    const t = cameraTransform(cameraStore.state, width, laneY)
+    world.position.set(t.x, t.y)
+    world.scale.set(t.scale)
+
+    const sky = skyRef.current
+    const shift = Math.round((t.x + (width * (t.scale - 1)) / 2) * SKY_PARALLAX)
+    if (sky && shift !== skyShiftRef.current) {
+      skyShiftRef.current = shift
+      sky.style.transform = `translateX(${shift}px)`
+    }
+  })
+}
+
+function BattleField({ palette, skyRef }: { palette: ScenePalette; skyRef: RefObject<HTMLDivElement | null> }) {
+  const worldRef = useRef<Container>(null)
+  useBattleCamera(worldRef, skyRef)
   // Solo mount/unmount de UnitSprite dispara re-render — nunca la posición/animación por frame
   // (specs/003-identidad-visual-animada/research.md Decisión 3, Constitución § VI).
   const activeRef = useRef<ActiveUnitSnapshot[]>([])
@@ -189,7 +244,7 @@ function BattleField({ palette }: { palette: ScenePalette }) {
       for (const unit of freshStore.units) {
         const previousHp = previousHpById.get(unit.instanceId)
         if (previousHp !== undefined && previousHp - unit.hp > IMPACT_HP_EPSILON) {
-          newImpacts.push({ id: `impact-${impactIdCounterRef.current++}`, laneX: unit.x, damage: previousHp - unit.hp })
+          newImpacts.push({ id: `impact-${impactIdCounterRef.current++}`, laneX: unit.x, damage: previousHp - unit.hp, depth: getUnitDepth(unit.instanceId) })
         }
       }
       if (previousPlayerBaseHp - freshStore.playerBase.hp > IMPACT_HP_EPSILON) {
@@ -224,7 +279,8 @@ function BattleField({ palette }: { palette: ScenePalette }) {
   })
 
   return (
-    <>
+    // specs/083: todo lo que vive en el campo va en el mundo que mueve la cámara; ordenado por capas y profundidad.
+    <pixiContainer ref={worldRef} sortableChildren>
       <LaneBackground palette={palette} />
       <BaseTower role="ally" />
       <BaseTower role="enemy" />
@@ -248,10 +304,11 @@ function BattleField({ palette }: { palette: ScenePalette }) {
           laneX={effect.laneX}
           damage={effect.damage}
           color={IMPACT_COLOR}
+          depth={effect.depth}
           onExpire={expireImpactEffect}
         />
       ))}
-    </>
+    </pixiContainer>
   )
 }
 
@@ -261,6 +318,12 @@ export function BattleStage() {
   const palette = useMemo(() => getScenePalette(theme), [theme])
   const levelId = useGameStore((state) => state.levelId)
   const [antialias] = useState(() => shouldAntialias())
+  const skyRef = useRef<HTMLDivElement>(null)
+  useCameraGestures(containerRef)
+  // specs/083: cada batalla empieza con la cámara recolocada (zoom guardado o el de por defecto, siguiendo el frente).
+  useEffect(() => {
+    cameraStore.screenWidth = 0
+  }, [levelId])
 
   // specs/050: piezas listas antes del primer despliegue, para no enseñar el diseño de respaldo.
   useEffect(() => {
@@ -273,11 +336,13 @@ export function BattleStage() {
 
   return (
     <div className="battle-stage">
-      <ThemedBackdrop id={regionBackdrop(levelId ? resolveLevel(levelId)?.region : undefined)} />
+      <div ref={skyRef} className="battle-stage__sky">
+        <ThemedBackdrop id={regionBackdrop(levelId ? resolveLevel(levelId)?.region : undefined)} />
+      </div>
       <div ref={containerRef} className="battle-stage__canvas">
         {/* specs/045: render a la densidad real de la pantalla (antes resolución 1: borroso en pantallas HiDPI). */}
         <Application resizeTo={containerRef} backgroundAlpha={0} resolution={globalThis.devicePixelRatio || 1} autoDensity antialias={antialias}>
-          <BattleField palette={palette} />
+          <BattleField palette={palette} skyRef={skyRef} />
         </Application>
       </div>
     </div>

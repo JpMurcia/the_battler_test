@@ -6,7 +6,7 @@ import type { TranslationKey } from '../i18n/translations'
 import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
 import { useBrand } from '../theme/useBrand'
-import { catNameOf, featuredOf, markNew, winnableOf, type CapsuleRow } from './capsule/capsuleModel'
+import { catNameOf, featuredOf, mainCastOf, markNew, type CapsuleRow } from './capsule/capsuleModel'
 import { RevealOverlay } from './capsule/RevealOverlay'
 import { RarityBadge } from './heroes/heroIcons'
 import { rarityColor } from './heroes/heroTypes'
@@ -65,7 +65,7 @@ function RatesDialog({ banner, onClose }: { banner: GachaBanner; onClose: () => 
                       return (
                         <li key={catId}>
                           <span className="capsule-rates__art">
-                            <UnitPortrait catId={catId} role="ally" />
+                            <UnitPortrait catId={catId} role="ally" face />
                             {featured.includes(catId) && <em>{t('gacha.featuredTag')}</em>}
                           </span>
                           <b>{catNameOf(catId)}</b>
@@ -88,6 +88,7 @@ function RatesDialog({ banner, onClose }: { banner: GachaBanner; onClose: () => 
 
 function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
   const { t } = useTranslation()
+  const { rarity } = useBrand()
   const credits = useMetaStore((state) => state.gachaCurrency)
   const [bannerId, setBannerId] = useState(GACHA_BANNERS[0].id)
   const [rolling, setRolling] = useState(false)
@@ -125,11 +126,17 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
         ))}
       </nav>
       <section className={`capsule-hero capsule-hero--${banner.id}`} aria-label={tn(banner.name)}>
+        {/* Solo los principales; la lista completa, con iconos, en «Ver tasas». */}
         <ul className="capsule-hero__cast" aria-label={t('gacha.winnable')}>
-          {winnableOf(banner).map(({ catId, rarity }) => (
-            <li key={catId} title={catNameOf(catId)} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
-              <UnitPortrait catId={catId} role="ally" face />
-              <span className="sr-only">{catNameOf(catId)}</span>
+          {mainCastOf(banner).map(({ catId, rarity: catRarity, secret }) => (
+            <li
+              key={catId}
+              className={secret ? 'capsule-hero__secret' : undefined}
+              title={secret ? rarity(catRarity) : catNameOf(catId)}
+              style={{ '--hero-rarity': rarityColor(catRarity) } as CSSProperties}
+            >
+              <UnitPortrait catId={catId} role="ally" />
+              <span className="sr-only">{secret ? `${rarity(catRarity)} ?` : catNameOf(catId)}</span>
             </li>
           ))}
         </ul>

@@ -316,6 +316,23 @@ export function stepSimulation(state: SimState, deltaSeconds: number): SimState 
           overlaps1D({ x: tentativeX, width: unit.width }, candidate),
       )
       if (blocker) promotions.push({ id, targetId: opponentOf.get(blocker.instanceId)! })
+      // Varios gatos golpean la base rival a la vez: el que choca con un aliado que ya la ataca, también la ataca.
+      // Solo los gatos: los enemigos siguen en fila contra tu base (el equilibrio de las etapas cuenta con ello).
+      else if (
+        unit.team === 'Player' &&
+        alive.some(
+          (candidate) =>
+            candidate.instanceId !== unit.instanceId &&
+            candidate.team === unit.team &&
+            baseAttackers.includes(candidate.instanceId) &&
+            overlaps1D({ x: tentativeX, width: unit.width }, candidate),
+        )
+      ) {
+        baseAttackers.push(id)
+        freeMovers.splice(freeMovers.indexOf(id), 1)
+        promotedAny = true
+        break
+      }
     }
     for (const { id, targetId } of promotions) {
       engagements.push({ attackerId: id, targetIds: [targetId] })

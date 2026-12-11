@@ -1,11 +1,14 @@
 import { useBackHandler } from '../navigation/backStack'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { BattleStage } from '../game/BattleStage'
 import { grantVictory, recordDefeat } from '../state/battleRewards'
 import { useGameStore } from '../state/useGameStore'
 import { useMetaStore } from '../state/useMetaStore'
 import type { Screen } from '../types/screen'
 import { DeployBar } from './battle/DeployBar'
+import { Minimap } from './battle/Minimap'
+import { ZoomControls } from './battle/ZoomControls'
+import { setLaneBottomReserve } from '../game/graphics/layout'
 import { CannonControl, CannonShot } from './battle/Cannon'
 import { EnemyBaseReadout, EnergyReadout, PlayerBaseReadout, RulesReadout, SpeedControls } from './battle/HudReadouts'
 import './challenges/challenges.css'
@@ -75,8 +78,36 @@ function useBattleTips() {
   return { open, close }
 }
 
+/**
+ * specs/083 (FR-002): mide cuánto alto ocupa el mando (cañón, fichas, energía) sobre el campo y lo registra para que
+ * el suelo de la batalla quede por encima. Solo se recalcula al cambiar de tamaño, nunca por fotograma.
+ */
+function useDockReserve(screenRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const screen = screenRef.current
+    if (!screen) return
+    const measure = () => {
+      const bottom = screen.getBoundingClientRect().bottom
+      const docks = screen.querySelectorAll<HTMLElement>('.battle-cannon-slot, .deploy, .battle-energy-slot')
+      let top = bottom
+      for (const dock of docks) top = Math.min(top, dock.getBoundingClientRect().top)
+      setLaneBottomReserve(bottom - top)
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(screen)
+    for (const dock of screen.querySelectorAll('.battle-cannon-slot, .deploy, .battle-energy-slot')) observer?.observe(dock)
+    return () => {
+      observer?.disconnect()
+      setLaneBottomReserve(0)
+    }
+  }, [screenRef])
+}
+
 export function BattleScreen({ onNavigate }: BattleScreenProps) {
   const tips = useBattleTips()
+  const screenRef = useRef<HTMLDivElement>(null)
+  useDockReserve(screenRef)
   const showPause = useGameStore((state) => state.paused && state.status === 'InProgress') && !tips.open
   usePauseWhenHidden()
   // specs/054 (FR-002): Atrás pausa; con la pausa abierta, la cierra su propia ventana.
@@ -92,11 +123,13 @@ export function BattleScreen({ onNavigate }: BattleScreenProps) {
   }
 
   return (
-    <div className="battle-screen">
+    <div ref={screenRef} className="battle-screen">
       <div className="battle-hud">
         <PlayerBaseReadout />
         <SpeedControls />
         <EnemyBaseReadout />
+        <Minimap />
+        <ZoomControls />
         <RulesReadout />
       </div>
       <BattleStage />

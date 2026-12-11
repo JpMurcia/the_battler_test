@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GACHA_BANNERS, GACHA_POOL } from '../../../src/data/gacha'
 import { getCapsulePose, OPENING_SECONDS } from '../../../src/game/capsule/timeline'
-import { featuredOf, markNew, topRarity } from '../../../src/screens/capsule/capsuleModel'
+import { featuredOf, mainCastOf, markNew, topRarity } from '../../../src/screens/capsule/capsuleModel'
 
 const row = (catId: string, rarity: 'Raro' | 'Megarraro' = 'Raro') => ({ catId, rarity })
 
@@ -20,6 +20,21 @@ describe('cápsula (specs/049 US1)', () => {
       const featured = featuredOf(banner)
       expect(featured.length).toBeGreaterThan(0)
       for (const { catId } of featured) expect(possible).toContain(catId)
+    }
+  })
+
+  it('UBERFEST enseña solo megarraros y legendarios, y los legendarios en silueta', () => {
+    const cast = mainCastOf(GACHA_BANNERS.find((banner) => banner.id === 'uberfest')!)
+    expect(cast.length).toBe(GACHA_POOL.Megarraro.length + GACHA_POOL.Legendario.length)
+    for (const entry of cast) {
+      expect(['Megarraro', 'Legendario']).toContain(entry.rarity)
+      expect(entry.secret).toBe(entry.rarity === 'Legendario')
+    }
+  })
+
+  it('los demás banners enseñan solo sus principales', () => {
+    for (const banner of GACHA_BANNERS.filter((candidate) => candidate.id !== 'uberfest')) {
+      expect(mainCastOf(banner).map(({ catId }) => catId)).toEqual(featuredOf(banner).map(({ catId }) => catId))
     }
   })
 

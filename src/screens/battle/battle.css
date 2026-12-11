@@ -17,10 +17,19 @@
 
 .battle-hud {
   grid-area: hud;
+  /* specs/083: el marcador flota sobre el cielo del campo; solo sus piezas capturan toques. */
+  position: relative;
+  z-index: var(--bc-z-raised);
+  align-self: start;
+  pointer-events: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: stretch;
   gap: var(--bc-space-3);
+}
+
+.battle-hud > * {
+  pointer-events: auto;
 }
 
 .battle-hud > .battle-rules {
@@ -29,7 +38,7 @@
 
 .battle-readout {
   min-width: 0;
-  background: var(--ui-surface-elevated);
+  background: var(--ui-surface-glass);
   border-color: var(--ui-border-strong);
   color: var(--ui-text-primary);
   font: var(--bc-weight-bold) var(--bc-text-sm)/1.2 var(--ui-font-body);
@@ -99,18 +108,73 @@
   justify-content: center;
 }
 
+/* specs/083: el campo ocupa toda la pantalla; marcador y mando van encima. */
 .battle-stage {
-  grid-area: stage;
-  position: relative;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border: var(--ui-border-w) solid var(--ui-border-strong);
-  border-radius: var(--ui-radius);
 }
 
 .battle-stage__canvas {
   position: absolute;
   inset: 0;
+  /* Arrastrar y pellizcar mueven la cámara; el navegador no desplaza ni amplía la página. */
+  touch-action: none;
+  cursor: grab;
+}
+
+.battle-stage__canvas:active {
+  cursor: grabbing;
+}
+
+/* El fondo temático, algo más ancho que la pantalla, se desplaza al 30 % de la cámara (parallax). */
+.battle-stage__sky {
+  position: absolute;
+  inset: 0 -18%;
+  will-change: transform;
+}
+
+.battle-zoom {
+  /* En el cielo, bajo el minimapa: así no tapa las bases de los lados. */
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-2);
+  padding: var(--bc-space-1);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-glass);
+}
+
+.battle-zoom .btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.battle-zoom__value {
+  color: var(--ui-text-secondary);
+  font-size: var(--bc-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* specs/083 (US4): minimapa bajo el marcador. */
+.battle-minimap {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 360px);
+  height: 20px;
+  display: block;
+  border-radius: var(--bc-radius-sm);
+  background: var(--ui-surface-glass);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.battle-minimap:focus-visible {
+  outline: 3px solid var(--ui-accent-info);
+  outline-offset: 2px;
 }
 
 .battle-stage canvas {
@@ -122,11 +186,17 @@
 /* specs/077: el cañón a la izquierda y la energía a la derecha de la barra de despliegue, como el prototipo. */
 .battle-cannon-slot {
   grid-area: cannon;
+  position: relative;
+  z-index: var(--bc-z-raised);
+  align-self: end;
   display: grid;
 }
 
 .battle-energy-slot {
   grid-area: energy;
+  position: relative;
+  z-index: var(--bc-z-raised);
+  align-self: end;
   display: grid;
 }
 
@@ -143,7 +213,7 @@
   --glow: 30%;
   border: var(--ui-border-w) solid var(--ui-border-strong);
   border-radius: var(--ui-radius);
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--pw) var(--glow), transparent), transparent 70%), var(--ui-surface-elevated);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--pw) var(--glow), transparent), transparent 70%), var(--ui-surface-glass);
   color: var(--ui-text-primary);
   font: var(--bc-weight-bold) var(--bc-text-sm)/1.1 var(--ui-font-body);
   cursor: pointer;
@@ -284,8 +354,8 @@
 
 /* La estela del disparo cruza el carril (el carril está al 68 % del alto del escenario). */
 .battle-shot {
-  grid-area: stage;
-  position: relative;
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
@@ -349,9 +419,12 @@
 .deploy {
   grid-area: deploy;
   position: relative;
+  z-index: var(--bc-z-raised);
+  align-self: end;
   min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--bc-space-3);
 }
 
@@ -360,27 +433,29 @@
 }
 
 .deploy-cards {
-  flex: 1;
+  /* specs/083: fichas cuadradas con la cara, en dos filas de cinco (48 px en el teléfono tumbado, 44 px como mínimo). */
+  --deploy-size: clamp(44px, 13vh, 64px);
   min-width: 0;
   display: grid;
-  /* specs/076: hasta 10 gatos en dos filas de cinco, como el prototipo aprobado. */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, var(--deploy-size));
   gap: var(--bc-space-2);
 }
 
 .deploy-card {
   position: relative;
   min-width: 0;
-  height: clamp(60px, 14vh, 84px);
+  width: var(--deploy-size);
+  height: var(--deploy-size);
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   justify-items: center;
   align-items: end;
-  padding: var(--bc-space-1) var(--bc-space-2) 0;
+  /* La cara queda entera por encima de la banda del coste. */
+  padding: 0 0 calc(var(--bc-text-xs) * 1.25);
   overflow: hidden;
   border: 2px solid var(--ui-border-accent);
   border-radius: var(--ui-radius);
-  background: var(--ui-surface-elevated);
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ui-border-accent) 35%, transparent), transparent 75%), var(--ui-surface-glass);
   color: var(--ui-text-primary);
   font: var(--bc-weight-bold) var(--bc-text-sm)/1.2 var(--ui-font-body);
   cursor: pointer;
@@ -410,7 +485,6 @@
 .deploy-card__art {
   position: relative;
   width: 100%;
-  max-width: 72px;
   min-height: 0;
   align-self: stretch;
 }
@@ -420,7 +494,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: bottom;
+  object-position: center;
 }
 
 .deploy-card--wait .deploy-card__art {
@@ -439,14 +513,15 @@
 
 .deploy-card__cost {
   position: absolute;
-  right: var(--bc-space-1);
-  bottom: var(--bc-space-1);
-  display: inline-flex;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding: 0 var(--bc-space-2);
-  border-radius: var(--bc-radius-sm);
-  background: color-mix(in srgb, var(--ui-bg-canvas) 85%, transparent);
+  gap: var(--bc-space-1);
+  padding: 0 var(--bc-space-1);
+  background: color-mix(in srgb, var(--ui-bg-canvas) 78%, transparent);
   font-size: var(--bc-text-xs);
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 
@@ -456,17 +531,31 @@
 
 .deploy-card__wait {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: calc(100% - 1.25em);
   display: grid;
   place-content: center;
-  justify-items: center;
   pointer-events: none;
-  font-size: var(--bc-text-xl);
+  font-size: var(--bc-text-lg);
+  -webkit-text-stroke: 3px var(--ui-bg-canvas);
+  paint-order: stroke fill;
 }
 
-.deploy-card__wait .progress-bar {
-  width: 80%;
-  height: 5px;
+/* specs/083: la recarga es una línea sobre el coste que se llena. */
+.deploy-card__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bc-text-xs) * 1.25);
+  height: 3px;
+  background: color-mix(in srgb, var(--ui-text-primary) 15%, transparent);
+  pointer-events: none;
+}
+
+.deploy-card__line > span {
+  display: block;
+  height: 100%;
+  background: var(--ui-accent-info);
 }
 
 /* specs/076: mantener pulsado un gato — la ficha se llena y abre su información. */
@@ -1195,22 +1284,9 @@
     padding: max(var(--bc-space-2), env(safe-area-inset-top)) max(var(--bc-space-3), env(safe-area-inset-right)) max(var(--bc-space-2), env(safe-area-inset-bottom)) max(var(--bc-space-3), env(safe-area-inset-left));
   }
 
-  .battle-stage,
-  .battle-shot {
-    grid-area: 1 / 1 / 3 / -1;
-  }
-
   .battle-hud {
-    position: relative;
-    z-index: var(--bc-z-raised);
-    align-self: start;
     gap: var(--bc-space-2);
     padding: var(--bc-space-2) var(--bc-space-2) 0;
-    pointer-events: none;
-  }
-
-  .battle-hud > * {
-    pointer-events: auto;
   }
 
   .battle-readout {
@@ -1239,27 +1315,18 @@
 
   .battle-cannon,
   .battle-energy {
-    width: auto;
-    height: 56px;
-    padding: var(--bc-space-1) var(--bc-space-3);
-  }
-
-  .battle-cannon {
-    min-width: 108px;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    align-items: center;
-    column-gap: var(--bc-space-2);
+    width: 84px;
+    padding: var(--bc-space-1) var(--bc-space-2);
   }
 
   .battle-cannon__ring {
-    width: 44px;
-    height: 44px;
+    width: 52px;
+    height: 52px;
   }
 
   .cannon-icon {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
 
   .battle-cannon__sub {
@@ -1267,7 +1334,6 @@
   }
 
   .battle-energy {
-    min-width: 76px;
     gap: 0;
   }
 
@@ -1284,16 +1350,7 @@
   }
 
   .deploy-cards {
-    gap: var(--bc-space-1);
-  }
-
-  .deploy-card {
-    height: 56px;
-    padding-inline: 0;
-  }
-
-  .deploy-card--empty {
-    height: 56px;
+    gap: var(--bc-space-1) var(--bc-space-2);
   }
 
   .deploy__info {
@@ -1303,16 +1360,9 @@
   }
 }
 
-/* specs/081: con ancho de sobra, los 10 huecos van en una sola fila. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {
-  .deploy-cards:not(.deploy-cards--conveyor) {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-}
-
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 699px) {
-  .deploy-card,
-  .deploy-card--empty {
-    height: 44px;
+/* specs/083: pantallas muy bajas — fichas de 44 px antes de tapar la franja de combate. */
+@media (max-height: 320px) {
+  .deploy-cards {
+    --deploy-size: 44px;
   }
 }

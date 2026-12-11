@@ -84,8 +84,10 @@
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  grid-auto-rows: 52px;
+  /* Los principales, de cuerpo entero y más grandes. */
+  grid-template-columns: repeat(auto-fit, minmax(72px, 96px));
+  grid-auto-rows: clamp(84px, 22vh, 128px);
+  justify-content: center;
   align-content: center;
   align-content: safe center;
   gap: var(--bc-space-2);
@@ -109,6 +111,12 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: bottom;
+}
+
+/* UBERFEST: el legendario se adivina en silueta. */
+.capsule-hero__secret .unit-portrait {
+  filter: brightness(0) opacity(0.6);
 }
 
 .capsule-hero__foot {

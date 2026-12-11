@@ -32,12 +32,15 @@ const LOOK: Record<string, number> = {
   estandar: 3,
 }
 
-/** specs/081: todos los personajes que puede dar el banner, de la rareza más alta a la más baja. */
-export function winnableOf(banner: GachaBanner): { catId: string; rarity: RarityType }[] {
-  return banner.odds
-    .filter((entry) => entry.percent > 0)
-    .sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity])
-    .flatMap(({ rarity }) => GACHA_POOL[rarity].map((catId) => ({ catId, rarity })))
+/**
+ * Los principales que enseña la portada del banner. UBERFEST: todos los megarraros y legendarios (los legendarios,
+ * en silueta: `secret`). El resto: sus 3 destacados. La lista completa queda en «Ver tasas».
+ */
+export function mainCastOf(banner: GachaBanner): { catId: string; rarity: RarityType; secret: boolean }[] {
+  if (banner.id === 'uberfest') {
+    return (['Megarraro', 'Legendario'] as const).flatMap((rarity) => GACHA_POOL[rarity].map((catId) => ({ catId, rarity, secret: rarity === 'Legendario' })))
+  }
+  return featuredOf(banner).map((entry) => ({ ...entry, secret: false }))
 }
 
 /** Hasta 3 personajes de las rarezas más altas del propio banner; el primero, el principal (FR-001). */

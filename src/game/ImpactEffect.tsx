@@ -8,6 +8,7 @@ import {
   getSparkCount,
   getSparkPose,
 } from './graphics/cyberEffects'
+import { getDepthLift, Z_EFFECTS } from './graphics/depth'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { useGameStore } from '../state/useGameStore'
 import { getTextScale } from '../comfort/applyComfort'
@@ -27,6 +28,8 @@ interface ImpactEffectProps {
   damage: number
   color: number
   onExpire: (id: string) => void
+  /** specs/083: profundidad de la unidad golpeada (0 = delante); las bases, 0. */
+  depth?: number
 }
 
 /**
@@ -35,7 +38,7 @@ interface ImpactEffectProps {
  * dispara desde `BattleField` al detectar una caída de hp tick-a-tick (unidad o base) y se retira a
  * sí mismo vía `onExpire`, mismo patrón que `DeathEchoSprite` — nunca vive en useGameStore/SimState.
  */
-export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffectProps) {
+export function ImpactEffect({ id, laneX, damage, color, onExpire, depth = 0 }: ImpactEffectProps) {
   const { app } = useApplication()
   const elapsedRef = useRef(0)
   const shockwaveRef = useRef<Graphics>(null)
@@ -60,8 +63,8 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
   // specs/045: el impacto crece con la escala visual de la batalla (onda, chispas, altura y texto).
   const visualScale = useMemo(() => (app?.renderer ? getBattleVisualScale(app.screen.width, app.screen.height) : 1), [app])
   const screenY = useMemo(
-    () => (app?.renderer ? getLaneScreenY(app.screen.height) + IMPACT_Y_OFFSET * visualScale : 0),
-    [app, visualScale],
+    () => (app?.renderer ? getLaneScreenY(app.screen.height) - getDepthLift(depth, visualScale) + IMPACT_Y_OFFSET * visualScale : 0),
+    [app, visualScale, depth],
   )
 
   const drawShockwave = useCallback(
@@ -116,7 +119,7 @@ export function ImpactEffect({ id, laneX, damage, color, onExpire }: ImpactEffec
   })
 
   return (
-    <pixiContainer x={screenX} y={screenY} scale={visualScale}>
+    <pixiContainer x={screenX} y={screenY} scale={visualScale} zIndex={Z_EFFECTS}>
       {!reducedMotion && <pixiGraphics ref={shockwaveRef} draw={drawShockwave} />}
       {Array.from({ length: sparkCount }, (_unused, index) => (
         <pixiGraphics

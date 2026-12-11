@@ -1,3 +1,4 @@
+import { useEquippedTeam } from '../../state/equippedTeam'
 import { tn } from '../../i18n/content'
 import { ChevronRight, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -29,7 +30,7 @@ function WorkshopStatus() {
 export function FormationDrawer({ onOpen }: { onOpen: (id: PanelId) => void }) {
   const { t } = useTranslation()
   const { brand, text } = useBrand()
-  const teamIds = useMetaStore((state) => state.activeTeamCatIds)
+  const teamIds = useEquippedTeam()
   const [isOpen, setIsOpen] = useState(() => drawerMemory.open ?? (window.innerWidth > 900 && window.innerHeight > 560))
   const toggle = () => {
     drawerMemory.open = !isOpen

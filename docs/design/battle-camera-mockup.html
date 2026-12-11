@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combate: iconos, cámara con zoom y gigantes — maqueta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Maqueta para aprobar (docs/investigacion-batalla-camara.md). Tokens --ui-* de la piel Ciudadela, como
+   docs/design/battle-pause-powers.html. Personajes dibujados aquí solo como siluetas de muestra. */
+body{--ui-bg-canvas:#1b3157;--ui-surface-glass:rgba(15,24,42,.78);--ui-surface-elevated:#1d2c49;--ui-border-subtle:rgba(255,224,150,.28);--ui-border-accent:#e2bd67;--ui-text-primary:#fbf6e8;--ui-text-secondary:#c3cde0;--ui-cta-grad:linear-gradient(180deg,#ffe9a3,#f5d061 42%,#d98a1c);--ui-cta-text:#3b2004;--ui-accent-info:#8fc4ff;--ui-accent-danger:#f0705c;--ui-accent-success:#7fd08a;--ui-radius:6px;--ui-font-display:Cinzel,Georgia,serif;--ui-font-body:"Plus Jakarta Sans",system-ui,sans-serif;--ui-shadow:0 8px 24px rgba(4,10,24,.35);--ui-line:#1c1730;
+margin:0;background:#0f1a30;color:var(--ui-text-primary);font:500 15px/1.45 var(--ui-font-body);padding:28px 20px 60px}
+*{box-sizing:border-box;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3{font-family:var(--ui-font-display);margin:0;line-height:1.15}
+.mut{color:var(--ui-text-secondary)}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:34px}
+.intro h1{font-size:28px}.intro p{max-width:780px;margin:8px 0 0}
+section>header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-bottom:12px}
+section>header h2{font-size:21px}
+section>header p{margin:0;flex:1 1 300px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+.ctl button{padding:6px 12px;border:1px solid var(--ui-border-subtle);border-radius:999px;font-size:13px;font-weight:700}
+.ctl button[aria-pressed=true]{background:var(--ui-border-accent);color:#2a1a02;border-color:var(--ui-border-accent)}
+.ctl .lbl{align-self:center;font-size:12px;color:var(--ui-text-secondary);margin-right:2px}
+.notes{margin:12px 0 0;padding-left:20px;color:var(--ui-text-secondary);font-size:14px}
+.notes b{color:var(--ui-text-primary)}
+
+/* — marco de móvil apaisado (800×364, el que usamos para probar) — */
+.phone{position:relative;width:800px;height:364px;margin:0 auto;border-radius:20px;overflow:hidden;border:6px solid #070c18;box-shadow:0 20px 50px rgba(0,0,0,.45);background:var(--ui-bg-canvas)}
+.glass{background:var(--ui-surface-glass);border:1px solid var(--ui-border-subtle);border-radius:var(--ui-radius);box-shadow:var(--ui-shadow);backdrop-filter:blur(12px)}
+.bat{position:absolute;inset:0}
+
+/* — campo con cámara — */
+.field{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#5c86c4,#7ea2d6 70%);touch-action:none;cursor:grab;user-select:none}
+.field.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.sky-hill{position:absolute;border-radius:50% 50% 0 0;background:#4e72ad}
+/* suelo: franja de combate (donde pisan los gatos, con algo de profundidad) y tierra debajo, donde va el mando */
+.ground{position:absolute;left:0;right:0;background:linear-gradient(#4f7d5a 0 34px,#3b5f46 34px 40px,#5a4634 40px,#3e3026)}
+.ground::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#6e9f74}
+.ground::after{content:"";position:absolute;left:0;right:0;top:40px;height:3px;background:rgba(0,0,0,.25)}
+.tower{position:absolute;transform:translateX(-50%)}
+.u{position:absolute;transform:translateX(-50%);transform-origin:50% 100%}
+.u .hp{position:absolute;left:15%;right:15%;top:-10px;height:5px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden}
+.u .hp i{display:block;height:100%;background:#5fd0f2}
+.u.e .hp i{background:#ff7a66}
+.u .ring{position:absolute;left:8%;right:8%;bottom:-5px;height:12px;border-radius:50%;border:3px solid #4fd6ff;box-shadow:0 0 8px #4fd6ff}
+.u.e .ring{border-color:#ff5c5c;box-shadow:0 0 8px #ff5c5c}
+.u svg{display:block;width:100%;height:100%;overflow:visible}
+.u.hit svg{animation:hit .25s}
+@keyframes hit{50%{transform:translateX(-3px)}}
+
+/* marcador flotante y minimapa (sobre el cielo) */
+.hud{position:absolute;left:6px;right:6px;top:6px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:start;pointer-events:none}
+.hud>*{pointer-events:auto}
+.bh{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:11px;line-height:1.1}
+.bh b{font-size:11px}
+.bh .bar{flex:1;height:6px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}
+.bh .bar i{display:block;height:100%;background:linear-gradient(#7fd8f2,#2f9cc4)}
+.bh.e{flex-direction:row-reverse}
+.bh.e .bar i{background:linear-gradient(#ff9a7f,#c9412c);margin-left:auto}
+.mid{display:flex;gap:4px}
+.sq{min-width:34px;height:30px;display:grid;place-items:center;font-weight:800;font-size:12px;padding:0 6px}
+.sq.on{background:var(--ui-cta-grad);color:var(--ui-cta-text);border-color:#ffe39a}
+.mini{grid-column:1/-1;justify-self:center;width:62%;height:16px;position:relative;margin-top:-2px;cursor:pointer;padding:0}
+.mini .ln{position:absolute;left:4%;right:4%;top:50%;height:2px;background:rgba(255,255,255,.35)}
+.mini .b{position:absolute;top:2px;bottom:2px;width:6px;border-radius:2px}
+.mini .dot{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%}
+.mini .dot.big{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.mini .view{position:absolute;top:0;bottom:0;border:2px solid #ffe39a;border-radius:4px;background:rgba(255,227,154,.12)}
+
+/* zoom */
+.zoom{position:absolute;right:6px;top:64px;display:grid;gap:4px;padding:4px}
+.zoom button{width:30px;height:30px;display:grid;place-items:center;border-radius:5px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06)}
+.zoom output{font-size:10px;text-align:center;color:var(--ui-text-secondary)}
+.follow{position:absolute;left:6px;top:64px;padding:4px 8px;font-size:11px;font-weight:700;display:none}
+.follow.show{display:block}
+
+/* — fila inferior: cañón | iconos 2×5 | energía — */
+/* mando sobre la tierra del mapa, por debajo de la franja de combate: no tapa a nadie */
+.dep{position:absolute;left:6px;right:6px;bottom:6px;display:grid;grid-template-columns:78px minmax(0,1fr) 78px;gap:6px;height:104px;pointer-events:none}
+.dep>*{pointer-events:auto}
+.dep .glass{background:rgba(15,24,42,.55)}
+.dg{display:grid;grid-template-columns:repeat(5,48px);grid-template-rows:repeat(2,48px);gap:4px 6px;justify-content:center;align-content:center}
+.d{position:relative;border-radius:8px;border:2px solid var(--k,#8d99a8);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--k) 45%,#2a3d63),#1d2c49 75%);overflow:hidden}
+.d svg{position:absolute;inset:2px 2px 10px}
+.d b{position:absolute;left:0;right:0;bottom:0;padding:1px 0;text-align:center;font-size:11px;font-weight:800;background:rgba(10,14,26,.75);font-variant-numeric:tabular-nums}
+.d .cd{position:absolute;left:0;bottom:0;height:3px;background:#5fd0f2}
+.d.wait svg,.d.poor svg{filter:grayscale(.8) brightness(.6)}
+.d.poor b{color:#ff9a7f}
+.d.vac{border-style:dashed;border-color:rgba(255,255,255,.14);background:rgba(10,16,30,.4)}
+.can,.enr{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px}
+.can .ring2{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#f5c24a var(--p,40%),rgba(255,255,255,.1) 0)}
+.can .ring2 span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#1d2c49;font-size:13px;font-weight:800}
+.can small,.enr small{font-size:10px;color:var(--ui-text-secondary)}
+.enr b{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.enr .bar{width:100%;height:6px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}
+.enr .bar i{display:block;height:100%;background:linear-gradient(#ffe48a,#e3a21f)}
+
+/* — comparación de fichas y hoja de tamaños — */
+.cards{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.cards figure{margin:0;display:grid;justify-items:center;gap:8px}
+.cards figcaption{font-size:13px;color:var(--ui-text-secondary);text-align:center;max-width:220px}
+.old{width:96px;height:84px;position:relative;border:2px solid var(--ui-border-accent);border-radius:var(--ui-radius);background:var(--ui-surface-elevated);overflow:hidden}
+.old svg{position:absolute;left:50%;bottom:0;height:92%;transform:translateX(-50%)}
+.old b{position:absolute;right:4px;bottom:3px;font-size:12px;padding:0 4px;border-radius:4px;background:rgba(10,14,26,.8)}
+.sizes{position:relative;height:330px;border-radius:12px;background:linear-gradient(#5c86c4,#7ea2d6 72%,#41694f 72%);overflow:hidden}
+.sizes .s{position:absolute;bottom:28%;transform:translateX(-50%);display:grid;justify-items:center}
+.sizes .s small{position:absolute;bottom:-26px;white-space:nowrap;font-size:12px;font-weight:700}
+</style></head>
+<body><div class="wrap">
+
+<div class="intro">
+  <h1>Combate: iconos, cámara con zoom y gigantes</h1>
+  <p class="mut">Maqueta para aprobar antes de programar. Sale de <code>docs/investigacion-batalla-camara.md</code>. Es <b>interactiva</b>: arrastra el campo, usa la rueda o los botones + / –, toca el minimapa y despliega gatos con los iconos. Solo cambia lo que se dibuja: el motor y el equilibrio quedan igual.</p>
+</div>
+
+<section>
+  <header><h2>1 · Batalla en el teléfono tumbado</h2>
+    <p class="mut">«Todo el campo» es el encuadre de hoy. Empieza con zoom ×1,4 siguiendo al gato más adelantado. Si mueves la cámara, vuelve sola al frente a los 3 s.</p>
+    <div class="ctl"><span class="lbl">Zoom</span>
+      <button data-z="1">Todo el campo</button><button data-z="1.4" aria-pressed="true">×1,4</button><button data-z="2">×2</button>
+    </div>
+  </header>
+  <div class="phone"><div class="bat">
+    <div class="field" id="field">
+      <div class="world" id="world"></div>
+      <div class="hud">
+        <div class="bh glass"><b>Base</b><span class="bar"><i style="width:100%" id="hpA"></i></span></div>
+        <div class="mid"><button class="sq glass" id="x1">x1</button><button class="sq glass on" id="x2">x2</button><button class="sq glass" aria-label="Pausa">❚❚</button></div>
+        <div class="bh glass e"><b>Rival</b><span class="bar"><i style="width:100%" id="hpE"></i></span></div>
+        <button class="mini glass" id="mini" aria-label="Minimapa: toca para mover la cámara"></button>
+      </div>
+      <div class="zoom glass"><button id="zin" aria-label="Acercar">+</button><output id="zout">×1,4</output><button id="zoutb" aria-label="Alejar">–</button></div>
+      <div class="follow glass" id="follow">Volviendo al frente…</div>
+    </div>
+    <div class="dep">
+      <div class="can glass"><div class="ring2" id="canRing"><span id="canTxt">40%</span></div><small>Cañón</small></div>
+      <div class="dg" id="deck"></div>
+      <div class="enr glass"><b id="en">0</b><small>/ 1000</small><span class="bar"><i id="enBar"></i></span></div>
+    </div>
+  </div></div>
+  <ul class="notes">
+    <li><b>Mapa a pantalla completa.</b> La línea de combate va al 60 % del alto; el cañón, los iconos y la energía están sobre la tierra del mapa, por debajo, sin tapar a ningún gato.</li>
+    <li><b>Profundidad:</b> cada gato pisa el suelo un poco más arriba o más abajo sobre el mismo carril; los de delante tapan a los de detrás. Solo es dibujo: el combate sigue en una línea.</li>
+    <li><b>Iconos de cara</b> de 48 px en dos filas de cinco: se reconocen de un vistazo y dejan el campo más alto. El coste va abajo y la línea azul es la recarga; en gris, sin energía o recargando.</li>
+    <li><b>Minimapa</b> bajo el marcador: bases, un punto por unidad (grande para el gigante) y el recuadro de lo que se ve.</li>
+    <li><b>Zoom</b> con pellizco en el teléfono; con rueda y botones en el ordenador. «Todo el campo» es el encuadre de hoy.</li>
+    <li>El <b>gigante</b> rival (tamaño Jefe, ×4,5) es más alto que las torres; su colisión y su daño no cambian, solo el dibujo.</li>
+  </ul>
+</section>
+
+<section>
+  <header><h2>2 · Ficha de hoy y ficha propuesta</h2><p class="mut">Mismo gato, mismo coste.</p></header>
+  <div class="cards">
+    <figure><div class="old" id="oldCard"></div><figcaption>Hoy: personaje entero, 96×84 px, 10 en una fila</figcaption></figure>
+    <figure><div class="d" id="newCard" style="width:48px;height:48px;--k:#e2bd67"></div><figcaption>Propuesta: cara, 48×48 px, coste abajo y barra de recarga</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <header><h2>3 · Hoja de tamaños</h2><p class="mut">Multiplicador del dibujo junto a la torre. Hoy el más grande mide ≈ ×2,2.</p></header>
+  <div class="sizes" id="sizes"></div>
+  <ul class="notes">
+    <li><b>S ×0,9 · M ×1 · L ×1,5 · XL ×2,2 · Jefe ×4,5.</b> Los grandes se dibujan detrás de los pequeños y su barra de vida va sobre la cabeza.</li>
+    <li>Primeros gigantes: jefes por fases (spec 071) y enemigos de evento; algunos gatos legendarios como gigantes propios.</li>
+  </ul>
+</section>
+
+</div>
+<script>
+// ——— dibujos de muestra (siluetas originales, solo para la maqueta) ———
+const CAT = (c, k, item = '') => `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="88" rx="26" ry="24" fill="${c}" stroke="#1c1730" stroke-width="4"/>
+<path d="M22 52 L26 16 L44 34 Z M78 52 L74 16 L56 34 Z" fill="${c}" stroke="#1c1730" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="28" fill="${c}" stroke="#1c1730" stroke-width="4"/><path d="M29 22 L36 33 M71 22 L64 33" stroke="${k}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="40" cy="50" rx="4" ry="6" fill="#1c1730"/><ellipse cx="60" cy="50" rx="4" ry="6" fill="#1c1730"/>
+<path d="M44 61 Q50 66 56 61" fill="none" stroke="#1c1730" stroke-width="3" stroke-linecap="round"/>${item}</svg>`
+const FACE = (c, k) => `<svg viewBox="12 8 76 76"><path d="M22 52 L26 16 L44 34 Z M78 52 L74 16 L56 34 Z" fill="${c}" stroke="#1c1730" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="28" fill="${c}" stroke="#1c1730" stroke-width="4"/><path d="M29 22 L36 33 M71 22 L64 33" stroke="${k}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="40" cy="50" rx="4" ry="6" fill="#1c1730"/><ellipse cx="60" cy="50" rx="4" ry="6" fill="#1c1730"/>
+<path d="M44 61 Q50 66 56 61" fill="none" stroke="#1c1730" stroke-width="3" stroke-linecap="round"/></svg>`
+const SWORD = '<path d="M80 96 L98 40" stroke="#c9d3e6" stroke-width="6" stroke-linecap="round"/><path d="M74 88 L88 94" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>'
+const SHIELD = '<path d="M8 74 Q20 68 30 74 L28 100 Q18 108 10 100 Z" fill="#8fc4ff" stroke="#1c1730" stroke-width="4"/>'
+const BRUTE = c => `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="84" rx="32" ry="30" fill="${c}" stroke="#1c1730" stroke-width="4"/>
+<circle cx="52" cy="44" r="24" fill="${c}" stroke="#1c1730" stroke-width="4"/><path d="M30 36 Q24 20 36 22 M74 36 Q80 20 68 22" fill="${c}" stroke="#1c1730" stroke-width="4"/>
+<circle cx="44" cy="44" r="4" fill="#ffd04a"/><circle cx="60" cy="44" r="4" fill="#ffd04a"/><path d="M42 58 L62 58" stroke="#1c1730" stroke-width="4" stroke-linecap="round"/></svg>`
+const BEHEMOTH = `<svg viewBox="-8 26 132 94"><ellipse cx="62" cy="80" rx="48" ry="34" fill="#5b6274" stroke="#1c1730" stroke-width="4"/>
+<rect x="26" y="96" width="16" height="22" rx="5" fill="#4b5263" stroke="#1c1730" stroke-width="4"/><rect x="82" y="96" width="16" height="22" rx="5" fill="#4b5263" stroke="#1c1730" stroke-width="4"/>
+<ellipse cx="26" cy="62" rx="24" ry="20" fill="#6b7387" stroke="#1c1730" stroke-width="4"/><path d="M10 54 L-4 34 L18 48" fill="#f3e6c4" stroke="#1c1730" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="24" cy="58" r="4" fill="#ff5c5c"/><path d="M70 50 L78 40 L86 50 L94 40 L100 52" fill="none" stroke="#1c1730" stroke-width="4"/></svg>`
+const TOWER = (c, flip) => `<svg viewBox="0 0 60 140" style="${flip ? 'transform:scaleX(-1)' : ''}"><rect x="12" y="40" width="36" height="92" fill="#f2efe6" stroke="#1c1730" stroke-width="4"/>
+<path d="M12 60 H48 M12 84 H48 M12 108 H48" stroke="#cfc7b4" stroke-width="3"/><rect x="24" y="110" width="12" height="22" rx="6" fill="#7a4a2b"/>
+<path d="M6 44 Q30 -6 54 44 Z" fill="${c}" stroke="#1c1730" stroke-width="4"/><rect x="2" y="130" width="56" height="10" fill="#8a7f6c" stroke="#1c1730" stroke-width="3"/></svg>`
+
+// ——— mundo: medidas en píxeles de mundo; el Gato Básico mide 60 de alto ———
+const LANE = 700, MARGIN = 90, WORLD_W = LANE + MARGIN * 2, BASIC = 60
+const SIZE = { S: .9, M: 1, L: 1.5, XL: 2.2, Jefe: 4.5 }
+const DECK = [
+  { id: 'basico', c: '#f3e6c4', k: '#e8a87c', cost: 50, cd: 2, size: 'M', item: '' },
+  { id: 'escudo', c: '#d9e6f2', k: '#8fc4ff', cost: 150, cd: 6, size: 'M', item: SHIELD },
+  { id: 'espada', c: '#ffd08a', k: '#d98a1c', cost: 240, cd: 8, size: 'M', item: SWORD },
+  { id: 'gordo', c: '#c9f0d0', k: '#7fd08a', cost: 400, cd: 12, size: 'L', item: '' },
+  { id: 'legend', c: '#e7c8ff', k: '#a06ad9', cost: 900, cd: 30, size: 'XL', item: SWORD },
+  { id: 'rapido', c: '#ffc2c2', k: '#f0705c', cost: 75, cd: 3, size: 'S', item: '' },
+  { id: 'arquero', c: '#cfe3ff', k: '#4d7cc4', cost: 300, cd: 10, size: 'M', item: '' },
+  null, null, null,
+]
+const world = document.getElementById('world'), field = document.getElementById('field')
+let units = [], nextId = 1, energy = 400, cannon = 40, speed = 2
+
+function addTower(x, color, flip) {
+  const el = document.createElement('div'); el.className = 'tower'
+  el.style.left = x + 'px'; el.style.width = BASIC * 1.4 + 'px'; el.style.height = BASIC * 3.2 + 'px'
+  el.innerHTML = TOWER(color, flip); world.append(el); return el
+}
+function spawn(team, kind, x, size, art) {
+  const h = BASIC * SIZE[size], w = h * (kind === 'behemoth' ? 1.4 : .85)
+  const el = document.createElement('div'); el.className = 'u' + (team === 'e' ? ' e' : '')
+  el.style.width = w + 'px'; el.style.height = h + 'px'
+  el.innerHTML = `<span class="ring"></span><span class="hp"><i></i></span>${art}`
+  world.append(el)
+  // Profundidad: cada unidad pisa el suelo a una altura algo distinta (0–26), sobre el mismo carril; las de delante tapan a las de detrás.
+  const depth = size === 'Jefe' ? 4 : Math.round(Math.random() * 26)
+  el.style.zIndex = String(Math.round(depth * 10 + 300 - h))
+  const u = { id: nextId++, team, x, size, el, hp: 1, w, h, depth, speed: (team === 'a' ? 1 : -1) * (size === 'Jefe' ? 14 : size === 'S' ? 46 : 30) }
+  units.push(u); return u
+}
+
+// ——— cámara ———
+let fieldW = 0, fieldH = 0, fit = 1, zoom = 1.4, camX = MARGIN + 300, follow = true, lastTouch = -1e9
+function measure() {
+  fieldW = field.clientWidth; fieldH = field.clientHeight
+  fit = fieldW / WORLD_W
+  world.style.width = WORLD_W + 'px'; world.style.height = fieldH / fit + 'px'
+}
+/** Línea de combate: el 60 % del alto; debajo queda la tierra donde va el mando. */
+const GROUND = .6
+function groundY() { return (fieldH / fit) * GROUND }
+function layoutStatic() {
+  world.innerHTML = ''
+  const H = fieldH / fit, gy = groundY()
+  for (const [l, w, h] of [[0, 400, 120], [300, 500, 170], [620, 400, 140]]) {
+    const hill = document.createElement('div'); hill.className = 'sky-hill'
+    Object.assign(hill.style, { left: l + 'px', width: w + 'px', height: h + 'px', top: gy - h + 'px' }); world.append(hill)
+  }
+  const g = document.createElement('div'); g.className = 'ground'; g.style.top = gy + 'px'; g.style.height = H - gy + 'px'; world.append(g)
+  for (const t of [addTower(MARGIN, '#4fa3d9', false), addTower(MARGIN + LANE, '#a3313a', true)]) t.style.top = gy + 16 - BASIC * 3.2 + 'px'
+  for (const u of units) world.append(u.el)
+}
+function setZoom(z) {
+  zoom = Math.min(2, Math.max(1, Math.round(z * 10) / 10))
+  document.getElementById('zout').textContent = zoom === 1 ? 'Todo' : '×' + String(zoom).replace('.', ',')
+  for (const b of document.querySelectorAll('[data-z]')) b.setAttribute('aria-pressed', String(Number(b.dataset.z) === zoom))
+}
+function clampCam(s) {
+  const half = fieldW / s / 2
+  return Math.min(WORLD_W - half, Math.max(half, camX))
+}
+function frontX() {
+  const allies = units.filter(u => u.team === 'a')
+  return allies.length ? Math.max(...allies.map(u => u.x)) + 90 : MARGIN + 200
+}
+function applyCamera(dt) {
+  const s = fit * zoom
+  if (follow) camX += (frontX() - camX) * Math.min(1, dt * 2.5)
+  camX = clampCam(s)
+  const tx = fieldW / 2 - camX * s, ty = fieldH * GROUND - groundY() * s
+  world.style.transform = `translate(${tx}px,${ty}px) scale(${s})`
+  drawMini(s)
+}
+
+// ——— minimapa ———
+const mini = document.getElementById('mini')
+function drawMini(s) {
+  const W = mini.clientWidth, pad = W * .04, span = W - pad * 2, at = x => pad + (x / WORLD_W) * span
+  const half = fieldW / s / 2
+  let html = `<span class="ln"></span><span class="b" style="left:${at(MARGIN) - 3}px;background:#4fa3d9"></span><span class="b" style="left:${at(MARGIN + LANE) - 3}px;background:#c9412c"></span>`
+  for (const u of units) html += `<span class="dot${SIZE[u.size] >= 2 ? ' big' : ''}" style="left:${at(u.x)}px;background:${u.team === 'a' ? '#5fd0f2' : '#ff7a66'}"></span>`
+  html += `<span class="view" style="left:${at(camX - half)}px;width:${(half * 2 / WORLD_W) * span}px"></span>`
+  mini.innerHTML = html
+}
+mini.addEventListener('click', e => {
+  const r = mini.getBoundingClientRect(), pad = r.width * .04
+  camX = ((e.clientX - r.left - pad) / (r.width - pad * 2)) * WORLD_W; touch()
+})
+
+// ——— gestos: arrastrar, rueda, pellizco ———
+function touch() { follow = false; lastTouch = performance.now(); document.getElementById('follow').classList.add('show') }
+const pointers = new Map(); let pinch0 = 0, zoom0 = 1
+field.addEventListener('pointerdown', e => { if (e.target.closest('button,.mini')) return; field.setPointerCapture(e.pointerId); pointers.set(e.pointerId, e.clientX); field.classList.add('drag')
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.abs(a - b); zoom0 = zoom } })
+field.addEventListener('pointermove', e => { if (!pointers.has(e.pointerId)) return
+  if (pointers.size === 2) { pointers.set(e.pointerId, e.clientX); const [a, b] = [...pointers.values()]; if (pinch0) setZoom(zoom0 * Math.abs(a - b) / pinch0); touch(); return }
+  const dx = e.clientX - pointers.get(e.pointerId); pointers.set(e.pointerId, e.clientX); camX -= dx / (fit * zoom); touch() })
+for (const ev of ['pointerup', 'pointercancel']) field.addEventListener(ev, e => { pointers.delete(e.pointerId); if (!pointers.size) field.classList.remove('drag') })
+field.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : .9)); touch() }, { passive: false })
+document.getElementById('zin').onclick = () => { setZoom(zoom + .2); touch() }
+document.getElementById('zoutb').onclick = () => { setZoom(zoom - .2); touch() }
+for (const b of document.querySelectorAll('[data-z]')) b.onclick = () => { setZoom(Number(b.dataset.z)); follow = true }
+document.getElementById('x1').onclick = () => { speed = 1; x1.classList.add('on'); x2.classList.remove('on') }
+document.getElementById('x2').onclick = () => { speed = 2; x2.classList.add('on'); x1.classList.remove('on') }
+
+// ——— barra de iconos ———
+const deck = document.getElementById('deck'), waits = {}
+DECK.forEach(card => {
+  const b = document.createElement('button')
+  if (!card) { b.className = 'd vac'; b.disabled = true; b.setAttribute('aria-label', 'Hueco libre'); deck.append(b); return }
+  b.className = 'd'; b.style.setProperty('--k', card.k); b.dataset.id = card.id
+  b.innerHTML = FACE(card.c, card.k) + `<b>${card.cost}</b><span class="cd"></span>`
+  b.setAttribute('aria-label', `Gato, coste ${card.cost}`)
+  b.onclick = () => {
+    if ((waits[card.id] ?? 0) > 0 || energy < card.cost) return
+    energy -= card.cost; waits[card.id] = card.cd
+    spawn('a', card.id, MARGIN + 30, card.size, CAT(card.c, card.k, card.item)); world.append(units.at(-1).el)
+  }
+  deck.append(b)
+})
+function drawDeck() {
+  for (const b of deck.querySelectorAll('.d[data-id]')) {
+    const card = DECK.find(c => c && c.id === b.dataset.id), w = waits[card.id] ?? 0
+    b.classList.toggle('wait', w > 0); b.classList.toggle('poor', w <= 0 && energy < card.cost)
+    b.querySelector('.cd').style.width = (w > 0 ? (1 - w / card.cd) * 100 : 100) + '%'
+  }
+  document.getElementById('en').textContent = Math.floor(energy)
+  document.getElementById('enBar').style.width = energy / 10 + '%'
+  document.getElementById('canRing').style.setProperty('--p', cannon + '%')
+  document.getElementById('canTxt').textContent = cannon >= 100 ? '¡Ya!' : Math.floor(cannon) + '%'
+}
+
+// ——— pequeña simulación de muestra (no es el motor del juego) ———
+let enemyClock = 0, allyClock = 0
+function step(dt) {
+  energy = Math.min(1000, energy + 40 * dt); cannon = Math.min(100, cannon + 3 * dt)
+  for (const k in waits) waits[k] = Math.max(0, waits[k] - dt)
+  enemyClock += dt; allyClock += dt
+  // Para que la muestra siempre tenga gatos en pantalla: llega uno solo cada 4 s.
+  if (allyClock > 4) { allyClock = 0; const c = DECK[Math.floor(Math.random() * 7)]; spawn('a', c.id, MARGIN + 30, c.size, CAT(c.c, c.k, c.item)) }
+  if (enemyClock > 7) { enemyClock = 0; spawn('e', 'brute', MARGIN + LANE - 30, Math.random() < .4 ? 'L' : 'M', BRUTE(Math.random() < .5 ? '#a86a4a' : '#8a5a7a')); world.append(units.at(-1).el) }
+  for (const u of units) {
+    const foe = units.filter(o => o.team !== u.team && Math.abs(o.x - u.x) < (o.w + u.w) / 2 * .8)
+    if (foe.length) { u.hp -= dt * (u.size === 'Jefe' ? .006 : u.team === 'a' ? .05 : .14) * (foe.some(f => f.size === 'Jefe') ? 1.5 : 1); if (Math.random() < dt * 3) u.el.classList.toggle('hit') }
+    else u.x = Math.min(MARGIN + LANE, Math.max(MARGIN, u.x + u.speed * dt))
+  }
+  units = units.filter(u => { if (u.hp > 0) return true; u.el.remove(); return false })
+  for (const u of units) {
+    u.el.style.left = u.x + 'px'; u.el.style.top = groundY() + u.depth - u.h + 'px'
+    u.el.querySelector('.hp i').style.width = Math.max(0, u.hp) * 100 + '%'
+  }
+  if (!follow && performance.now() - lastTouch > 3000) { follow = true; document.getElementById('follow').classList.remove('show') }
+}
+
+function start() {
+  units = []; measure(); layoutStatic()
+  spawn('a', 'basico', MARGIN + 260, 'M', CAT('#f3e6c4', '#e8a87c'))
+  spawn('a', 'escudo', MARGIN + 200, 'M', CAT('#d9e6f2', '#8fc4ff', SHIELD))
+  spawn('a', 'legend', MARGIN + 120, 'XL', CAT('#e7c8ff', '#a06ad9', SWORD))
+  spawn('e', 'behemoth', MARGIN + 560, 'Jefe', BEHEMOTH)
+  spawn('e', 'brute', MARGIN + 440, 'M', BRUTE('#a86a4a'))
+  for (const u of units) world.append(u.el)
+  setZoom(1.4)
+}
+let last = performance.now()
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * speed; last = now; step(dt); applyCamera(dt); drawDeck(); requestAnimationFrame(frame) }
+start(); requestAnimationFrame(frame)
+
+// ——— fichas comparadas y hoja de tamaños ———
+document.getElementById('oldCard').innerHTML = CAT('#ffd08a', '#d98a1c', SWORD) + '<b>240</b>'
+document.getElementById('newCard').innerHTML = FACE('#ffd08a', '#d98a1c') + '<b>240</b><span class="cd" style="width:60%"></span>'
+const sizes = document.getElementById('sizes'), H0 = 48
+sizes.innerHTML = `<div class="s" style="left:7%"><div style="width:${H0 * 1.4}px;height:${H0 * 3.2}px">${TOWER('#4fa3d9')}</div><small>Torre</small></div>` +
+  Object.entries(SIZE).map(([name, m], i) => {
+    const h = H0 * m, art = name === 'Jefe' ? BEHEMOTH : CAT(['#ffc2c2', '#f3e6c4', '#c9f0d0', '#e7c8ff'][i] ?? '#f3e6c4', '#d98a1c', i === 3 ? SWORD : '')
+    return `<div class="s" style="left:${[20, 31, 44, 61, 84][i]}%"><div style="width:${h * (name === 'Jefe' ? 1.4 : .85)}px;height:${h}px">${art}</div><small>${name} ×${String(m).replace('.', ',')}</small></div>`
+  }).join('')
+</script>
+</body></html>

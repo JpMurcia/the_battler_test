@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from '../../i18n/useTranslation'
-import { MAX_TEAM_ROSTER_SIZE, useMetaStore } from '../../state/useMetaStore'
+import { useEquippedTeam } from '../../state/equippedTeam'
+import { MAX_TEAM_ROSTER_SIZE } from '../../state/useMetaStore'
 import { useBrand } from '../../theme/useBrand'
 import type { PanelId } from '../../types/screen'
 import { BattleItemSelector } from '../shared/BattleItemSelector'
@@ -13,7 +14,7 @@ import '../shared/panels.css'
 export function PrepPanel({ onOpen }: { onOpen: (id: PanelId) => void }) {
   const { t } = useTranslation()
   const { brand, text } = useBrand()
-  const teamIds = useMetaStore((state) => state.activeTeamCatIds)
+  const teamIds = useEquippedTeam()
   const links = [
     { id: 'Upgrade' as const, icon: 'up' as const, label: t('ui.upgrade'), hint: t('prep.upgradeHint') },
     { id: 'OtotoCorps' as const, icon: 'cannon' as const, label: text(brand.sections.workshop), hint: t('prep.workshopHint') },

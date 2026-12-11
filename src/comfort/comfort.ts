@@ -11,21 +11,26 @@ export interface ComfortSettings {
   reduceMotion?: boolean
   haptics?: boolean
   battleSpeed?: BattleSpeed
+  /** specs/083: último zoom de la cámara de batalla (1–2); sin él, según el alto de la pantalla. */
+  battleZoom?: number
 }
 
-export const COMFORT_DEFAULTS: Required<ComfortSettings> = {
+export type ResolvedComfort = Required<Omit<ComfortSettings, 'battleZoom'>> & Pick<ComfortSettings, 'battleZoom'>
+
+export const COMFORT_DEFAULTS: ResolvedComfort = {
   textScale: 1,
   reduceMotion: false,
   haptics: true,
   battleSpeed: 1,
 }
 
-export function resolveComfort(settings: ComfortSettings | undefined): Required<ComfortSettings> {
+export function resolveComfort(settings: ComfortSettings | undefined): ResolvedComfort {
   const textScale = TEXT_SCALES.includes(settings?.textScale as TextScale) ? (settings!.textScale as TextScale) : COMFORT_DEFAULTS.textScale
   return {
     textScale,
     reduceMotion: settings?.reduceMotion ?? COMFORT_DEFAULTS.reduceMotion,
     haptics: settings?.haptics ?? COMFORT_DEFAULTS.haptics,
     battleSpeed: settings?.battleSpeed === 2 ? 2 : 1,
+    battleZoom: typeof settings?.battleZoom === 'number' && Number.isFinite(settings.battleZoom) ? settings.battleZoom : undefined,
   }
 }

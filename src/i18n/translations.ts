@@ -103,6 +103,10 @@ export type TranslationKey =
   | 'battle.cannon'
   | 'battle.speed'
   | 'battle.pause'
+  | 'battle.zoomIn'
+  | 'battle.zoomOut'
+  | 'battle.minimap'
+  | 'battle.minimapValue'
   | 'battle.paused'
   | 'battle.resume'
   | 'battle.restart'
@@ -757,6 +761,10 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'battle.cannon': { es: 'Cañón', en: 'Cannon', zh: '大炮', fr: 'Canon' },
   'battle.speed': { es: 'Velocidad', en: 'Speed', zh: '速度', fr: 'Vitesse' },
   'battle.pause': { es: 'Pausar', en: 'Pause', zh: '暂停', fr: 'Pause' },
+  'battle.zoomIn': { es: 'Acercar', en: 'Zoom in', zh: '放大', fr: 'Zoomer' },
+  'battle.zoomOut': { es: 'Alejar', en: 'Zoom out', zh: '缩小', fr: 'Dézoomer' },
+  'battle.minimap': { es: 'Mapa del campo', en: 'Field map', zh: '战场地图', fr: 'Carte du terrain' },
+  'battle.minimapValue': { es: 'Vista al {percent} % del campo', en: 'View at {percent}% of the field', zh: '视野位于战场 {percent}%', fr: 'Vue à {percent} % du terrain' },
   'battle.paused': { es: 'Batalla en pausa', en: 'Battle paused', zh: '战斗暂停', fr: 'Combat en pause' },
   'battle.resume': { es: 'Reanudar', en: 'Resume', zh: '继续', fr: 'Reprendre' },
   'battle.restart': { es: 'Reiniciar', en: 'Restart', zh: '重新开始', fr: 'Recommencer' },

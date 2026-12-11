@@ -22,9 +22,30 @@ export function getLaneScreenX(unitX: number, laneLength: number, screenWidth: n
   return margin + (unitX / laneLength) * usableWidth
 }
 
+/**
+ * specs/083: el campo ocupa toda la pantalla y el mando (cañón, fichas, energía) va encima, abajo. La pantalla de
+ * batalla mide cuánto alto ocupa el mando y lo registra aquí; el suelo sube lo justo para quedar por encima, con un
+ * margen para el anillo de los pies. Sin mando registrado (pruebas, otras escenas), el suelo de siempre.
+ */
+let laneBottomReserve = 0
+/** Hueco entre el suelo y el borde superior del mando (anillo, sombra). */
+export const LANE_DOCK_GAP = 14
+/** El suelo nunca sube por encima de esta fracción: debajo del marcador siempre queda cielo. */
+export const LANE_Y_MIN_FRACTION = 0.45
+
+export function setLaneBottomReserve(px: number): void {
+  laneBottomReserve = Number.isFinite(px) && px > 0 ? Math.round(px) : 0
+}
+
+export function getLaneBottomReserve(): number {
+  return laneBottomReserve
+}
+
 /** Altura en píxeles a la que se apoya el carril (línea de suelo) dentro de la pantalla. */
 export function getLaneScreenY(screenHeight: number): number {
-  return screenHeight * LANE_Y_FRACTION
+  const base = screenHeight * LANE_Y_FRACTION
+  if (laneBottomReserve <= 0) return base
+  return Math.max(screenHeight * LANE_Y_MIN_FRACTION, Math.min(base, screenHeight - laneBottomReserve - LANE_DOCK_GAP))
 }
 
 /**

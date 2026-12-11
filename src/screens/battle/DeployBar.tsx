@@ -8,8 +8,9 @@ import { getDeployCost } from '../../data/deployCost'
 import { getRuleDeployBlock } from '../../data/stageRules'
 import { useTranslation } from '../../i18n/useTranslation'
 import { useGameStore } from '../../state/useGameStore'
-import { MAX_ACTIVE_TEAM_SIZE, useMetaStore } from '../../state/useMetaStore'
+import { MAX_ACTIVE_TEAM_SIZE } from '../../state/useMetaStore'
 import { UnitPortrait } from '../shared/UnitPortrait'
+import { useEquippedTeam } from '../../state/equippedTeam'
 
 const LONG_PRESS_MS = 450
 function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; onInfo: () => void }) {
@@ -70,21 +71,24 @@ function DeployCard({ cat, infoMode, onInfo }: { cat: Cat; infoMode: boolean; on
         else if (!ready || !useGameStore.getState().deployUnit(cat.id)) audio.play('denied')
       }}
     >
+      {/* specs/083: la cara del personaje, no el cuerpo entero. */}
       <span className="deploy-card__art">
-        <UnitPortrait catId={cat.id} role="ally" />
+        <UnitPortrait catId={cat.id} role="ally" face />
       </span>
       <span className="deploy-card__name">{tn(cat.name)}</span>
       <span className="deploy-card__cost">
-        <Zap size={14} aria-hidden="true" />
+        <Zap size={11} aria-hidden="true" />
         {cost}
       </span>
       {wait > 0 && (
-        <span className="deploy-card__wait" aria-hidden="true">
-          <b>{Math.ceil(wait)}</b>
-          <span className="progress-bar">
-            <span className="progress-bar__fill" style={{ width: `${Math.max(0, 100 - (wait / Math.max(cat.cooldownSeconds, 0.5)) * 100)}%` }} />
+        <>
+          <span className="deploy-card__wait" aria-hidden="true">
+            <b>{Math.ceil(wait)}</b>
           </span>
-        </span>
+          <span className="deploy-card__line" aria-hidden="true">
+            <span style={{ width: `${Math.max(0, 100 - (wait / Math.max(cat.cooldownSeconds, 0.5)) * 100)}%` }} />
+          </span>
+        </>
       )}
     </button>
   )
@@ -111,7 +115,7 @@ function ConveyorCards() {
             }}
           >
             <span className="deploy-card__art">
-              <UnitPortrait catId={cat.id} role="ally" />
+              <UnitPortrait catId={cat.id} role="ally" face />
             </span>
             <span className="deploy-card__name">{tn(cat.name)}</span>
           </button>
@@ -123,8 +127,7 @@ function ConveyorCards() {
 
 export function DeployBar() {
   const { t } = useTranslation()
-  const ownedCats = useMetaStore((state) => state.ownedCats)
-  const team = useMetaStore((state) => state.activeTeamCatIds)
+  const equipped = useEquippedTeam()
   const fixedTeam = useGameStore((state) => state.rules?.fixedTeam?.catIds)
   const conveyor = useGameStore((state) => state.rules?.conveyor !== undefined)
   const [infoMode, setInfoMode] = useState(false)
@@ -135,7 +138,7 @@ export function DeployBar() {
   // specs/066: con equipo fijo se juega con esos gatos, los tengas o no.
   const cats = fixedTeam
     ? CATS.filter((cat) => fixedTeam.includes(cat.id))
-    : CATS.filter((cat) => cat.id in ownedCats && (team.length === 0 || team.includes(cat.id))).slice(0, MAX_ACTIVE_TEAM_SIZE)
+    : CATS.filter((cat) => equipped.includes(cat.id))
   const close = () => setInfoId(null)
   return (
     <div className="deploy" onKeyDown={(event) => event.key === 'Escape' && (close(), setInfoMode(false))}>

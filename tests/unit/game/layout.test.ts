@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   BATTLE_REFERENCE_SCREEN,
   BATTLE_VISUAL_SCALE_MAX,
@@ -7,7 +7,11 @@ import {
   getBattleVisualScale,
   getLaneScreenX,
   getLaneScreenY,
+  LANE_DOCK_GAP,
   LANE_MARGIN_FRACTION,
+  LANE_Y_FRACTION,
+  LANE_Y_MIN_FRACTION,
+  setLaneBottomReserve,
 } from '../../../src/game/graphics/layout'
 
 describe('getBattleVisualScale (specs/045)', () => {
@@ -86,5 +90,26 @@ describe('getLaneScreenY', () => {
 
   it('escala proporcionalmente con la altura de pantalla', () => {
     expect(getLaneScreenY(1000)).toBeGreaterThan(getLaneScreenY(500))
+  })
+})
+
+describe('specs/083: suelo por encima del mando', () => {
+  afterEach(() => setLaneBottomReserve(0))
+
+  it('sin mando registrado, el suelo de siempre', () => {
+    expect(getLaneScreenY(364)).toBeCloseTo(364 * LANE_Y_FRACTION)
+  })
+
+  it('con el mando, el suelo sube lo justo para no quedar tapado', () => {
+    setLaneBottomReserve(120)
+    expect(getLaneScreenY(364)).toBe(364 - 120 - LANE_DOCK_GAP)
+    // Si el mando es pequeño, se queda donde estaba.
+    setLaneBottomReserve(40)
+    expect(getLaneScreenY(364)).toBeCloseTo(364 * LANE_Y_FRACTION)
+  })
+
+  it('nunca sube más allá del mínimo, aunque el mando sea enorme', () => {
+    setLaneBottomReserve(400)
+    expect(getLaneScreenY(364)).toBeCloseTo(364 * LANE_Y_MIN_FRACTION)
   })
 })

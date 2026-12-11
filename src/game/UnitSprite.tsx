@@ -9,6 +9,7 @@ import { getPlayerForm } from './cats/useCatForm'
 import { useCatFrames } from './cats/useCatFrames'
 import { getOrCreateUnitTexture } from './graphics/unitFactory'
 import { getHpFraction } from './graphics/baseTower'
+import { getDepthLift, getDepthZIndex, getUnitDepth } from './graphics/depth'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { computeTeamRingGeometry, drawTeamRing } from './graphics/teamRing'
 import { drawUnitHpBar } from './graphics/unitHpBar'
@@ -51,6 +52,9 @@ interface UnitSpriteProps {
  * destello asigna un filtro compartido al cuerpo solo cuando cambia; el anillo solo sigue el deslizamiento y la aparición.
  */
 export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
+  // specs/083 (US5): profundidad estable por unidad y orden de dibujo (los de delante tapan a los de detrás).
+  const depth = useMemo(() => getUnitDepth(instanceId), [instanceId])
+  const zIndex = getDepthZIndex(depth)
   const { app } = useApplication()
   const containerRef = useRef<Container>(null)
   const ringRef = useRef<Graphics>(null)
@@ -147,9 +151,10 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
     // (src/engine/simulation.ts, típicamente [0, laneLength]) — se mapea a píxeles de pantalla
     // recién aquí, en la capa de render, nunca en el motor (Constitución § IV/VI).
     const laneX = getLaneScreenX(unit.x, store.laneLength, app.screen.width)
-    const laneY = getLaneScreenY(app.screen.height)
     // specs/045: escala visual de la batalla (solo render; el cuerpo sigue midiendo bodyWidth×bodyHeight en mundo).
     const visualScale = getBattleVisualScale(app.screen.width, app.screen.height)
+    // specs/083 (US5): cada unidad pisa a su altura de la franja del carril; solo dibujo.
+    const laneY = getLaneScreenY(app.screen.height) - getDepthLift(depth, visualScale)
 
     // specs/044: eventos deducidos de la unidad fresca y compuestos con el reposo/ataque.
     const reduced = prefersReducedMotion()
@@ -207,8 +212,8 @@ export function UnitSprite({ instanceId, catId, team }: UnitSpriteProps) {
 
   return (
     <>
-      <pixiGraphics ref={ringRef} draw={drawRing} />
-      <pixiContainer ref={containerRef} pivot={{ x: 0, y: profile.bodyHeight }}>
+      <pixiGraphics ref={ringRef} draw={drawRing} zIndex={zIndex - 1} />
+      <pixiContainer ref={containerRef} pivot={{ x: 0, y: profile.bodyHeight }} zIndex={zIndex}>
         {frames ? (
           // Escala uniforme con los pies al centro del cuerpo; el enemigo se dibuja en espejo.
           <pixiContainer

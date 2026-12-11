@@ -9,6 +9,7 @@ import { getPlayerForm } from './cats/useCatForm'
 import { useCatFrames } from './cats/useCatFrames'
 import { getVisualProfile } from './animation'
 import { EVENT_ANIMATION, getDeathPose } from './eventAnimations'
+import { getDepthLift, getDepthZIndex, getUnitDepth } from './graphics/depth'
 import { getBattleVisualScale, getLaneScreenX, getLaneScreenY } from './graphics/layout'
 import { getOrCreateUnitTexture } from './graphics/unitFactory'
 import { prefersReducedMotion } from './motionPreference'
@@ -67,9 +68,14 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
     () => (app?.renderer ? getLaneScreenX(x, useGameStore.getState().laneLength, app.screen.width) : 0),
     [x, app],
   )
-  const screenY = useMemo(() => (app?.renderer ? getLaneScreenY(app.screen.height) : 0), [app])
   // specs/045: misma escala visual que la unidad viva (el eco dura 0,35 s; un resize en ese intervalo es irrelevante).
   const visualScale = useMemo(() => (app?.renderer ? getBattleVisualScale(app.screen.width, app.screen.height) : 1), [app])
+  // specs/083 (US5): el eco cae a la misma altura de la franja que pisaba la unidad.
+  const depth = useMemo(() => getUnitDepth(instanceId), [instanceId])
+  const screenY = useMemo(
+    () => (app?.renderer ? getLaneScreenY(app.screen.height) - getDepthLift(depth, visualScale) : 0),
+    [app, depth, visualScale],
+  )
 
   useEffect(() => {
     const host = rigHostRef.current
@@ -109,6 +115,7 @@ export function DeathEchoSprite({ instanceId, catId, team, x, onExpire }: DeathE
   return (
     <pixiContainer
       ref={containerRef}
+      zIndex={getDepthZIndex(depth)}
       x={screenX + (profile.bodyWidth / 2) * visualScale}
       y={screenY}
       scale={visualScale}
