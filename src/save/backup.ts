@@ -1,4 +1,6 @@
 import { db } from '../db'
+import { isNativeApp } from '../native/nativeApp'
+import { shareTextFile } from '../native/shareFile'
 
 /** specs/058 (FR-001). Identifica el archivo como copia de este juego. */
 export const SAVE_FORMAT = 'battle-cats-web-save'
@@ -72,8 +74,10 @@ export function backupFileName(at: number): string {
   return `battle-cats-partida-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`
 }
 
-/** Descarga el archivo desde el navegador (Chrome Android y Safari iOS lo guardan en Descargas/Archivos). */
-export function downloadSave(save: SaveFile): void {
+/** Descarga el archivo desde el navegador (Chrome Android y Safari iOS lo guardan en Descargas/Archivos).
+ * En la APK (specs/079) abre el menú de compartir; devuelve falso si el jugador lo cierra sin elegir. */
+export async function downloadSave(save: SaveFile): Promise<boolean> {
+  if (isNativeApp()) return shareTextFile(backupFileName(save.exportedAt), serializeSave(save))
   const url = URL.createObjectURL(new Blob([serializeSave(save)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
@@ -82,4 +86,5 @@ export function downloadSave(save: SaveFile): void {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return true
 }

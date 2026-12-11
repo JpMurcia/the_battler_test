@@ -6,7 +6,7 @@ import type { TranslationKey } from '../i18n/translations'
 import { useTranslation } from '../i18n/useTranslation'
 import { useMetaStore } from '../state/useMetaStore'
 import { useBrand } from '../theme/useBrand'
-import { catNameOf, featuredOf, markNew, type CapsuleRow } from './capsule/capsuleModel'
+import { catNameOf, featuredOf, markNew, winnableOf, type CapsuleRow } from './capsule/capsuleModel'
 import { RevealOverlay } from './capsule/RevealOverlay'
 import { RarityBadge } from './heroes/heroIcons'
 import { rarityColor } from './heroes/heroTypes'
@@ -94,7 +94,6 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
   const [failed, setFailed] = useState(false)
   const [ratesOpen, setRatesOpen] = useState(false)
   const banner = GACHA_BANNERS.find((candidate) => candidate.id === bannerId) ?? GACHA_BANNERS[0]
-  const featured = featuredOf(banner)
 
   const roll = async (multi: boolean) => {
     if (rolling) return
@@ -126,9 +125,9 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
         ))}
       </nav>
       <section className={`capsule-hero capsule-hero--${banner.id}`} aria-label={tn(banner.name)}>
-        <ul className="capsule-hero__cast" aria-label={t('gacha.featured')}>
-          {featured.map(({ catId, rarity }, index) => (
-            <li key={catId} className={index === 0 ? 'capsule-hero__main' : undefined} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
+        <ul className="capsule-hero__cast" aria-label={t('gacha.winnable')}>
+          {winnableOf(banner).map(({ catId, rarity }) => (
+            <li key={catId} title={catNameOf(catId)} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
               <UnitPortrait catId={catId} role="ally" />
               <span className="sr-only">{catNameOf(catId)}</span>
             </li>

@@ -5,6 +5,7 @@ Vite + React 19 + TypeScript · PixiJS v8 (`@pixi/react`) · Zustand · Dexie ·
 ## Comandos
 
 - `npm run dev` — servidor en :5173
+- `npm run apk` — APK de Android en `apk/` (JDK 21 y SDK en `~/android-dev`)
 - `npx tsc -b && npx vitest run && npm run lint` — verificación (`npm test` a secas queda en modo watch en una terminal interactiva)
 
 ## UI Redesign & Theme Template Guardrails

@@ -54,12 +54,12 @@ export const BASE_VISUAL_SCALE_RATIO = 0.75
  * 7 % del ancho (para que el carril no se llene) ni del tamaño de referencia.
  */
 export const LOW_SCREEN_CAT_HEIGHT_FRACTION = 0.26
-export const LOW_SCREEN_CAT_WIDTH_FRACTION = 0.07
+export const LOW_SCREEN_CAT_WIDTH_FRACTION = 0.09
 const BASIC_CAT_BODY_HEIGHT = 18.5
 /** Alto de la base respecto al Gato Básico a la misma escala (specs/045, medido en 1256×535). */
 const BASE_TO_CAT_HEIGHT = 2.8
-/** La base no pasa del 85 % del espacio que hay sobre el carril, para que su barra de vida quepa. */
-const BASE_MAX_LANE_FRACTION = 0.85
+/** La base no pasa del 74 % del espacio que hay sobre el carril, para que su barra de vida quepa bajo el marcador (specs/081). */
+const BASE_MAX_LANE_FRACTION = 0.74
 
 export function getBattleVisualScale(screenWidth: number, screenHeight: number): number {
   if (screenWidth <= 0 || screenHeight <= 0) return BATTLE_VISUAL_SCALE_MIN

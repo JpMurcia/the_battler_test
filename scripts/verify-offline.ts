@@ -71,6 +71,12 @@ try {
   const started = Date.now()
   await page.reload()
   await page.locator('.title-screen .lobby-cta').click({ timeout: 15000 })
+  // specs/065: sin jugador creado, «Jugar» pide primero un nombre.
+  const name = page.getByRole('textbox')
+  if (await name.waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+    await name.fill('Prueba')
+    await name.press('Enter')
+  }
   await page.locator('.hub-screen').waitFor({ timeout: 15000 })
   step(`Lobby sin red en ${Date.now() - started} ms`)
 

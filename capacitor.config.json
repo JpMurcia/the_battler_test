@@ -1,0 +1,12 @@
+{
+  "appId": "com.battlecatsweb.juego",
+  "appName": "Battle Cats Web",
+  "webDir": "dist",
+  "backgroundColor": "#14233f",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK"
+    }
+  }
+}

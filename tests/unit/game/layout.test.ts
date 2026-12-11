@@ -37,9 +37,9 @@ describe('specs/076: pantallas bajas (móvil apaisado)', () => {
     expect(18.5 * getBattleVisualScale(880, 210)).toBeGreaterThanOrEqual(50)
   })
 
-  it('no supera el tamaño de referencia ni el 7 % del ancho', () => {
+  it('no supera el tamaño de referencia ni el 9 % del ancho', () => {
     expect(getBattleVisualScale(880, 2000)).toBeLessThanOrEqual(getBattleVisualScale(BATTLE_REFERENCE_SCREEN.width, BATTLE_REFERENCE_SCREEN.height) + 1e-9)
-    expect(18.5 * getBattleVisualScale(360, 300)).toBeLessThanOrEqual(Math.max(360 * 0.07, 18.5 * BATTLE_VISUAL_SCALE_MIN) + 1e-9)
+    expect(18.5 * getBattleVisualScale(360, 300)).toBeLessThanOrEqual(Math.max(360 * 0.09, 18.5 * BATTLE_VISUAL_SCALE_MIN) + 1e-9)
   })
 
   it('la base cabe sobre el carril y en el canvas de referencia sigue al 75 % de las unidades', () => {

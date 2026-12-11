@@ -32,6 +32,14 @@ const LOOK: Record<string, number> = {
   estandar: 3,
 }
 
+/** specs/081: todos los personajes que puede dar el banner, de la rareza más alta a la más baja. */
+export function winnableOf(banner: GachaBanner): { catId: string; rarity: RarityType }[] {
+  return banner.odds
+    .filter((entry) => entry.percent > 0)
+    .sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity])
+    .flatMap(({ rarity }) => GACHA_POOL[rarity].map((catId) => ({ catId, rarity })))
+}
+
 /** Hasta 3 personajes de las rarezas más altas del propio banner; el primero, el principal (FR-001). */
 export function featuredOf(banner: GachaBanner): { catId: string; rarity: RarityType }[] {
   const offset = LOOK[banner.id] ?? 0

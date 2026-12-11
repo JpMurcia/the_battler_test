@@ -1170,3 +1170,132 @@
     padding: var(--bc-space-3);
   }
 }
+
+/* specs/081: teléfono tumbado — el campo ocupa toda la altura menos una fila de mando; las bases y la velocidad flotan sobre el cielo. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .battle-screen {
+    gap: var(--bc-space-2);
+    padding: max(var(--bc-space-2), env(safe-area-inset-top)) max(var(--bc-space-3), env(safe-area-inset-right)) max(var(--bc-space-2), env(safe-area-inset-bottom)) max(var(--bc-space-3), env(safe-area-inset-left));
+  }
+
+  .battle-stage,
+  .battle-shot {
+    grid-area: 1 / 1 / 3 / -1;
+  }
+
+  .battle-hud {
+    position: relative;
+    z-index: var(--bc-z-raised);
+    align-self: start;
+    gap: var(--bc-space-2);
+    padding: var(--bc-space-2) var(--bc-space-2) 0;
+    pointer-events: none;
+  }
+
+  .battle-hud > * {
+    pointer-events: auto;
+  }
+
+  .battle-readout {
+    justify-self: start;
+    width: min(100%, 220px);
+    gap: var(--bc-space-2);
+    padding: var(--bc-space-1) var(--bc-space-3);
+    background: var(--ui-surface-glass);
+    font-size: var(--bc-text-xs);
+  }
+
+  .battle-readout--enemy {
+    justify-self: end;
+  }
+
+  .battle-readout > svg,
+  .battle-readout__barrier svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .battle-speed .btn {
+    min-width: 40px;
+    min-height: 36px;
+  }
+
+  .battle-cannon,
+  .battle-energy {
+    width: auto;
+    height: 56px;
+    padding: var(--bc-space-1) var(--bc-space-3);
+  }
+
+  .battle-cannon {
+    min-width: 108px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+    column-gap: var(--bc-space-2);
+  }
+
+  .battle-cannon__ring {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cannon-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .battle-cannon__sub {
+    display: none;
+  }
+
+  .battle-energy {
+    min-width: 76px;
+    gap: 0;
+  }
+
+  .battle-energy > svg {
+    display: none;
+  }
+
+  .battle-energy__value {
+    font-size: var(--bc-text-lg);
+  }
+
+  .deploy {
+    gap: var(--bc-space-2);
+  }
+
+  .deploy-cards {
+    gap: var(--bc-space-1);
+  }
+
+  .deploy-card {
+    height: 56px;
+    padding-inline: 0;
+  }
+
+  .deploy-card--empty {
+    height: 56px;
+  }
+
+  .deploy__info {
+    min-width: 36px;
+    min-height: 44px;
+    padding: var(--bc-space-1);
+  }
+}
+
+/* specs/081: con ancho de sobra, los 10 huecos van en una sola fila. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {
+  .deploy-cards:not(.deploy-cards--conveyor) {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 699px) {
+  .deploy-card,
+  .deploy-card--empty {
+    height: 44px;
+  }
+}

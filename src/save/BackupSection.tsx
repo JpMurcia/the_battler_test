@@ -2,6 +2,7 @@ import { Download, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from '../i18n/useTranslation'
 import type { TranslationKey } from '../i18n/translations'
+import { isNativeApp } from '../native/nativeApp'
 import { PanelOverlay } from '../screens/shared/PanelOverlay'
 import { useMetaStore } from '../state/useMetaStore'
 import { downloadSave, exportSave, importSave, parseSave, type SaveFile } from './backup'
@@ -23,8 +24,8 @@ export function BackupSection({ onLoaded }: { onLoaded: () => void }) {
 
   const save = async () => {
     try {
-      downloadSave(await exportSave())
-      setNotice({ key: 'save.exported', tone: 'ok' })
+      const saved = await downloadSave(await exportSave())
+      setNotice(saved ? { key: isNativeApp() ? 'save.exportedApp' : 'save.exported', tone: 'ok' } : null)
     } catch (error) {
       console.error('[specs/058] no se pudo exportar', error)
       setNotice({ key: 'save.exportFailed', tone: 'error' })
@@ -63,7 +64,7 @@ export function BackupSection({ onLoaded }: { onLoaded: () => void }) {
   return (
     <fieldset className="box save-section">
       <legend>{t('save.heading')}</legend>
-      <p>{t('save.hint')}</p>
+      <p>{t(isNativeApp() ? 'save.hintApp' : 'save.hint')}</p>
       <div className="save-section__row">
         <button type="button" className="btn" onClick={save}>
           <Download size={16} aria-hidden="true" /> {t('save.export')}
@@ -71,7 +72,7 @@ export function BackupSection({ onLoaded }: { onLoaded: () => void }) {
         <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
           <Upload size={16} aria-hidden="true" /> {t('save.import')}
         </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={choose} data-testid="save-file" />
+        <input ref={fileRef} type="file" accept={isNativeApp() ? undefined : 'application/json,.json'} hidden onChange={choose} data-testid="save-file" />
       </div>
       {notice && (
         <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`save-section__notice save-section__notice--${notice.tone}`}>

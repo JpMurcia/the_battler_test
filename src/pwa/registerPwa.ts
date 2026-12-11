@@ -1,3 +1,4 @@
+import { isNativeApp, listenAndroidBack } from '../native/nativeApp'
 import { requestPersistenceOnce } from './persistStorage'
 import { usePwaStore } from './pwaStore'
 
@@ -19,6 +20,12 @@ export function isRunningInstalled(win: Window = window): boolean {
  */
 export function registerPwa(): void {
   const store = usePwaStore.getState()
+  // specs/079: la APK ya trae todos los archivos; ni se instala ni usa service worker (taparía la versión nueva).
+  if (isNativeApp()) {
+    store.markInstalled()
+    void listenAndroidBack()
+    return
+  }
   if (isRunningInstalled()) store.markInstalled()
 
   window.addEventListener('beforeinstallprompt', (event) => {

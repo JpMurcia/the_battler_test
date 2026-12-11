@@ -31,3 +31,6 @@ Thumbs.db
 # Python (scripts/art)
 __pycache__/
 *.pyc
+
+# specs/079: APK generada (npm run apk)
+apk/

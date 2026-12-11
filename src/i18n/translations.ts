@@ -28,7 +28,7 @@ export type TranslationKey =
   | 'gacha.missingUnit'
   | 'gacha.rates'
   | 'gacha.ratesNote'
-  | 'gacha.featured'
+  | 'gacha.winnable'
   | 'gacha.opening'
   | 'gacha.result'
   | 'gacha.new'
@@ -543,9 +543,11 @@ export type TranslationKey =
   | 'settings.sound'
   | 'save.heading'
   | 'save.hint'
+  | 'save.hintApp'
   | 'save.export'
   | 'save.import'
   | 'save.exported'
+  | 'save.exportedApp'
   | 'save.exportFailed'
   | 'save.confirmTitle'
   | 'save.confirmBody'
@@ -672,7 +674,7 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'gacha.missingUnit': { es: 'créditos', en: 'more credits', zh: '点数', fr: 'crédits' },
   'gacha.rates': { es: 'Ver tasas', en: 'See rates', zh: '查看概率', fr: 'Voir les taux' },
   'gacha.ratesNote': { es: 'Cada gato de una rareza tiene la misma probabilidad. Solo informativo.', en: 'Every cat of a rarity is equally likely. For information only.', zh: '同稀有度的猫概率相同，仅供参考。', fr: 'Chaque chat d’une rareté a la même probabilité. À titre indicatif.' },
-  'gacha.featured': { es: 'Destacados', en: 'Featured', zh: '主打', fr: 'En vedette' },
+  'gacha.winnable': { es: 'Personajes que puedes ganar', en: 'Characters you can win', zh: '可获得的角色', fr: 'Personnages à gagner' },
   'gacha.opening': { es: 'Abriendo la cápsula', en: 'Opening the capsule', zh: '正在开启扭蛋', fr: 'Ouverture de la capsule' },
   'gacha.result': { es: 'Resultado de la tirada', en: 'Roll results', zh: '抽取结果', fr: 'Résultat du tirage' },
   'gacha.new': { es: '¡NUEVO!', en: 'NEW!', zh: '全新！', fr: 'NOUVEAU !' },
@@ -1187,9 +1189,11 @@ export const translations: Record<TranslationKey, TranslationEntry> = {
   'settings.sound': { es: 'Sonido', en: 'Sound', zh: '声音', fr: 'Son' },
   'save.heading': { es: 'Partida', en: 'Save data', zh: '存档', fr: 'Partie' },
   'save.hint': { es: 'Tu partida solo vive en este navegador. Guarda una copia para no perderla o para pasarla a otro dispositivo.', en: 'Your progress lives only in this browser. Save a backup so you never lose it, or to move it to another device.', zh: '你的进度只保存在这个浏览器里。保存一份备份，避免丢失，也可以转移到其他设备。', fr: 'Ta partie n’existe que dans ce navigateur. Enregistre une copie pour ne pas la perdre ou la passer sur un autre appareil.' },
+  'save.hintApp': { es: 'Tu partida solo vive en este teléfono. Guarda una copia para no perderla o para pasarla a otro dispositivo.', en: 'Your progress lives only on this phone. Save a backup so you never lose it, or to move it to another device.', zh: '你的进度只保存在这部手机上。保存一份备份，避免丢失，也可以转移到其他设备。', fr: 'Ta partie n’existe que sur ce téléphone. Enregistre une copie pour ne pas la perdre ou la passer sur un autre appareil.' },
   'save.export': { es: 'Guardar copia', en: 'Save a backup', zh: '保存备份', fr: 'Enregistrer une copie' },
   'save.import': { es: 'Cargar copia', en: 'Load a backup', zh: '载入备份', fr: 'Charger une copie' },
   'save.exported': { es: 'Copia guardada. Búscala en Descargas.', en: 'Backup saved. Look for it in Downloads.', zh: '备份已保存，请在“下载”中查看。', fr: 'Copie enregistrée. Cherche-la dans Téléchargements.' },
+  'save.exportedApp': { es: 'Copia compartida. Comprueba que quedó donde la guardaste.', en: 'Backup shared. Check it is where you saved it.', zh: '备份已分享，请确认已保存到你选择的位置。', fr: 'Copie partagée. Vérifie qu’elle est bien là où tu l’as enregistrée.' },
   'save.exportFailed': { es: 'No se pudo guardar la copia.', en: 'The backup could not be saved.', zh: '无法保存备份。', fr: 'Impossible d’enregistrer la copie.' },
   'save.confirmTitle': { es: '¿Cargar esta copia?', en: 'Load this backup?', zh: '载入这份备份？', fr: 'Charger cette copie ?' },
   'save.confirmBody': { es: 'Copia del {date}. Sustituirá tu partida actual y no se puede deshacer.', en: 'Backup from {date}. It will replace your current progress and cannot be undone.', zh: '备份日期：{date}。它将替换你当前的进度，且无法撤销。', fr: 'Copie du {date}. Elle remplacera ta partie actuelle et c’est irréversible.' },
