@@ -42,9 +42,9 @@ function Drawing({ design, role }: { design: ProceduralDesign; role: UnitRole })
 }
 
 /** specs/047/048: miniatura decorativa en DOM (sin lienzo): el gato por piezas en la forma del jugador o, si no lo tiene o falla, su diseño en SVG. */
-export function UnitPortrait({ catId, role, form }: { catId: string; role?: UnitRole; form?: CatForm }) {
+export function UnitPortrait({ catId, role, form, face }: { catId: string; role?: UnitRole; form?: CatForm; face?: boolean }) {
   const owned = useCatForm(catId, role === 'enemy')
-  const sprite = getCatPortrait(catId, form ?? owned)
+  const sprite = getCatPortrait(catId, form ?? owned, face)
   const [failedSprite, setFailedSprite] = useState<string>()
   if (sprite && failedSprite !== sprite) return <img className="unit-portrait" src={sprite} alt="" loading="lazy" onError={() => setFailedSprite(sprite)} />
 

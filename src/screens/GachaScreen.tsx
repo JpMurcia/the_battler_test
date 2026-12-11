@@ -128,7 +128,7 @@ function RollTab({ onRevealed }: { onRevealed: (reveal: Reveal) => void }) {
         <ul className="capsule-hero__cast" aria-label={t('gacha.winnable')}>
           {winnableOf(banner).map(({ catId, rarity }) => (
             <li key={catId} title={catNameOf(catId)} style={{ '--hero-rarity': rarityColor(rarity) } as CSSProperties}>
-              <UnitPortrait catId={catId} role="ally" />
+              <UnitPortrait catId={catId} role="ally" face />
               <span className="sr-only">{catNameOf(catId)}</span>
             </li>
           ))}
